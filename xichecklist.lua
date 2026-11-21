@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.23.1'
+_addon.version  = '0.23.2'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -320,6 +320,7 @@ defaultplayertracker = {
 	},
 	--
 	corsairrolls = {},
+	pup_attachments = {},
 	pupattachments = {
 		['Available_Heads'] = {},
 		['Available_Bodies'] = {},
@@ -584,6 +585,9 @@ addon_setup = function()
 	end):keyset()):sort()
 	celestiteids = L(res.items:filter(function(item)
 		return item.type == 32
+	end):keyset()):sort()
+	pupattachmentsids = L(res.items:filter(function(item)
+		return item.category == "Automaton"
 	end):keyset()):sort()
 end
 
@@ -1099,10 +1103,10 @@ end
 
 update_pupattachments = function(data)
 	local total, obtained = 0, 0
-	local pup_map = require('maps/pup')
+	--[[local pup_map = require('maps/pup')
 	local pup_bitfields = {
 		['Available_Heads'] = data:sub(0x018+1, 0x018+4),
-		['Available_Bodies'] = data:sub(0x01C+1, 0x01C+4),
+		['Available_Bodies'] = data:sub(0x01C+1, 0x01C+28),
 		['Fire_Attachments'] = data:sub(0x038+1, 0x038+4),
 		['Ice_Attachments'] = data:sub(0x03C+1, 0x03C+4),
 		['Wind_Attachments'] = data:sub(0x040+1, 0x040+4),
@@ -1120,6 +1124,14 @@ update_pupattachments = function(data)
 				playertracker.pupattachments[pupattachments_category][tostring(id)] = true
 			end
 		end
+	end--]]
+	local pup_bitfields = data:sub(0x018+1, 0x018+68) -- mapped it to pupattachmentsids-8192
+	for id in pupattachmentsids:it() do
+		total = total + 1
+		if util.has_bit(pup_bitfields, id-8192) then
+			obtained = obtained + 1
+			playertracker.pup_attachments[tostring(id)] = true
+		end
 	end
 	playertracker.pupattachments_total = total
 	if obtained > playertracker.pupattachments_completed then -- to avoid spam save()
@@ -1131,7 +1143,7 @@ end
 log_pupattachments = function()
 	local output_list = {}
 	local total, obtained = 0, 0
-	local pup_map = require('maps/pup')
+	--[[local pup_map = require('maps/pup')
 	for pupattachments_category, attachments in pairs(pup_map) do
 		for id, name in pairs(attachments) do
 			local completion = false
@@ -1142,6 +1154,15 @@ log_pupattachments = function()
 			end
 			table.insert(output_list, util.list_item(nil, name, completion))
 		end
+	end--]]
+	for id in pupattachmentsids:it() do
+		local completion = false
+		total = total + 1
+		if playertracker.pup_attachments[tostring(id)] == true then
+			obtained = obtained + 1
+			completion = true
+		end
+		table.insert(output_list, util.list_item(nil, res.items[id].en, completion))
 	end
 	tab_logs.pupattachments = {
 		name = tab_logs.pupattachments.name,

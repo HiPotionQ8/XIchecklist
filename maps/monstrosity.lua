@@ -1,5 +1,5 @@
 return {
-	species = {
+	--[[species = {
 		-- by bitfield
 		-- adress 0x063 Order 3
 		-- parseddata['Monster Level Char field']
@@ -248,7 +248,7 @@ return {
 		[509]='Metal Slime',
 		[510]='Spriggan.C',
 		[511]='Spriggan.G',
-	},
+	},--]]
 	racejobinstincts = {
 		-- by bitfield
 		-- adress 0x063 Order 4

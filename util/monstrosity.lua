@@ -1,5 +1,14 @@
 local mons_util = {}
 local maps = require('../maps/monstrosity')
+monstrosity_speciesids = L(res.monstrosity:filter(function(monster)
+		--return monster.id == monster.species
+		return monster.id <= 255 and not monster.unlearnable
+	end):keyset()):sort()
+monstrosity_variantsids = L(res.monstrosity:filter(function(monster)
+		--return monster.id ~= monster.species
+		return monster.id >= 256 and not monster.unlearnable
+	end):keyset()):sort()
+
 mons_util.monster_levelspacket = {
 	[1] = nil,
 	[2] = nil,
@@ -38,12 +47,12 @@ mons_util.log_monsterlevels = function()
 	if monsterlevels==nil then return end
 	local output_list = {}
 	local total, complete = 0, 0
-	for id, monster in pairs(maps.species) do
+	for id in monstrosity_speciesids:it() do
 		total = total+1
 		local completion = false
 		complete = complete + math.floor(monsterlevels[id]/99)
 		if (monsterlevels[id] == 99) then completion = true end
-		table.insert(output_list, util.list_item(nil, 'Lv. ' .. monsterlevels[id] .. ' ' .. monster, completion)) -- add monster
+		table.insert(output_list, util.list_item(nil, 'Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id].en, completion)) -- add monster
 	end
 	playertracker.monsterlevels_completed = complete
 	playertracker.monsterlevels_total = total
@@ -59,14 +68,14 @@ mons_util.log_variants = function(variants_bitfield)
 	if variants_bitfield==nil then return end
 	local output_list = {}
 	local total, obtained = 0, 0
-	for id, name in pairs(maps.species_variants) do
+	for id in monstrosity_variantsids:it() do
 		total = total+1
 		local completion = false
 		if util.has_bit(variants_bitfield, (id-256)) then
 			obtained = obtained+1
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, name, completion))
+		table.insert(output_list, util.list_item(nil, res.monstrosity[id].en, completion))
 	end
 	playertracker.monstervariants_completed = obtained
 	playertracker.monstervariants_total = total
