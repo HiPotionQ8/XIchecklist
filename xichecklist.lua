@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.23.2'
+_addon.version  = '0.23.3'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -18,8 +18,12 @@ trackermenusettings.pos.y = 80
 trackermenusettings.visibility = true
 trackermenusettings.showcompleted = false -- true = display completed items listed in green
 trackermenusettings.showexcluded = false -- true = display hidden RoEs and excluded Titles and Crafting shield KIs
+--trackermenusettings.language = "en" -- "en" or "ja"
+
 
 trackermenusettings = config.load(trackermenusettings)
+--addon_lang = trackermenusettings.language == "ja" and "ja" or "en"
+addon_lang = "en"
 
 defaultplayertracker = {
 	-- most initial values are zero, to be updated by addon
@@ -321,7 +325,7 @@ defaultplayertracker = {
 	--
 	corsairrolls = {},
 	pup_attachments = {},
-	pupattachments = {
+	--[[pupattachments = {
 		['Available_Heads'] = {},
 		['Available_Bodies'] = {},
 		['Fire_Attachments'] = {},
@@ -332,7 +336,7 @@ defaultplayertracker = {
 		['Water_Attachments'] = {},
 		['Light_Attachments'] = {},
 		['Dark_Attachments'] = {},
-	},
+	},--]]
 	talk_to_npc = {
 		outpostnpc = false,
 		chatnachoq = false,
@@ -810,7 +814,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 				local packet_name = skill.en .. ' Level'
 				local xml_name = util.cleanspaces(skill.en) .. '_completed'
 				if p[packet_name] > playertracker.combat_skills[xml_name] then
-					util.addon_log(packet_name..' Updated')
+					util.addon_log(skill[addon_lang]..' Updated')
 					playertracker.combat_skills[xml_name] = p[packet_name]
 				end
 			end
@@ -984,7 +988,7 @@ log_keyitems = function(category, playerkeyitems)
 				obtained = obtained + 1
 				completion = true
 			end
-			table.insert(output_list, util.list_item(nil, res.key_items[id].en, completion))
+			table.insert(output_list, util.list_item(nil, res.key_items[id][addon_lang], completion))
 		end
 	end
 	playertracker[util.cleanspaces(category)..'_completed'] = obtained
@@ -1009,7 +1013,7 @@ log_spells = function(spelltype, playerspells)
 				obtained = obtained + 1
 				completion = true
 			end
-			table.insert(output_list, util.list_item(nil, res.spells[id].en, completion))
+			table.insert(output_list, util.list_item(nil, res.spells[id][addon_lang], completion))
 		end
 	end
 	playertracker[spelltype..'_completed'] = obtained
@@ -1086,7 +1090,7 @@ log_corsairrolls = function(playerjobabilities)
 			playertracker.corsairrolls[tostring(id)] = true
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, res.job_abilities[id].en, completion))
+		table.insert(output_list, util.list_item(nil, res.job_abilities[id][addon_lang], completion))
 	end
 	playertracker.CorsairRoll_total = total
 	if obtained > playertracker.CorsairRoll_completed then -- to avoid spam save()
@@ -1125,7 +1129,7 @@ update_pupattachments = function(data)
 			end
 		end
 	end--]]
-	local pup_bitfields = data:sub(0x018+1, 0x018+68) -- mapped it to pupattachmentsids-8192
+	local pup_bitfields = data:sub(0x018+1, 0x018+68) -- mapped to pupattachmentsids-8192
 	for id in pupattachmentsids:it() do
 		total = total + 1
 		if util.has_bit(pup_bitfields, id-8192) then
@@ -1162,7 +1166,7 @@ log_pupattachments = function()
 			obtained = obtained + 1
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, res.items[id].en, completion))
+		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
 	end
 	tab_logs.pupattachments = {
 		name = tab_logs.pupattachments.name,
@@ -1187,7 +1191,7 @@ log_combat_skills = function()
 			complete = complete+1
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.combat_skills[xml_name_completed], playertracker.combat_skills[xml_name_total]) .. skill.en, completion))
+		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.combat_skills[xml_name_completed], playertracker.combat_skills[xml_name_total]) .. skill[addon_lang], completion))
 	end
 	playertracker.combatskills_detialcompleted = detailcomplete
 	playertracker.combatskills_detailstotal = detailtotal
@@ -1211,7 +1215,7 @@ log_celestite = function(bitfield)
 			complete = complete+1
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, res.items[id].en, completion))
+		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
 	end
 	playertracker.celestite_completed = complete
 	playertracker.celestite_total = total

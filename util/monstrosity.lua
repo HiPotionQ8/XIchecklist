@@ -52,7 +52,7 @@ mons_util.log_monsterlevels = function()
 		local completion = false
 		complete = complete + math.floor(monsterlevels[id]/99)
 		if (monsterlevels[id] == 99) then completion = true end
-		table.insert(output_list, util.list_item(nil, 'Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id].en, completion)) -- add monster
+		table.insert(output_list, util.list_item(nil, 'Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id][addon_lang], completion)) -- add monster
 	end
 	playertracker.monsterlevels_completed = complete
 	playertracker.monsterlevels_total = total
@@ -75,7 +75,7 @@ mons_util.log_variants = function(variants_bitfield)
 			obtained = obtained+1
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, res.monstrosity[id].en, completion))
+		table.insert(output_list, util.list_item(nil, res.monstrosity[id][addon_lang], completion))
 	end
 	playertracker.monstervariants_completed = obtained
 	playertracker.monstervariants_total = total

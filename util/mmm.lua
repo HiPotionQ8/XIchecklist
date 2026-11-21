@@ -11,7 +11,7 @@ mmm_util.log_vouchers = function(bitfield)
 			complete = complete+1
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, res.items[id].en, completion))
+		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
 	end
 	playertracker.mmmvouchers_completed = complete
 	playertracker.mmmvouchers_total = total
@@ -34,7 +34,7 @@ mmm_util.log_runes = function(bitfield)
 			complete = complete+1
 			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, res.items[id].en, completion))
+		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
 	end
 	playertracker.mmmrunes_completed = complete
 	playertracker.mmmrunes_total = total

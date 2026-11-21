@@ -235,7 +235,7 @@ end
 menus_util.add_fish_caught = function(id)
 	if (not (playertracker.fishes_caught[tostring(id)] == true)) then
 		playertracker.fishes_caught[tostring(id)] = true
-		util.addon_log('Fish added: ' .. res.items[id].en)
+		util.addon_log('Fish added: ' .. res.items[id][addon_lang])
 	end
 end
 
@@ -250,7 +250,7 @@ menus_util.log_fishes = function()
 			completion = true
 		end
 		if (id) then
-			table.insert(output_list, util.list_item(nil, res.items[id].en, completion))
+			table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
 		end
 	end
 	playertracker.fishes_completed = complete
@@ -336,7 +336,7 @@ end
 menus_util.add_title = function(id, defer_save)
 	if (not (playertracker.titles[tostring(id)] == true)) then
 		playertracker.titles[tostring(id)] = true
-		util.addon_log('Title added: ' .. res.titles[id].en)
+		util.addon_log('Title added: ' .. res.titles[id][addon_lang])
 		if not defer_save then
 			playertracker:save()
 		end
@@ -357,7 +357,7 @@ menus_util.log_titles = function()
 			complete = complete+1
 			completion = true
 		end 
-		table.insert(output_list, util.list_item('Titles', res.titles[id].en, completion, obtainmethod))
+		table.insert(output_list, util.list_item('Titles', res.titles[id][addon_lang], completion, obtainmethod))
 	end
 	playertracker.Titles_completed = complete
 	playertracker.Titles_total = total
@@ -406,7 +406,7 @@ menus_util.list_titles_bycontent_detailed = function()
 			if (titles_howtoobtain[res.titles[titleid].en]) then
 				obtainmethod = titles_howtoobtain[res.titles[titleid].en]
 			end
-			table.insert(output_list, util.list_item(nil, res.titles[titleid].en, completion, obtainmethod))
+			table.insert(output_list, util.list_item(nil, res.titles[titleid][addon_lang], completion, obtainmethod))
 		end
 	end
 	tab_logs.titles_by_content_detailed = {
@@ -644,7 +644,7 @@ menus_util.log_abyssea_conflux = function()
 	local output_list = {}
 	local total, complete = 0,0
 	for zoneid, tbl in pairs(menumaps.abysseaconflux_unlocks) do
-		table.insert(output_list, util.list_item(nil, '==== ' .. res.zones[zoneid].en ..' ====', false))
+		table.insert(output_list, util.list_item(nil, '==== ' .. res.zones[zoneid][addon_lang] ..' ====', false))
 		for bit_index, conflux in pairs(tbl) do
 			total = total+1
 			local completion = false
