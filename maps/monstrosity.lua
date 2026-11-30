@@ -249,7 +249,7 @@ return {
 		[510]='Spriggan.C',
 		[511]='Spriggan.G',
 	},--]]
-	racejobinstincts = {
+	--[[racejobinstincts = {
 		-- by bitfield
 		-- adress 0x063 Order 4
 		-- parseddata['Instinct Bitfield 3']
@@ -287,7 +287,7 @@ return {
 		[29]='SCH instinct',
 		[30]='GEO instinct',
 		[31]='RUN instinct',
-	},
+	},--]]
 	monsterinstincts = {
 		--[1] = ". Ins. I",
 		--[2] = ". Ins. II",

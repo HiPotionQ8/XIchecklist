@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.23.3'
+_addon.version  = '0.24'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -138,7 +138,7 @@ defaultplayertracker = {
 	craftingskills_total = 790,
 	combatskills_completed = 0,
 	combatskills_total = 0,
-	combatskills_detialcompleted = 0,
+	combatskills_detailcompleted = 0,
 	combatskills_detailstotal = 0,
 	combat_skills = {
 		["Hand-to-Hand_completed"] = 0,
@@ -677,7 +677,7 @@ update_maintab = function()
 	append_maintab('Alter Ego Points %d/%d', playertracker.alteregopoint_completed, playertracker.alteregopoint_total)
 	append_maintab('Alter Ego Celestites %d/%d', playertracker.celestite_completed, playertracker.celestite_total)
 	append_maintab('Combat Skills Maxed %d/%d', playertracker.combatskills_completed, playertracker.combatskills_total)
-	append_maintab('Combat Skills %d/%d', playertracker.combatskills_detialcompleted, playertracker.combatskills_detailstotal)
+	append_maintab('Combat Skills %d/%d', playertracker.combatskills_detailcompleted, playertracker.combatskills_detailstotal)
 	
 	tabs[1].items:append(util.list_item(nil, '======= Warps ======='))
 	append_maintab('Home Points %d/%d', playertracker.homepoints_completed, playertracker.homepoints_total)
@@ -1193,7 +1193,7 @@ log_combat_skills = function()
 		end
 		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.combat_skills[xml_name_completed], playertracker.combat_skills[xml_name_total]) .. skill[addon_lang], completion))
 	end
-	playertracker.combatskills_detialcompleted = detailcomplete
+	playertracker.combatskills_detailcompleted = detailcomplete
 	playertracker.combatskills_detailstotal = detailtotal
 	playertracker.combatskills_completed = complete
 	playertracker.combatskills_total = total
