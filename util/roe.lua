@@ -1,31 +1,10 @@
 local roe_util = {}
-local roe_exclusions = require('../maps/roe_objectives_extra')
---local roe_data = ''
-
-local excluded_categories = S{
-	75,			-- Content (Ambuscade)
-	81,			-- Daily Objectives
-	119, 120, 121, 122, 123, 124, -- Unity (Shared A-F)
-	125, 126, 127, 128, 129, 130, 131, 132, 133, 136, 137, -- Unity leaders
-	153, 154, 155, 156, 157, 158, 159, 160, -- Crafting: Escutcheon (will be counted in a seperate loop)
-	--162, 163, 164, 165, 166, -- 15th Vana'versary I-V (cant exclude category, first objectives of each category (non repeatable) counts
-	168,		-- A.M.A.N. Trove
-	169,		-- Monthly Objectives
-	170,		-- 17th Vana'versary
-	172,		-- RoE Quests 4
+local roe_shields = {
+	["Guild Master's Request 1"] = {2168, 2172, 2176, 2180, 2184, 2188, 2192, 2196},
+	["Guild Master's Request 2"] = {2169, 2173, 2177, 2181, 2185, 2189, 2193, 2197},
+	["Guild Master's Request 3"] = {2170, 2174, 2178, 2182, 2186, 2190, 2194, 2198},
+	["Guild Master's Request 4"] = {2171, 2175, 2179, 2183, 2187, 2191, 2195, 2199},
 }
-
-local roeids = L{}
-for _, cat in pairs(res.roe_categories) do
-	if cat.objectives and not excluded_categories:contains(cat.id) then
-		for _, id in ipairs(cat.objectives) do
-			if not roe_exclusions.excluded:contains(id) then
-				roeids:append(id)
-			end
-		end
-	end
-end
-roeids:sort()
 
 roe_util.log_roe = function(roe_data)
 	local output_list = {}
@@ -40,7 +19,7 @@ roe_util.log_roe = function(roe_data)
 		table.insert(output_list, util.list_item(nil, res.roe_objectives[id][addon_lang], completion))
 	end
 	-- do only crafting shields
-	for guildmaster_request_tier, roelist in pairs(roe_exclusions.shields) do
+	for guildmaster_request_tier, roelist in pairs(roe_shields) do
 		total = total+1
 		local tiercomplete = 0
 		local completion = false

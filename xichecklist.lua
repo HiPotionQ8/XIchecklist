@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.24'
+_addon.version  = '0.24.1'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -557,11 +557,12 @@ local cmds = {
 	find = S{'find', 'search'},
 }
 
-addon_setup = function()
+addon_setup = (function()
 	-- setup value instead of recalling/filtering them everytime
 	local keyitem_exclusions = require('maps/keyitems_exclusions')
 	local spells_exclusions = require('maps/spells_exclusions')
-	local titlesexclusions = require('../maps/titles_exclusions')
+	local titlesexclusions = require('maps/titles_exclusions')
+	local roe_exclusions = require('maps/roe_exclusions')
 	
 	titleids = L(res.titles:filter(function(title)
 		local exclusions = titlesexclusions
@@ -593,9 +594,18 @@ addon_setup = function()
 	pupattachmentsids = L(res.items:filter(function(item)
 		return item.category == "Automaton"
 	end):keyset()):sort()
-end
-
-addon_setup()
+	roeids = L{}
+	for _, cat in pairs(res.roe_categories) do
+		if cat.objectives and not roe_exclusions.excluded_categories:contains(cat.id) then
+			for _, id in ipairs(cat.objectives) do
+				if not roe_exclusions.excluded:contains(id) then
+					roeids:append(id)
+				end
+			end
+		end
+	end
+	roeids:sort()
+end)()
 
 update_maintab = function()
 	
@@ -978,24 +988,24 @@ end
 
 log_keyitems = function(category, playerkeyitems)
 	local output_list = {}
-	local total, obtained = 0, 0
+	local total, complete = 0, 0
 	for id, keyitem in pairs(res_keyitems) do
 		if res.key_items[id].category == category then
 			total = total + 1
 			local completion = false
 			if playerkeyitems[id] then
 				-- key item obtained
-				obtained = obtained + 1
+				complete = complete + 1
 				completion = true
 			end
 			table.insert(output_list, util.list_item(nil, res.key_items[id][addon_lang], completion))
 		end
 	end
-	playertracker[util.cleanspaces(category)..'_completed'] = obtained
+	playertracker[util.cleanspaces(category)..'_completed'] = complete
 	playertracker[util.cleanspaces(category)..'_total'] = total
 	tab_logs[util.cleanspaces(category)] = {
 		name = tab_logs[util.cleanspaces(category)].name,
-		completed = obtained,
+		completed = complete,
 		total = total,
 		items = output_list
 	}
@@ -1003,24 +1013,24 @@ end
 
 log_spells = function(spelltype, playerspells)
 	local output_list = {}
-	local total, obtained = 0, 0
+	local total, complete = 0, 0
 	for id in spellids:it() do
 		local completion = false
 		if res.spells[id].type == spelltype then
 			total = total + 1
 			if (playerspells[id] == true) then
 				-- spell learned
-				obtained = obtained + 1
+				complete = complete + 1
 				completion = true
 			end
 			table.insert(output_list, util.list_item(nil, res.spells[id][addon_lang], completion))
 		end
 	end
-	playertracker[spelltype..'_completed'] = obtained
+	playertracker[spelltype..'_completed'] = complete
 	playertracker[spelltype..'_total'] = total
 	tab_logs[spelltype] = {
 		name = tab_logs[spelltype].name,
-		completed = obtained,
+		completed = complete,
 		total = total,
 		items = output_list
 	}
@@ -1080,66 +1090,44 @@ end
 
 log_corsairrolls = function(playerjobabilities)
 	local output_list = {}
-	local total, obtained = 0, 0
+	local total, complete = 0, 0
 	for id in corsairrollsids:it() do
 		local completion = false
 		total = total + 1
 		if (playerjobabilities[id] == true) or (playertracker.corsairrolls[tostring(id)] == true) then
 			-- roll learned
-			obtained = obtained + 1
+			complete = complete + 1
 			playertracker.corsairrolls[tostring(id)] = true
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, res.job_abilities[id][addon_lang], completion))
 	end
 	playertracker.CorsairRoll_total = total
-	if obtained > playertracker.CorsairRoll_completed then -- to avoid spam save()
-		playertracker.CorsairRoll_completed = obtained
+	if complete > playertracker.CorsairRoll_completed then -- to avoid spam save()
+		playertracker.CorsairRoll_completed = complete
 		playertracker:save()
 	end
 	tab_logs.CorsairRoll = {
 		name = tab_logs.CorsairRoll.name,
-		completed = obtained,
+		completed = complete,
 		total = total,
 		items = output_list
 	}
 end
 
 update_pupattachments = function(data)
-	local total, obtained = 0, 0
-	--[[local pup_map = require('maps/pup')
-	local pup_bitfields = {
-		['Available_Heads'] = data:sub(0x018+1, 0x018+4),
-		['Available_Bodies'] = data:sub(0x01C+1, 0x01C+28),
-		['Fire_Attachments'] = data:sub(0x038+1, 0x038+4),
-		['Ice_Attachments'] = data:sub(0x03C+1, 0x03C+4),
-		['Wind_Attachments'] = data:sub(0x040+1, 0x040+4),
-		['Earth_Attachments'] = data:sub(0x044+1, 0x044+4),
-		['Thunder_Attachments'] = data:sub(0x048+1, 0x048+4),
-		['Water_Attachments'] = data:sub(0x04C+1, 0x04C+4),
-		['Light_Attachments'] = data:sub(0x050+1, 0x050+4),
-		['Dark_Attachments'] = data:sub(0x054+1, 0x054+4),
-	}
-	for pupattachments_category, bitfield in pairs(pup_bitfields) do
-		for id, name in pairs(pup_map[pupattachments_category]) do
-			total = total + 1
-			if util.has_bit(bitfield, id) then
-				obtained = obtained + 1
-				playertracker.pupattachments[pupattachments_category][tostring(id)] = true
-			end
-		end
-	end--]]
+	local total, complete = 0, 0
 	local pup_bitfields = data:sub(0x018+1, 0x018+68) -- mapped to pupattachmentsids-8192
 	for id in pupattachmentsids:it() do
 		total = total + 1
 		if util.has_bit(pup_bitfields, id-8192) then
-			obtained = obtained + 1
+			obtained = complete + 1
 			playertracker.pup_attachments[tostring(id)] = true
 		end
 	end
 	playertracker.pupattachments_total = total
-	if obtained > playertracker.pupattachments_completed then -- to avoid spam save()
-		playertracker.pupattachments_completed = obtained
+	if complete > playertracker.pupattachments_completed then -- to avoid spam save()
+		playertracker.pupattachments_completed = complete
 		playertracker:save()
 	end
 end

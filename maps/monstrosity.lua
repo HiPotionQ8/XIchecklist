@@ -288,7 +288,7 @@ return {
 		[30]='GEO instinct',
 		[31]='RUN instinct',
 	},--]]
-	monsterinstincts = {
+	--[[monsterinstincts = {
 		--[1] = ". Ins. I",
 		--[2] = ". Ins. II",
 		--[3] = ". Ins. III",
@@ -532,5 +532,5 @@ return {
 		[766] = "E. Spriggan Ins. I",
 		[767] = "E. Spriggan Ins. II",
 		[768] = "E. Spriggan Ins. III",
-	}
+	}--]]
 }
