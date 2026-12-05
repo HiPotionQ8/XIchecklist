@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.24.1'
+_addon.version  = '0.24.2'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -381,6 +381,17 @@ defaultplayertracker = {
 	},
 }
 
+defaultpacketslog = {
+	monstrosity_levels = {
+		[1] = nil,
+		[2] = nil,
+	},
+	--monstrosity_prestige = nil,
+	ROE_DATA = nil,
+	warps_data = nil,
+	quests = {completed={},current={}},
+}
+
 defaulttab_logs = {
 	sandoriamissions = {name = 'San d\'Oria Missions', completed = 0, total = 0, items = {}},
 	bastokmissions = {name = 'Bastok Missions', completed = 0, total = 0, items = {}},
@@ -538,12 +549,8 @@ addonhelptext = {
 
 require('util/ui')
 util = require('util/util')
-quest_util = require('util/quests')
-warps_util = require('util/warps')
-mons_util = require('util/monstrosity')
-roe_util = require('util/roe')
-mmm_util = require('util/mmm')
-menus_util = require('util/menus')
+require('util/packets_handlers')
+menus_util = require('util/menus_handlers')
 
 local cmds = {
 	help = S{'help','h'},
@@ -605,6 +612,15 @@ addon_setup = (function()
 		end
 	end
 	roeids:sort()
+	monstrosity_speciesids = L(res.monstrosity:filter(function(monster)
+		return monster.id == monster.species and not monster.unlearnable
+	end):keyset()):sort()
+	monstrosity_variantsids = L(res.monstrosity:filter(function(monster)
+		return monster.id ~= monster.species and not monster.unlearnable
+	end):keyset()):sort()
+	racejobinstinctsids = L(res.items:filter(function(item)
+		return item.type==30 and item.id >=30474
+	end):keyset()):sort()
 end)()
 
 update_maintab = function()
@@ -748,7 +764,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 	
 	if (id == 0x008) then
 		-- do visited zones
-		warps_util.log_visitedzones(data)
+		log_visitedzones(data)
 	elseif id == 0x00A then
 		local parseddata = packets.parse('incoming', data)
 		playertracker.playtime = math.floor(parseddata['Abyssea Timestamp']/86400)
@@ -779,38 +795,38 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		local log = quest_logs[p.Type]
 		if log then
 			if (p.Type == 0x0080) then -- if Aht Urhgan Current Quests
-				quests[log.type][log.area] = p['Current TOAU Quests']
+				packetslog.quests[log.type][log.area] = p['Current TOAU Quests']
 			elseif (p.Type == 0x00C0) then -- if Aht Urhgan Completed Quests / Assaults
-				quests[log.type][log.area] = p['Completed TOAU Quests']
-				quests.completed.assaults = p['Completed Assaults']
-				quest_util.log_quests(log.area)
-				quest_util.log_quests('assaults')
+				packetslog.quests[log.type][log.area] = p['Completed TOAU Quests']
+				packetslog.quests.completed.assaults = p['Completed Assaults']
+				log_quests(log.area)
+				log_quests('assaults')
 			elseif (p.Type == 0x00D0) then -- if Nation, Zilart Completed Missions
-				quests.completed.sandoriamissions = p['Completed San d\'Oria Missions']
-				quests.completed.bastokmissions = p['Completed Bastok Missions']
-				quests.completed.windurstmissions = p['Completed Windurst Missions']
-				quests.completed.zilartmissions = p['Completed Zilart Missions']
-				quest_util.log_quests('sandoriamissions')
-				quest_util.log_quests('bastokmissions')
-				quest_util.log_quests('windurstmissions')
-				quest_util.log_quests('zilartmissions')
+				packetslog.quests.completed.sandoriamissions = p['Completed San d\'Oria Missions']
+				packetslog.quests.completed.bastokmissions = p['Completed Bastok Missions']
+				packetslog.quests.completed.windurstmissions = p['Completed Windurst Missions']
+				packetslog.quests.completed.zilartmissions = p['Completed Zilart Missions']
+				log_quests('sandoriamissions')
+				log_quests('bastokmissions')
+				log_quests('windurstmissions')
+				log_quests('zilartmissions')
 			elseif (p.Type == 0x00D8) then -- if TOAU, WOTG Completed Missions
-				quests.completed.ahturhganmissions = p['Completed TOAU Missions']
-				quests.completed.wotgmissions = p['Completed WOTG Missions']
-				quest_util.log_quests('ahturhganmissions')
-				quest_util.log_quests('wotgmissions')
+				packetslog.quests.completed.ahturhganmissions = p['Completed TOAU Missions']
+				packetslog.quests.completed.wotgmissions = p['Completed WOTG Missions']
+				log_quests('ahturhganmissions')
+				log_quests('wotgmissions')
 			elseif (p.Type == 0xFFFE) then -- if TVR Current Missions
-				quest_util.log_missions('tvrmissions', p['Current TVR Mission'])
+				log_missions('tvrmissions', p['Current TVR Mission'])
 			elseif (p.Type == 0xFFFF) then -- if Other Current Missions
-				quest_util.log_missions('copmissions', p['Current COP Mission'])
-				quest_util.log_missions('acpmissions', p['Current ACP Mission'])
-				quest_util.log_missions('mkdmissions', p['Current MKD Mission'])
-				quest_util.log_missions('asamissions', p['Current ASA Mission'])
-				quest_util.log_missions('soamissions', p['Current SOA Mission'])
-				quest_util.log_missions('rovmissions', p['Current ROV Mission'])
+				log_missions('copmissions', p['Current COP Mission'])
+				log_missions('acpmissions', p['Current ACP Mission'])
+				log_missions('mkdmissions', p['Current MKD Mission'])
+				log_missions('asamissions', p['Current ASA Mission'])
+				log_missions('soamissions', p['Current SOA Mission'])
+				log_missions('rovmissions', p['Current ROV Mission'])
 			else
-				quests[log.type][log.area] = p['Quest Flags']
-				quest_util.log_quests(log.area)
+				packetslog.quests[log.type][log.area] = p['Quest Flags']
+				log_quests(log.area)
 			end
 		end
     elseif id == 0x062 then
@@ -833,29 +849,29 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		local parseddata = packets.parse('incoming', data)
 		-- do warps
 		if (parseddata.Order == 6) then
-			warps_util.warps_data = data
-			warps_util.log_warps('homepoints')
-			warps_util.log_warps('survivalguides')
-			warps_util.log_warps('waypoints')
-			warps_util.log_warps('telepoints')
-			warps_util.log_warps('cavernousmaws')
-			warps_util.log_unknownwarps('unknownwarps')
-			warps_util.log_warps('lycopodium')
-			warps_util.log_warps('eschanportals')
+			packetslog.warps_data = data
+			log_warps('homepoints')
+			log_warps('survivalguides')
+			log_warps('waypoints')
+			log_warps('telepoints')
+			log_warps('cavernousmaws')
+			log_unknownwarps('unknownwarps')
+			log_warps('lycopodium')
+			log_warps('eschanportals')
 		end
 		-- do monstrosity
 		if (parseddata.Order == 3) then
-			mons_util.monster_levelspacket[1] = parseddata['Monster Level Char field']
+			packetslog.monstrosity_levels[1] = parseddata['Monster Level Char field']
 			local monsterinstincts = util.twobits_to_table(parseddata['Instinct Bitfield 1'])
-			--mons_util.prestige = parseddata['_unknown4']
-			mons_util.log_monsterlevels()
-			mons_util.log_monsterinstincts(monsterinstincts)
+			--packetslog.monstrosity_prestige = parseddata['_unknown4']
+			log_monsterlevels()
+			log_monsterinstincts(monsterinstincts)
 		end
 		if (parseddata.Order == 4) then
-			mons_util.monster_levelspacket[2] = data:sub(0x08+1, 0x87+1)
-			mons_util.log_monsterlevels()
-			mons_util.log_variants(parseddata['Variants Bitfield'])
-			mons_util.log_racejobinstincts(parseddata['Instinct Bitfield 3'])
+			packetslog.monstrosity_levels[2] = data:sub(0x08+1, 0x87+1)
+			log_monsterlevels()
+			log_variants(parseddata['Variants Bitfield'])
+			log_racejobinstincts(parseddata['Instinct Bitfield 3'])
 		end
 	elseif (id == 0x033) or (id == 0x034) then
 		-- handle npc menu
@@ -871,21 +887,21 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		xichecklist_updatemenulogs()
 	elseif id == 0x112 then
 		-- do RoE
-		if (not ROE_DATA) then ROE_DATA = {} end
+		if (not packetslog.ROE_DATA) then packetslog.ROE_DATA = {} end
 		local parseddata = packets.parse('incoming', data)
 		-- the packet will be repeated four times, gather the data first
-		ROE_DATA[parseddata.Order + 1] = parseddata['RoE Quest Bitfield']
-		if #ROE_DATA == 4 then
+		packetslog.ROE_DATA[parseddata.Order + 1] = parseddata['RoE Quest Bitfield']
+		if #packetslog.ROE_DATA == 4 then
 			local roe_data = ''
-			for _, roe_datum in ipairs(ROE_DATA) do
+			for _, roe_datum in ipairs(packetslog.ROE_DATA) do
 				roe_data = roe_data .. roe_datum
 			end
-			roe_util.log_roe(roe_data)
+			log_roe(roe_data)
 		end
 	elseif id == 0x0AD then
 		-- do MMM
-		mmm_util.log_vouchers(data:sub(0x04+1, 0x0B+1))
-		mmm_util.log_runes(data:sub(0x0C+1, 0x4B+1))
+		log_mmmvouchers(data:sub(0x04+1, 0x0B+1))
+		log_mmmrunes(data:sub(0x0C+1, 0x4B+1))
 	elseif id == 0x052 then
 		-- clear npc menu
 		menus_util.reset_current_menu()
@@ -1115,55 +1131,6 @@ log_corsairrolls = function(playerjobabilities)
 	}
 end
 
-update_pupattachments = function(data)
-	local total, complete = 0, 0
-	local pup_bitfields = data:sub(0x018+1, 0x018+68) -- mapped to pupattachmentsids-8192
-	for id in pupattachmentsids:it() do
-		total = total + 1
-		if util.has_bit(pup_bitfields, id-8192) then
-			obtained = complete + 1
-			playertracker.pup_attachments[tostring(id)] = true
-		end
-	end
-	playertracker.pupattachments_total = total
-	if complete > playertracker.pupattachments_completed then -- to avoid spam save()
-		playertracker.pupattachments_completed = complete
-		playertracker:save()
-	end
-end
-
-log_pupattachments = function()
-	local output_list = {}
-	local total, obtained = 0, 0
-	--[[local pup_map = require('maps/pup')
-	for pupattachments_category, attachments in pairs(pup_map) do
-		for id, name in pairs(attachments) do
-			local completion = false
-			total = total + 1
-			if playertracker.pupattachments[pupattachments_category][tostring(id)] == true then
-				obtained = obtained + 1
-				completion = true
-			end
-			table.insert(output_list, util.list_item(nil, name, completion))
-		end
-	end--]]
-	for id in pupattachmentsids:it() do
-		local completion = false
-		total = total + 1
-		if playertracker.pup_attachments[tostring(id)] == true then
-			obtained = obtained + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
-	end
-	tab_logs.pupattachments = {
-		name = tab_logs.pupattachments.name,
-		completed = obtained,
-		total = total,
-		items = output_list
-	}
-end
-
 log_combat_skills = function()
 	local output_list = {}
 	local total, complete = 0,0
@@ -1187,28 +1154,6 @@ log_combat_skills = function()
 	playertracker.combatskills_total = total
 	tab_logs.combatskills = {
 		name = tab_logs.combatskills.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
-end
-
-log_celestite = function(bitfield)
-	local output_list = {}
-	local total, complete = 0,0
-	for id in celestiteids:it() do
-		total = total+1
-		local completion = false
-		if util.has_bit(bitfield, id-29424)  then
-			complete = complete+1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
-	end
-	playertracker.celestite_completed = complete
-	playertracker.celestite_total = total
-	tab_logs.celestite = {
-		name = tab_logs.celestite.name,
 		completed = complete,
 		total = total,
 		items = output_list
@@ -1487,15 +1432,9 @@ end)
 -- Init & Cleanup
 addon_clear = function()
 	playertracker = table.copy(defaultplayertracker)
+	packetslog = table.copy(defaultpacketslog)
 	tab_logs = table.copy(defaulttab_logs)
 	player = nil
-	ROE_DATA = nil
-	quests.completed, quests.current = {}, {}
-	warps_util.warps_data = nil
-	mons_util.monster_levelspacket = {
-		[1] = nil,
-		[2] = nil,
-	}
 	menus_util.reset_current_menu()
 	ui.menu:hide()
 end
