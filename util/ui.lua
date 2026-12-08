@@ -41,7 +41,7 @@ tabs = {
         name = 'Other Content',
         items = L{},
 		button = {},
-		tabs = {'fishes', 'ergonlocus', 'jobpoints', 'masterlevels', 'combatskills', 'celestite'},
+		tabs = {'fishes', 'ergonlocus', 'jobpoints', 'masterlevels', 'combatskills', 'celestite', 'alter_ego_points'},
     },
 	{
         name = 'Key Items',

@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.24.3'
+_addon.version  = '0.24.4'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -215,8 +215,9 @@ defaultplayertracker = {
 		["Handbell_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] GEO
 	},
 	-- Alter Ego
-	alteregopoint_completed = 0,
-	alteregopoint_total = 660,
+	alteregopoints_completed = 0,
+	alteregopoints_total = 660,
+	alter_ego_points = {},
 	celestite_completed = 0,
 	celestite_total = 0,
 	-- Warps
@@ -474,6 +475,7 @@ defaulttab_logs = {
 	abysseaconflux = {name = 'Abyssea Conflux', completed = 0, total = 75, items = {}},
 	combatskills = {name = 'Combat Skills', completed = 0, total = 0, items = {}},
 	celestite = {name = 'Celestite', completed = 0, total = 0, items = {}},
+	alter_ego_points = {name = 'Alter Ego Points', completed = 0, total = 0, items = {}},
 }
 
 addonhelptext = {
@@ -907,14 +909,11 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		menus_util.reset_current_menu()
 	elseif id == 0x08E then
 		-- do Alter Ego Points
-		local alteregopoint_completed = 0
-		local alteregopoint_total = 0
+		--local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
 		for id, alter_ego_point in pairs(res.alter_ego_points) do
-			alteregopoint_completed = alteregopoint_completed + string.byte(data, id+9)
-			alteregopoint_total = alteregopoint_total + alter_ego_point.max_level
+			playertracker.alter_ego_points[id] = string.byte(data, id+9) --parseddata[alter_ego_point.en]
 		end
-		playertracker.alteregopoint_completed = alteregopoint_completed
-		playertracker.alteregopoint_total = alteregopoint_total
+		log_alteregopoints()
 	elseif id == 0x08F then
 		-- do Trust Celestite
 		--local parseddata = packets.parse('incoming', data)
@@ -1160,7 +1159,29 @@ log_combat_skills = function()
 	}
 end
 
-function is_naked()
+log_alteregopoints = function()
+	local output_list = {}
+	local total, complete = 0, 0
+	for id, alter_ego_point in pairs(res.alter_ego_points) do
+		local completion = false
+		total = total + alter_ego_point.max_level
+		complete = complete + playertracker.alter_ego_points[id]
+		if playertracker.alter_ego_points[id] == alter_ego_point.max_level then
+			completion = true
+		end
+		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.alter_ego_points[id], alter_ego_point.max_level) .. alter_ego_point[addon_lang], completion))
+	end
+	playertracker.alteregopoint_completed = complete
+	playertracker.alteregopoint_total = total
+	tab_logs.alter_ego_points = {
+		name = tab_logs.alter_ego_points.name,
+		completed = complete,
+		total = total,
+		items = output_list
+	}
+end
+
+is_naked = function()
 	local equipment = windower.ffxi.get_items().equipment
 	local slots = {'main','sub','range','ammo','head','neck','left_ear','right_ear','body','hands','left_ring','right_ring','back','waist','legs','feet'}
 	for _, slot in ipairs(slots) do
