@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.24.2'
+_addon.version  = '0.24.3'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -863,7 +863,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		if (parseddata.Order == 3) then
 			packetslog.monstrosity_levels[1] = parseddata['Monster Level Char field']
 			local monsterinstincts = util.twobits_to_table(parseddata['Instinct Bitfield 1'])
-			--packetslog.monstrosity_prestige = parseddata['_unknown4']
+			--packetslog.monstrosity_prestige = parseddata['Prestige']
 			log_monsterlevels()
 			log_monsterinstincts(monsterinstincts)
 		end
@@ -908,13 +908,13 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 	elseif id == 0x08E then
 		-- do Alter Ego Points
 		local alteregopoint_completed = 0
-		--local alteregopoint_total = 0
-		for i = 17, 27 do -- Bytes 17 to 27 for HP MP etc etc -> Magic Skill (update when they add more)
-			alteregopoint_completed = alteregopoint_completed + string.byte(data, i)
-			--alteregopoint_total = alteregopoint_total + 60
+		local alteregopoint_total = 0
+		for id, alter_ego_point in pairs(res.alter_ego_points) do
+			alteregopoint_completed = alteregopoint_completed + string.byte(data, id+9)
+			alteregopoint_total = alteregopoint_total + alter_ego_point.max_level
 		end
 		playertracker.alteregopoint_completed = alteregopoint_completed
-		--playertracker.alteregopoint_total = alteregopoint_total
+		playertracker.alteregopoint_total = alteregopoint_total
 	elseif id == 0x08F then
 		-- do Trust Celestite
 		--local parseddata = packets.parse('incoming', data)

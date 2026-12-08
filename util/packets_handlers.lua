@@ -1,4 +1,4 @@
-quests_mutual_exclusive = require('../maps/quests_mutual_exclusive')
+local quests_mutual_exclusive = require('../maps/quests_mutual_exclusive')
 local maps_story = require('../maps/story')
 local maps_warps = require('../maps/warps')
 
