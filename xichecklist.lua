@@ -215,8 +215,8 @@ defaultplayertracker = {
 		["Handbell_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] GEO
 	},
 	-- Alter Ego
-	alteregopoints_completed = 0,
-	alteregopoints_total = 660,
+	alteregopoint_completed = 0,
+	alteregopoint_total = 660,
 	alter_ego_points = {},
 	celestite_completed = 0,
 	celestite_total = 0,
