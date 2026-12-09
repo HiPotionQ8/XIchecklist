@@ -211,8 +211,8 @@ log_racejobinstincts = function(racejobinstincts)
 		end
 		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
 	end
-	playertracker.racejobinstinct_completed = complete
-	playertracker.racejobinstinct_total = total
+	playertracker.racejobinstincts_completed = complete
+	playertracker.racejobinstincts_total = total
 	tab_logs.racejobinstincts = {
 		name = tab_logs.racejobinstincts.name,
 		completed = complete,
@@ -287,8 +287,8 @@ log_monsterinstincts = function(monsterinstincts)
 			table.insert(output_list, util.list_item(nil, res.items[(id*3)+0x7400+instinct_index-1][addon_lang], completion))
 		end
 	end
-	playertracker.monsterinsincts_completed = complete
-	playertracker.monsterinsincts_total = total
+	playertracker.monsterinstincts_completed = complete
+	playertracker.monsterinstincts_total = total
 	tab_logs.monsterinstincts = {
 		name = tab_logs.monsterinstincts.name,
 		completed = complete,
@@ -320,7 +320,7 @@ log_roe = function(roe_data)
 		total = total+1
 		local tiercomplete = 0
 		local completion = false
-		for id in pairs(roelist) do
+		for _, id in pairs(roelist) do
 			if util.has_bit(roe_data, id) then
 				tiercomplete = 1
 				completion = true
@@ -391,7 +391,7 @@ update_pupattachments = function(data)
 	for id in pupattachmentsids:it() do
 		total = total + 1
 		if util.has_bit(pup_bitfields, id-8192) then
-			obtained = complete + 1
+			complete = complete + 1
 			playertracker.pup_attachments[tostring(id)] = true
 		end
 	end

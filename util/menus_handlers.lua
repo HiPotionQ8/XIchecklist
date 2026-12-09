@@ -104,7 +104,7 @@ end
 menus_util.handle_chatnachoq = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	local mazes = menu:unpack('I', 13)
-	playertracker.mmm_mazecount = mazes
+	playertracker.mmm_mazecount_completed = mazes
 	playertracker.talk_to_npc.chatnachoq = true
 	playertracker:save()
 	util.addon_log('Maze count: ' .. mazes)
@@ -359,8 +359,8 @@ menus_util.log_titles = function()
 		end 
 		table.insert(output_list, util.list_item('Titles', res.titles[id][addon_lang], completion, obtainmethod))
 	end
-	playertracker.Titles_completed = complete
-	playertracker.Titles_total = total
+	playertracker.titles_completed = complete
+	playertracker.titles_total = total
 	tab_logs.titles = {
 		name = tab_logs.titles.name,
 		completed = complete,
@@ -469,7 +469,7 @@ menus_util.log_sheolgaol = function()
 			complete = complete+venglevel
 		end
 	end
-	playertracker.sheolgaoltiers_completed = complete
+	playertracker.sheolgaol_completed = complete
 	tab_logs.sheolgaol = {
 		name = tab_logs.sheolgaol.name,
 		completed = complete,

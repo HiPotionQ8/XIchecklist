@@ -164,13 +164,7 @@ initiate_tabs = function()
 			if tabs[i].tabs then
 				tabs[i].items = L{}
 				for idx, tab in ipairs(tabs[i].tabs) do
-					append_header(i, tab_logs[tab].name..' (%d/%d)', tab_logs[tab].completed, tab_logs[tab].total)
-					if (addonhelptext[tab]) then
-						for hi, helptext in pairs(addonhelptext[tab]) do
-							append_addonhelp(i, addonhelptext[tab][hi][1], playertracker.talk_to_npc[addonhelptext[tab][hi][2]])
-						end
-					end
-					append_items(tabs[i].items, tab_logs[tab].items)
+					append_category(i, tab)
 				end
 			end
 			active_tab = i
@@ -212,13 +206,7 @@ initiate_subtabs = function(activetab, subtabslist)
 		tabs[activetab].subtabs[i].tab = tab
 		tabs[activetab].subtabs[i].button:register_event('left_click', function()
 			tabs[activetab].items = L{}
-			append_header(activetab, tab_logs[tab].name..' (%d/%d)', tab_logs[tab].completed, tab_logs[tab].total)
-			if (addonhelptext[tab]) then
-				for i, helptext in pairs(addonhelptext[tab]) do
-					append_addonhelp(activetab, addonhelptext[tab][i][1], playertracker.talk_to_npc[addonhelptext[tab][i][2]])
-				end
-			end
-			append_items(tabs[activetab].items, tab_logs[tab].items)
+			append_category(activetab, tab)
 			active_subtab = i
 			selected = 1
 			scroll = 0
@@ -332,25 +320,43 @@ format_item = function(item)
 end
 
 append_maintab = function(text, ...)
-	local args = {...}
-	local menulinecolor = (args[1]==args[2]) and '(0,255,0)' or '(255,255,0)'
-	tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
+	if type(tab_logs[text]) == 'table' then
+		local completed, total = playertracker[text..'_completed'], playertracker[text..'_total']
+		local menulinecolor = (completed==total) and '(0,255,0)' or '(255,255,0)'
+		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
+		for _, help in ipairs(addonhelptext[text] or {}) do
+			append_addonhelp(1, help[1], playertracker.talk_to_npc[help[2]])
+		end
+	else
+		local args = {...}
+		local menulinecolor = (args[1]==args[2]) and '(0,255,0)' or '(255,255,0)'
+		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
+	end
 end
 
-append_header = function(tab, text, ...)
+append_header = function(tabindex, text, ...)
 	local args = {...}
 	local menulinecolor = (args[1]>=(args[2] or 0)) and '(0,255,0)' or '(255,255,255)'
 	text = '==== '..text..' ===='
-	tabs[tab].items:append(util.list_item(nil, '\\cs'..menulinecolor..text:format(...)..'\\cr'))
+	tabs[tabindex].items:append(util.list_item(nil, '\\cs'..menulinecolor..text:format(...)..'\\cr'))
 	if args[2] == 0 then
-		tabs[tab].items:append(util.list_item(nil, '\\cs(235,0,0)You must zone to update.\\cr'))
+		tabs[tabindex].items:append(util.list_item(nil, '\\cs(235,0,0)You must zone to update.\\cr'))
 	end
 end
 
-append_addonhelp = function(tab, text, condition)
+append_addonhelp = function(tabindex, text, condition)
 	if not (condition and trackermenusettings.showcompleted) then
-		append_items(tabs[tab].items, {util.list_item('Addon Help', '\\cs(235,0,0)'..text..'\\cr', condition)})
+		append_items(tabs[tabindex].items, {util.list_item('Addon Help', '\\cs(235,0,0)'..text..'\\cr', condition)})
 	end
+end
+
+append_category = function(tabindex, tab)
+	local log = tab_logs[tab]
+	append_header(tabindex, log.name..' (%d/%d)', log.completed, log.total)
+	for _, help in ipairs(addonhelptext[tab] or {}) do
+		append_addonhelp(tabindex, help[1], playertracker.talk_to_npc[help[2]])
+	end
+	append_items(tabs[tabindex].items, log.items)
 end
 
 -- UI HELPERS
