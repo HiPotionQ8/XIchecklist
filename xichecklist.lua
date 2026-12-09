@@ -664,7 +664,7 @@ update_maintab = function()
 	append_maintab('coalition')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Key Items ======='))
-	append_maintab('MedalOfAltana')
+	append_maintab('Medal Of Altana %d/%d', playertracker.MedalOfAltana_completed, playertracker.MedalOfAltana_total)
 	append_maintab('Permanent_Key_Items')
 	append_maintab('Magical_Maps')
 	append_maintab('Mounts')
@@ -974,7 +974,7 @@ xichecklist_updatetabs = function()
 	log_exp()
 	log_combat_skills()
 	
-	tab_logs.mmm_mazecount.completed = playertracker.mmm_mazecount
+	tab_logs.mmm_mazecount.completed = playertracker.mmm_mazecount_completed
 	playertracker.MedalOfAltana_completed = playerkeyitems:contains(943) and 1 or 0 -- Medal of Altana
 end
 

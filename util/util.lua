@@ -72,6 +72,8 @@ util.totalpoints = function()
 			total = total + value
 		end
 	end
+	completed = completed - playertracker.mmm_mazecount_completed
+	total = total - playertracker.mmm_mazecount_total
 	return completed, total
 end
 

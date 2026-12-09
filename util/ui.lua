@@ -322,14 +322,14 @@ end
 append_maintab = function(text, ...)
 	if type(tab_logs[text]) == 'table' then
 		local completed, total = playertracker[text..'_completed'], playertracker[text..'_total']
-		local menulinecolor = (completed==total) and '(0,255,0)' or '(255,255,0)'
+		local menulinecolor = (completed>=total) and '(0,255,0)' or '(255,255,0)'
 		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
 		for _, help in ipairs(addonhelptext[text] or {}) do
 			append_addonhelp(1, help[1], playertracker.talk_to_npc[help[2]])
 		end
 	else
 		local args = {...}
-		local menulinecolor = (args[1]==args[2]) and '(0,255,0)' or '(255,255,0)'
+		local menulinecolor = (args[1]>=args[2]) and '(0,255,0)' or '(255,255,0)'
 		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
 	end
 end
@@ -438,7 +438,7 @@ windower.register_event('mouse', function(type, x, y, delta, blocked)
     local items = tabs[active_tab].items
     local count = #items
 	-- save new UI pos if changed
-	if (px ~= trackermenusettings.pos.x) and (py ~= trackermenusettings.pos.y) then
+	if (px ~= trackermenusettings.pos.x) or (py ~= trackermenusettings.pos.y) then
 		trackermenusettings.pos.x = px
 		trackermenusettings.pos.y = py
 		trackermenusettings:save()
