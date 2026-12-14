@@ -465,6 +465,7 @@ defaulttab_logs = {
 	combatskills = {name = 'Combat Skills', completed = 0, total = 0, items = {}},
 	celestite = {name = 'Celestite', completed = 0, total = 0, items = {}},
 	alter_ego_points = {name = 'Alter Ego Points', completed = 0, total = 0, items = {}},
+	wingskill = {name = 'Wing Skill', completed = 0, total = 100, items = {}},
 }
 
 addonhelptext = {
@@ -538,6 +539,9 @@ addonhelptext = {
 	},
 	mmm_mazecount = {
 		{'You must talk to any \\cs(255,255,255)Chatnachoq\\cr @ \\cs(50,150,255)Lower Jeuno (H-9) \\cr', 'chatnachoq'},
+	},
+	wingskill = {
+		{'You must talk to any \\cs(255,255,255)Chocobo stats NPC\\cr @ \\cs(50,150,255)Nations Chocobo Stables\\cr', 'chocobokid'},
 	},
 }
 
@@ -689,8 +693,7 @@ update_maintab = function()
 
 	tabs[1].items:append(util.list_item(nil, '======= Leveling ======='))
 	append_maintab('Craft Skills %d/%d', playertracker.craftingskills_completed, 790)
-	append_maintab('Wing Skill %d/%d', playertracker.wingskill_completed, 100)
-	append_addonhelp(1, 'You must talk to any \\cs(255,255,255)Chocobo stats NPC\\cr @ \\cs(50,150,255)Nations Chocobo Stables\\cr', playertracker.talk_to_npc.chocobokid)
+	append_maintab('wingskill')
 	append_maintab('Merit Points %d/%d', playertracker.meritpoints_completed, 919)
 	append_maintab('Job Points Maxed %d/%d', playertracker.jobpoints_completed, 22)
 	append_maintab('Master Levels %d/%d (Highest: %d)', playertracker.masterlevels_completed, 1100, playertracker.masterlevels_highest)
@@ -975,6 +978,7 @@ xichecklist_updatetabs = function()
 	log_combat_skills()
 	
 	tab_logs.mmm_mazecount.completed = playertracker.mmm_mazecount_completed
+	tab_logs.wingskill.completed = playertracker.wingskill_completed
 	playertracker.MedalOfAltana_completed = playerkeyitems:contains(943) and 1 or 0 -- Medal of Altana
 end
 
