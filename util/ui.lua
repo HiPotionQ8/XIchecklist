@@ -329,7 +329,7 @@ append_maintab = function(text, ...)
 		end
 	else
 		local args = {...}
-		local menulinecolor = (args[1]>=args[2]) and '(0,255,0)' or '(255,255,0)'
+		local menulinecolor = (args[2] and args[1] >= args[2]) and '(0,255,0)' or '(255,255,0)'
 		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
 	end
 end
