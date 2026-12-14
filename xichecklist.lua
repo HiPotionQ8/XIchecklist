@@ -1033,6 +1033,7 @@ log_exp = function()
 	local ml_output_list = {}
 	local total_merit_upgrades = 0
 	local total_jp_spent = 0
+	local jp_maxed = 0
 	local total_master_levels = 0
 	local highest_master_level = 0
 	local playerinfo = windower.ffxi.get_player()
@@ -1045,14 +1046,17 @@ log_exp = function()
 	playertracker.meritpoints_completed = total_merit_upgrades
 	-- job points
 	if (type(playerinfo.job_points) == 'table') then
-		for job, value in pairs(playerinfo.job_points) do
+		for job, jp in pairs(playerinfo.job_points) do
 			local completion = false
-			total_jp_spent = total_jp_spent + playerinfo.job_points[job].jp_spent
-			if playerinfo.job_points[job].jp_spent == 2100 then completion = true end
-			table.insert(jp_output_list, util.list_item(nil, job..' '..playerinfo.job_points[job].jp_spent..'/2100', completion))
+			total_jp_spent = total_jp_spent + jp.jp_spent
+			if jp.jp_spent >= 2100 then
+				completion = true
+				jp_maxed = jp_maxed + 1
+			end
+			table.insert(jp_output_list, util.list_item(nil, job..' '..jp.jp_spent..'/2100', completion))
 		end
 	end
-	playertracker.jobpoints_completed = math.floor(total_jp_spent/2100)
+	playertracker.jobpoints_completed = jp_maxed
 	playertracker.jobpoints_total = 22
 	-- master levels
 	if (type(playerinfo.master_levels) == 'table') then
