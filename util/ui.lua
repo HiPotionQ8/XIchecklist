@@ -374,6 +374,16 @@ clamp_scroll = function(count)
 	scroll = math.max(0, math.min(scroll, count - VISIBLE_ROWS))
 end
 
+visible_items = function()
+	local items = tabs[active_tab].items
+	if not trackermenusettings.showcompleted then
+		items = items:filter(function(item)
+			return item.completed == false
+		end)
+	end
+	return items
+end
+
 draw = function()
 	local text = ''
 	if ui.width then
@@ -385,12 +395,7 @@ draw = function()
 		text = text .. ('\n'):rep(subtabs_height/LINE_HEIGHT()-1)
 	end
 	-- List
-	local items = tabs[active_tab].items
-	if (trackermenusettings.showcompleted == false) then
-		items = items:filter(function(item)
-			return item.completed == false
-		end)
-	end
+	local items = visible_items()
 	local count = items:length()
 	if count == 0 then
 		-- add active_tab helper text here
@@ -434,9 +439,8 @@ end)
 
 windower.register_event('mouse', function(type, x, y, delta, blocked)
 	if (ui.menu:visible() == false) then return end
-    local px, py = ui.menu:pos()
-    local items = tabs[active_tab].items
-    local count = #items
+	local px, py = ui.menu:pos()
+	local count = math.max(1, visible_items():length())
 	-- save new UI pos if changed
 	if (px ~= trackermenusettings.pos.x) or (py ~= trackermenusettings.pos.y) then
 		trackermenusettings.pos.x = px
