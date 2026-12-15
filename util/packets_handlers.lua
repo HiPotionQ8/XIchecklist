@@ -394,6 +394,7 @@ end
 update_pupattachments = function(data)
 	local total, complete = 0, 0
 	local pup_bitfields = data:sub(0x018 + 1, 0x018 + 68) -- mapped to pupattachmentsids-8192
+	menus_util.mark_talked('pupattachments')
 	for id in pupattachmentsids:it() do
 		total = total + 1
 		if util.has_bit(pup_bitfields, id - 8192) then

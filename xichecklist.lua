@@ -370,6 +370,8 @@ defaultplayertracker = {
 		['veridicalconflux_218'] = false,
 		['veridicalconflux_253'] = false,
 		['veridicalconflux_254'] = false,
+		pupattachments = false,
+		corsairrolls = false,
 	},
 }
 
@@ -545,6 +547,12 @@ addonhelptext = {
 	},
 	wingskill = {
 		{'You must talk to any \\cs(255,255,255)Chocobo stats NPC\\cr @ \\cs(50,150,255)Nations Chocobo Stables\\cr', 'chocobokid'},
+	},
+	pupattachments = {
+		{'Change to \\cs(255,255,255)Puppetmaster\\cr (main job) and open \\cs(50,150,255)Automaton Equipment\\cr menu', 'pupattachments'},
+	},
+	CorsairRoll = {
+		{'Change to \\cs(255,255,255)Corsair\\cr (main or sub job) once to register your rolls', 'corsairrolls'},
 	},
 }
 
@@ -1102,6 +1110,9 @@ log_corsairrolls = function(playerjobabilities)
 	for id in corsairrollsids:it() do
 		local completion = false
 		total = total + 1
+		if playerjobabilities[id] == true then
+			menus_util.mark_talked('corsairrolls')
+		end
 		if (playerjobabilities[id] == true) or (playertracker.corsairrolls[tostring(id)] == true) then
 			-- roll learned
 			complete = complete + 1
