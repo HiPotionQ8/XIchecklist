@@ -64,7 +64,7 @@ end
 menus_util.handle_op_warps = function(parseddata)
 	local subdata = parseddata['Menu Parameters']:sub(0x1C+1, 0x1E+1)
 	for key, name in pairs(menumaps.outposts) do
-		if (not util.has_bit(subdata, key+5)) then -- +5 because mapping starts from 6th byte
+		if (not util.has_bit(subdata, key + 5)) then -- +5 because mapping starts from 6th byte
 			menus_util.add_outpost(key)
 		end
 	end
@@ -81,7 +81,7 @@ end
 
 menus_util.log_outposts = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for key, name in pairs(menumaps.outposts) do
 		total = total + 1
 		local completion = false
@@ -130,7 +130,7 @@ end
 
 menus_util.log_protowaypoints = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for key, name in pairs(menumaps.protowaypoints) do
 		total = total + 1
 		local completion = false
@@ -196,7 +196,7 @@ end
 
 menus_util.log_meeble_burrows = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for zone, burrows in pairs(menumaps.meeble_burrows) do
 		for id, name in pairs(burrows) do
 			total = total + 1
@@ -241,7 +241,7 @@ end
 
 menus_util.log_fishes = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for key, id in pairs(menumaps.fishes_menu) do
 		total = total + 1
 		local completion = false
@@ -283,7 +283,7 @@ end
 
 menus_util.log_atmacitelevels = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for key, atmacite in pairs(menumaps.atmacite) do
 		total = total + 15
 		local completion = false
@@ -345,7 +345,7 @@ end
 
 menus_util.log_titles = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for id in titleids:it() do
 		total = total + 1
 		local completion = false
@@ -372,7 +372,7 @@ end
 menus_util.list_titles_bycontent = function()
 	local output_list = {}
 	for content, titles in pairs(titlescontent) do
-		local total, complete = 0,0
+		local total, complete = 0, 0
 		local completion = false
 		for key, titleid in pairs(titles) do
 			total = total + 1
@@ -459,7 +459,7 @@ end
 
 menus_util.log_sheolgaol = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for optionidx, optiontbl in pairs(menumaps.odyssey.gaol) do
 		for byteidx, name in pairs(optiontbl) do
 			local venglevel = playertracker.sheolgaol[tostring(optionidx)][tostring(byteidx)] or 0
@@ -481,7 +481,7 @@ end
 
 menus_util.log_sheolabc = function(sheol)
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	local map_optionindex = 0
 	if sheol == 'sheola' then map_optionindex = {2}
 	elseif sheol == 'sheolb' then map_optionindex = {4,5}
@@ -530,7 +530,7 @@ end
 
 menus_util.log_vorseals = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for nibble, vorseal in pairs(menumaps.vorseals) do
 		local completion = false
 		total = total + vorseal.goal
@@ -567,7 +567,7 @@ end
 
 menus_util.log_ergonlocus = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for id, ergonlocus in pairs(menumaps.ergonlocus) do
 		total = total + 1
 		local completion = false
@@ -607,7 +607,7 @@ end
 
 menus_util.log_emporox = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for key, name in pairs(menumaps.emporox) do
 		total = total + 1
 		local completion = false
@@ -642,7 +642,7 @@ end
 
 menus_util.log_abyssea_conflux = function()
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for zoneid, tbl in pairs(menumaps.abysseaconflux_unlocks) do
 		table.insert(output_list, util.list_item(nil, '==== ' .. res.zones[zoneid][addon_lang] ..' ====', false))
 		for bit_index, conflux in pairs(tbl) do

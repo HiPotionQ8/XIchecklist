@@ -379,7 +379,7 @@ defaultpacketslog = {
 	--monstrosity_prestige = nil,
 	ROE_DATA = nil,
 	warps_data = nil,
-	quests = {completed={},current={}},
+	quests = {completed={}, current={}},
 }
 
 defaulttab_logs = {
@@ -459,7 +459,7 @@ defaulttab_logs = {
 	Abyssea = {name = 'Abyssea', completed = 0, total = 0, items = {}},
 	Mog_Garden = {name = 'Mog Garden', completed = 0, total = 0, items = {}},
 	Claim_Slips = {name = 'Claim Slips', completed = 0, total = 0, items = {}},
-	jobpoints = {name = 'Job Points', completed = 0, total = 46200, items = {}},
+	jobpoints = {name = 'Job Points', completed = 0, total = 22, items = {}},
 	masterlevels = {name = 'Master Levels', completed = 0, total = 1100, items = {}},
 	abysseaconflux = {name = 'Abyssea Conflux', completed = 0, total = 75, items = {}},
 	combatskills = {name = 'Combat Skills', completed = 0, total = 0, items = {}},
@@ -1115,8 +1115,8 @@ end
 
 log_combat_skills = function()
 	local output_list = {}
-	local total, complete = 0,0
-	local detailtotal, detailcomplete = 0,0
+	local total, complete = 0, 0
+	local detailtotal, detailcomplete = 0, 0
 	for _, skill in pairs(res_combatskills) do
 		local xml_name_completed = util.cleanspaces(skill.en) .. '_completed'
 		local xml_name_total = util.cleanspaces(skill.en) .. '_total'

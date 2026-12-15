@@ -151,7 +151,7 @@ log_visitedzones = function(data)
 		total = total + 1
 		local completion = false
 		local name = zone.en
-		if zones_exclusion:contains(zone.id) then total=total-1 end
+		if zones_exclusion:contains(zone.id) then total = total - 1 end
 		if util.has_bit(subdata, zone.id) and not zones_exclusion:contains(zone.id) then
 			complete = complete + 1
 			completion = true
@@ -205,7 +205,7 @@ log_racejobinstincts = function(racejobinstincts)
 	for id in racejobinstinctsids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(racejobinstincts, id-30474) then
+		if util.has_bit(racejobinstincts, id - 30474) then
 			complete = complete + 1
 			completion = true
 		end
@@ -234,7 +234,7 @@ log_monsterlevels = function()
 	for id in monstrosity_speciesids:it() do
 		total = total + 1
 		local completion = false
-		complete = complete + math.floor(monsterlevels[id]/99)
+		complete = complete + math.floor(monsterlevels[id] / 99)
 		if (monsterlevels[id] == 99) then completion = true end
 		table.insert(output_list, util.list_item(nil, 'Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id][addon_lang], completion)) -- add monster
 	end
@@ -255,7 +255,7 @@ log_variants = function(variants_bitfield)
 	for id in monstrosity_variantsids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(variants_bitfield, (id-256)) then
+		if util.has_bit(variants_bitfield, (id - 256)) then
 			complete = complete + 1
 			completion = true
 		end
@@ -280,11 +280,11 @@ log_monsterinstincts = function(monsterinstincts)
 		total = total+3
 		for instinct_index=1, 3 do -- loop 1 to 3 for 3 tiers
 			local completion = false
-			if (monsterinstincts[id+1] >= instinct_index) then -- +1 because the table starts with monster index 0
+			if (monsterinstincts[id + 1] >= instinct_index) then -- +1 because the table starts with monster index 0
 				complete = complete + 1
 				completion = true
 			end
-			table.insert(output_list, util.list_item(nil, res.items[(id*3)+0x7400+instinct_index-1][addon_lang], completion))
+			table.insert(output_list, util.list_item(nil, res.items[(id * 3) + 0x7400 + instinct_index - 1][addon_lang], completion))
 		end
 	end
 	playertracker.monsterinstincts_completed = complete
@@ -299,7 +299,7 @@ end
 
 log_roe = function(roe_data)
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	local roe_shields = {
 		["Guild Master's Request 1"] = {2168, 2172, 2176, 2180, 2184, 2188, 2192, 2196},
 		["Guild Master's Request 2"] = {2169, 2173, 2177, 2181, 2185, 2189, 2193, 2197},
@@ -346,7 +346,7 @@ log_mmmvouchers = function(bitfield)
 	for id in mmmvouchersids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(bitfield, id-28736)  then
+		if util.has_bit(bitfield, id - 28736)  then
 			complete = complete + 1
 			completion = true
 		end
@@ -369,7 +369,7 @@ log_mmmrunes = function(bitfield)
 	for id in mmmrunesids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(bitfield, id-28800)  then
+		if util.has_bit(bitfield, id - 28800)  then
 			complete = complete + 1
 			completion = true
 		end
@@ -387,10 +387,10 @@ end
 
 update_pupattachments = function(data)
 	local total, complete = 0, 0
-	local pup_bitfields = data:sub(0x018+1, 0x018+68) -- mapped to pupattachmentsids-8192
+	local pup_bitfields = data:sub(0x018 + 1, 0x018 + 68) -- mapped to pupattachmentsids-8192
 	for id in pupattachmentsids:it() do
 		total = total + 1
-		if util.has_bit(pup_bitfields, id-8192) then
+		if util.has_bit(pup_bitfields, id - 8192) then
 			complete = complete + 1
 			playertracker.pup_attachments[tostring(id)] = true
 		end
@@ -424,11 +424,11 @@ end
 
 log_celestite = function(bitfield)
 	local output_list = {}
-	local total, complete = 0,0
+	local total, complete = 0, 0
 	for id in celestiteids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(bitfield, id-29424)  then
+		if util.has_bit(bitfield, id - 29424)  then
 			complete = complete + 1
 			completion = true
 		end
