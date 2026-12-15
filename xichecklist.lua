@@ -695,12 +695,12 @@ update_maintab = function()
 	append_maintab('Craft Skills %d/%d', playertracker.craftingskills_completed, 790)
 	append_maintab('wingskill')
 	append_maintab('Merit Points %d/%d', playertracker.meritpoints_completed, 919)
-	append_maintab('Job Points Maxed %d/%d', playertracker.jobpoints_completed, 22)
+	append_maintab('jobpoints')
 	append_maintab('Master Levels %d/%d (Highest: %d)', playertracker.masterlevels_completed, 1100, playertracker.masterlevels_highest)
 	append_maintab('alter_ego_points')
 	append_maintab('celestite')
-	append_maintab('Combat Skills Maxed %d/%d', playertracker.combatskills_completed, playertracker.combatskills_total)
-	append_maintab('Combat Skills %d/%d', playertracker.combatskills_detailcompleted, playertracker.combatskills_detailstotal)
+	append_maintab('combatskills')
+	append_maintab('Combat Skills (detailed) %d/%d', playertracker.combatskills_detailcompleted, playertracker.combatskills_detailstotal)
 	
 	tabs[1].items:append(util.list_item(nil, '======= Warps ======='))
 	append_maintab('homepoints')
@@ -1036,7 +1036,6 @@ log_exp = function()
 	local jp_output_list = {}
 	local ml_output_list = {}
 	local total_merit_upgrades = 0
-	local total_jp_spent = 0
 	local jp_maxed = 0
 	local total_master_levels = 0
 	local highest_master_level = 0
@@ -1052,7 +1051,6 @@ log_exp = function()
 	if (type(playerinfo.job_points) == 'table') then
 		for job, jp in pairs(playerinfo.job_points) do
 			local completion = false
-			total_jp_spent = total_jp_spent + jp.jp_spent
 			if jp.jp_spent >= 2100 then
 				completion = true
 				jp_maxed = jp_maxed + 1
@@ -1076,8 +1074,8 @@ log_exp = function()
 	playertracker.masterlevels_highest = highest_master_level
 	tab_logs.jobpoints = {
 		name = tab_logs.jobpoints.name,
-		completed = total_jp_spent,
-		total = 46200,
+		completed = jp_maxed,
+		total = 22,
 		items = jp_output_list
 	}
 	tab_logs.masterlevels = {
@@ -1124,10 +1122,10 @@ log_combat_skills = function()
 		local xml_name_total = util.cleanspaces(skill.en) .. '_total'
 		detailcomplete = detailcomplete + playertracker.combat_skills[xml_name_completed]
 		detailtotal = detailtotal + playertracker.combat_skills[xml_name_total]
-		total = total+1
+		total = total + 1
 		local completion = false
 		if playertracker.combat_skills[xml_name_completed] == playertracker.combat_skills[xml_name_total] then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.combat_skills[xml_name_completed], playertracker.combat_skills[xml_name_total]) .. skill[addon_lang], completion))
@@ -1173,7 +1171,7 @@ is_naked = function()
 		local bag_id = equipment[slot..'_bag'] -- get the bag id from main_bag etc
 		local bag_index = equipment[slot] -- get the item's index in the bag id
 		local item = windower.ffxi.get_items(bag_id, bag_index)
-		if item.id and (item.id ~= 65535 or item.id >=102400) then -- when empty the equipped item is 65535 (Gil), equipment and weapons item ids starts with 102400
+		if item.id and (item.id ~= 65535 or item.id >=10240) then -- when empty the equipped item is 65535 (Gil), equipment and weapons item ids starts with 10240
 			return false
 		end
 	end
@@ -1445,11 +1443,45 @@ addon_clear = function()
 	ui.menu:hide()
 end
 
+-- one-time rename of keys from versions before 0.25.0
+local renamed_keys = {
+	mmm_mazecount = 'mmm_mazecount_completed',
+	Titles_completed = 'titles_completed',
+	Titles_total = 'titles_total',
+	sheolgaoltiers_completed = 'sheolgaol_completed',
+	sheolgaoltiers_total = 'sheolgaol_total',
+	racejobinstinct_completed = 'racejobinstincts_completed',
+	racejobinstinct_total = 'racejobinstincts_total',
+	monsterinsincts_completed = 'monsterinstincts_completed',
+	monsterinsincts_total = 'monsterinstincts_total',
+	alteregopoint_completed = 'alter_ego_points_completed',
+	alteregopoint_total = 'alter_ego_points_total',
+}
+
+migrate_playertracker = function()
+	local changed = false
+	for old, new in pairs(renamed_keys) do
+		if playertracker[old] ~= nil then
+			-- only copy if the new key is still at its default (avoid overwriting newer data)
+			if playertracker[new] == nil or playertracker[new] == defaultplayertracker[new] then
+				playertracker[new] = playertracker[old]
+			end
+			playertracker[old] = nil
+			changed = true
+		end
+	end
+	if changed then
+		playertracker:save()
+		util.addon_log('Saved data updated to the new format.')
+	end
+end
+
 addon_init = function()
 	addon_clear() -- clear on (re)load
 	player = windower.ffxi.get_player()
 	if not player then return end
 	playertracker = config.load('data/'.. windower.ffxi.get_player().name .. '.xml', playertracker)
+	migrate_playertracker()
 	xichecklist_updatemenulogs()
 	if (trackermenusettings.visibility and player) then
 		ui.menu:show()
