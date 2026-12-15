@@ -1171,7 +1171,7 @@ is_naked = function()
 		local bag_id = equipment[slot..'_bag'] -- get the bag id from main_bag etc
 		local bag_index = equipment[slot] -- get the item's index in the bag id
 		local item = windower.ffxi.get_items(bag_id, bag_index)
-		if item.id and (item.id ~= 65535 or item.id >=10240) then -- when empty the equipped item is 65535 (Gil), equipment and weapons item ids starts with 10240
+		if item.id and (item.id ~= 65535) then -- when empty the equipped item is 65535 (Gil)
 			return false
 		end
 	end

@@ -99,11 +99,11 @@ log_missions = function(mission_type, current_mission_id)
 	local output_list = {}
 	local keys = L(maps_story[mission_type]:keyset()):sort()
 	for key in keys:it() do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if (current_mission_id > maps_story[mission_type][key].id) then
 			completion = true
-			complete = complete+1
+			complete = complete + 1
 		end
 		table.insert(output_list, util.list_item(nil, maps_story[mission_type][key].name, completion))
 	end
@@ -124,10 +124,10 @@ log_warps = function(warptype)
 	local output_list = {}
 	-- check for obtained warp
 	for index, name in pairs(maps_warps[warptype]) do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if util.has_bit(subdata, index) then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(warptype, name, completion))
@@ -148,12 +148,12 @@ log_visitedzones = function(data)
 	local zones_exclusion = S{0, 131} -- unknown and jail
 	local output_list = {}
 	for index, zone in pairs(res.zones) do
-		total = total+1
+		total = total + 1
 		local completion = false
 		local name = zone.en
 		if zones_exclusion:contains(zone.id) then total=total-1 end
 		if util.has_bit(subdata, zone.id) and not zones_exclusion:contains(zone.id) then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		if not zones_exclusion:contains(zone.id) then
@@ -180,10 +180,10 @@ log_unknownwarps = function(warptype) -- copy of log_warps, but avoiding countin
 	local output_list = {}
 	-- check for obtained warp
 	for index, name in pairs(maps_warps[warptype]) do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if util.has_bit(subdata, index) then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(warptype, name, completion))
@@ -203,10 +203,10 @@ log_racejobinstincts = function(racejobinstincts)
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in racejobinstinctsids:it() do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if util.has_bit(racejobinstincts, id-30474) then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
@@ -232,7 +232,7 @@ log_monsterlevels = function()
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in monstrosity_speciesids:it() do
-		total = total+1
+		total = total + 1
 		local completion = false
 		complete = complete + math.floor(monsterlevels[id]/99)
 		if (monsterlevels[id] == 99) then completion = true end
@@ -253,10 +253,10 @@ log_variants = function(variants_bitfield)
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in monstrosity_variantsids:it() do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if util.has_bit(variants_bitfield, (id-256)) then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, res.monstrosity[id][addon_lang], completion))
@@ -281,7 +281,7 @@ log_monsterinstincts = function(monsterinstincts)
 		for instinct_index=1, 3 do -- loop 1 to 3 for 3 tiers
 			local completion = false
 			if (monsterinstincts[id+1] >= instinct_index) then -- +1 because the table starts with monster index 0
-				complete = complete+1
+				complete = complete + 1
 				completion = true
 			end
 			table.insert(output_list, util.list_item(nil, res.items[(id*3)+0x7400+instinct_index-1][addon_lang], completion))
@@ -317,7 +317,7 @@ log_roe = function(roe_data)
 	end
 	-- do only crafting shields
 	for guildmaster_request_tier, roelist in pairs(roe_shields) do
-		total = total+1
+		total = total + 1
 		local tiercomplete = 0
 		local completion = false
 		for _, id in pairs(roelist) do
@@ -344,10 +344,10 @@ log_mmmvouchers = function(bitfield)
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in mmmvouchersids:it() do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if util.has_bit(bitfield, id-28736)  then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
@@ -367,10 +367,10 @@ log_mmmrunes = function(bitfield)
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in mmmrunesids:it() do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if util.has_bit(bitfield, id-28800)  then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
@@ -426,10 +426,10 @@ log_celestite = function(bitfield)
 	local output_list = {}
 	local total, complete = 0,0
 	for id in celestiteids:it() do
-		total = total+1
+		total = total + 1
 		local completion = false
 		if util.has_bit(bitfield, id-29424)  then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
