@@ -19,6 +19,7 @@ trackermenusettings.visibility = true
 trackermenusettings.showcompleted = false -- true = display completed items listed in green
 trackermenusettings.showexcluded = false -- true = display excluded Titles and Crafting shield KIs
 trackermenusettings.checkins_days = 0 -- 0 = talking to an NPC once is enough; N = NPC is due again after N days
+trackermenusettings.debug = false -- true = log update errors in chat
 --trackermenusettings.language = "en" -- "en" or "ja"
 
 
@@ -383,7 +384,7 @@ defaultpacketslog = {
 	--monstrosity_prestige = nil,
 	ROE_DATA = nil,
 	warps_data = nil,
-	quests = {completed= {}, current= {}},
+	quests = {completed = {}, current = {}},
 }
 
 defaulttab_logs = {
@@ -573,6 +574,7 @@ local cmds = {
 	find = S{'find', 'search'},
 	checkindays = S{'checkindays'},
 	save = S{'save'},
+	debug = S{'debug'},
 }
 
 addon_setup = function()
@@ -936,7 +938,9 @@ throttled_update = function()
 			draw()
 		end
 	end)
-	--if not ok then util.addon_log('Update error: '..tostring(err)) end
+	if not ok and trackermenusettings.debug then
+		util.addon_log('Update error: '..tostring(err))
+	end
 	THROTTLED = false
 end
 
@@ -1298,6 +1302,10 @@ windower.register_event('addon command', function(...)
 		end
 		trackermenusettings:save()
 		util.addon_log('Saved')
+	elseif cmds.debug:contains(arg[1]) then
+		trackermenusettings.debug = not trackermenusettings.debug
+		util.addon_log('debug: '..tostring(trackermenusettings.debug))
+		trackermenusettings:save()
 	elseif cmds.copy:contains(arg[1]) then
 		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, trackermenusettings.showcompleted))
 		windower.add_to_chat(100, 'Copy to clipboard')

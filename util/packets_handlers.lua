@@ -375,7 +375,7 @@ log_mmmrunes = function(bitfield)
 	for id in mmmrunesids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(bitfield, id - 28800)  then
+		if util.has_bit(bitfield, id - 28800) then
 			complete = complete + 1
 			completion = true
 		end
@@ -435,7 +435,7 @@ log_celestite = function(bitfield)
 	for id in celestiteids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(bitfield, id - 29424)  then
+		if util.has_bit(bitfield, id - 29424) then
 			complete = complete + 1
 			completion = true
 		end
