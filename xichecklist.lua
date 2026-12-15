@@ -571,7 +571,9 @@ addon_setup = function()
 	
 	titleids = L(res.titles:filter(function(title)
 		local exclusions = titlesexclusions
-		if (trackermenusettings.showexcluded) then exclusions = S{} end
+		if trackermenusettings.showexcluded then
+			exclusions = S{}
+		end
 		return not exclusions:contains(title.id)
 	end):keyset()):sort()
 	res_keyitems = res.key_items:filter(function(keyitem)
@@ -617,7 +619,7 @@ addon_setup = function()
 		return monster.id ~= monster.species and not monster.unlearnable
 	end):keyset()):sort()
 	racejobinstinctsids = L(res.items:filter(function(item)
-		return item.type==30 and item.id >=30474
+		return item.type == 30 and item.id >= 30474
 	end):keyset()):sort()
 end
 addon_setup()
@@ -865,11 +867,13 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		menus_util.add_title(parseddata.Title)
 		xichecklist_updatemenulogs()
 	elseif id == 0x05C then
-		if menu_current.npcindex then menus_util.handle_npc_submenu(data) end
+		if menu_current.npcindex then
+			menus_util.handle_npc_submenu(data)
+		end
 		xichecklist_updatemenulogs()
 	elseif id == 0x112 then
 		-- do RoE
-		if (not packetslog.ROE_DATA) then packetslog.ROE_DATA = {} end
+		packetslog.ROE_DATA = packetslog.ROE_DATA or {}
 		local parseddata = packets.parse('incoming', data)
 		-- the packet will be repeated four times, gather the data first
 		packetslog.ROE_DATA[parseddata.Order + 1] = parseddata['RoE Quest Bitfield']
@@ -890,8 +894,8 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 	elseif id == 0x08E then
 		-- do Alter Ego Points
 		--local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
-		for id, alter_ego_point in pairs(res.alter_ego_points) do
-			playertracker.alter_ego_points[id] = string.byte(data, id+9) --parseddata[alter_ego_point.en]
+		for id in pairs(res.alter_ego_points) do
+			playertracker.alter_ego_points[id] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
 		end
 		log_alteregopoints()
 	elseif id == 0x08F then
@@ -915,7 +919,9 @@ throttled_update = function()
 	local ok, err = pcall(function ()
 		update_maintab()
 		xichecklist_updatetabs()
-		if trackermenusettings.visibility then draw() end
+		if trackermenusettings.visibility then
+			draw()
+		end
 	end)
 	--if not ok then util.addon_log('Update error: '..tostring(err)) end
 	THROTTLED = false
@@ -923,7 +929,7 @@ end
 
 windower.register_event('outgoing chunk', function(id, data, modified, injected, blocked)
 	-- listen to menu options
-	if (id==0x05B) then
+	if id == 0x05B then
 		menus_util.handle_menu_options(data) -- READ outgoing menu selection to determine which submenu
 	end
 end)
@@ -985,7 +991,7 @@ end
 log_keyitems = function(category, playerkeyitems)
 	local output_list = {}
 	local total, complete = 0, 0
-	for id, keyitem in pairs(res_keyitems) do
+	for id in pairs(res_keyitems) do
 		if res.key_items[id].category == category then
 			total = total + 1
 			local completion = false
@@ -1042,7 +1048,7 @@ log_exp = function()
 	local playerinfo = windower.ffxi.get_player()
 	-- merits points
 	if (type(playerinfo.merits) == 'table') then
-		for merit, value in pairs(playerinfo.merits) do
+		for _, value in pairs(playerinfo.merits) do
 			total_merit_upgrades = total_merit_upgrades + value
 		end
 	end
@@ -1062,12 +1068,11 @@ log_exp = function()
 	playertracker.jobpoints_total = 22
 	-- master levels
 	if (type(playerinfo.master_levels) == 'table') then
-		for job, value in pairs(playerinfo.master_levels) do
-			local completion = false
-			total_master_levels = total_master_levels + playerinfo.master_levels[job]
-			if playerinfo.master_levels[job] == 50 then completion = true end
-			table.insert(ml_output_list, util.list_item(nil, job..' '..playerinfo.master_levels[job]..'/50', completion))
-			if (playerinfo.master_levels[job] > highest_master_level) then highest_master_level = playerinfo.master_levels[job] end
+		for job, level in pairs(playerinfo.master_levels) do
+			local completion = level == 50
+			total_master_levels = total_master_levels + level
+			table.insert(ml_output_list, util.list_item(nil, job..' '..level..'/50', completion))
+			highest_master_level = math.max(highest_master_level, level)
 		end
 	end
 	playertracker.masterlevels_completed = total_master_levels

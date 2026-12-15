@@ -240,7 +240,7 @@ end
 
 draw_subtabs = function()
 	if subtabs_initiated and subtabs_drawn then return end
-	local total_xextent, total_yextent = 0, maintabs_height+PADDING()
+	local total_xextent, total_yextent = 0, maintabs_height + PADDING()
 	local xextent, yextent = 0, 0
 	local lines = 0
 	hide_subtabs()
@@ -278,14 +278,14 @@ draw_subtabs = function()
 	subtabs_height = (lines > 0 ) and total_yextent or 0
 	local menuexextent, menuyextent = ui.menu:extents()
 	local showcompletedxextent, showcompletedextent = ui.showcompleted:extents()
-	ui.showcompleted:pos(trackermenusettings.pos.x+menuexextent-showcompletedxextent, trackermenusettings.pos.y+menuyextent-showcompletedextent)
+	ui.showcompleted:pos(trackermenusettings.pos.x + menuexextent - showcompletedxextent, trackermenusettings.pos.y + menuyextent - showcompletedextent)
 	ui.showcompleted:visible(ui.menu:visible())
 end
 
 hide_subtabs = function()
 	for i, tab in ipairs(tabs) do
 		if tabs[i].subtabs then
-			for ti, tab in pairs(tabs[i].subtabs) do
+			for ti in pairs(tabs[i].subtabs) do
 				tabs[i].subtabs[ti].button:hide()
 			end
 		end
@@ -322,7 +322,7 @@ end
 append_maintab = function(text, ...)
 	if type(tab_logs[text]) == 'table' then
 		local completed, total = playertracker[text..'_completed'], playertracker[text..'_total']
-		local menulinecolor = (completed>=total) and '(0,255,0)' or '(255,255,0)'
+		local menulinecolor = (completed >= total) and '(0,255,0)' or '(255,255,0)'
 		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
 		for _, help in ipairs(addonhelptext[text] or {}) do
 			append_addonhelp(1, help[1], playertracker.talk_to_npc[help[2]])
@@ -392,7 +392,7 @@ draw = function()
 		text = text .. '\n────────────────────────────────────────────────────────────────\n'
 	end
 	if subtabs_height > 0 then
-		text = text .. ('\n'):rep(subtabs_height/LINE_HEIGHT()-1)
+		text = text .. ('\n'):rep(subtabs_height / LINE_HEIGHT() - 1)
 	end
 	-- List
 	local items = visible_items()
@@ -414,7 +414,7 @@ draw = function()
 	ui.menu:pos(trackermenusettings.pos.x, trackermenusettings.pos.y)
 	local menuexextent, menuyextent = ui.menu:extents()
 	local showcompletedxextent, showcompletedextent = ui.showcompleted:extents()
-	ui.showcompleted:pos(trackermenusettings.pos.x+menuexextent-showcompletedxextent, trackermenusettings.pos.y+menuyextent-showcompletedextent)
+	ui.showcompleted:pos(trackermenusettings.pos.x + menuexextent - showcompletedxextent, trackermenusettings.pos.y + menuyextent - showcompletedextent)
 	--ui.showcompleted:show()
 end
 

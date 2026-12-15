@@ -28,8 +28,8 @@ end
 
 menus_util.handle_npc_submenu = function(data)
 	local parseddata = packets.parse('incoming', data)
-	local index = (menu_current.npcindex and menu_current.zoneid==windower.ffxi.get_info().zone) and menu_current.npcindex or parseddata['NPC Index']
-	if (index == nil) then return false end
+	local index = (menu_current.npcindex and menu_current.zoneid == windower.ffxi.get_info().zone) and menu_current.npcindex or parseddata['NPC Index']
+	if not index then return false end
 	local npc = index and windower.ffxi.get_mob_by_index(index).name
 	if not npc or not menus_util.menu_npcs[npc] then
 		return
@@ -54,16 +54,16 @@ menus_util.handle_menu_options = function(data)
 	local parseddata = packets.parse('outgoing', data)
 	menu_current = {
 		npcindex = parseddata['Target Index'],
-		zoneid = parseddata['Zone'],
+		zoneid = parseddata.Zone,
 		['Option Index'] = parseddata['Option Index'],
 		['Secondary Option Index'] = string.byte(data, 12),
-		_unknown1 = parseddata['_unknown1'],
+		_unknown1 = parseddata._unknown1,
 	}
 end
 
 menus_util.handle_op_warps = function(parseddata)
 	local subdata = parseddata['Menu Parameters']:sub(0x1C+1, 0x1E+1)
-	for key, name in pairs(menumaps.outposts) do
+	for key in pairs(menumaps.outposts) do
 		if (not util.has_bit(subdata, key + 5)) then -- +5 because mapping starts from 6th byte
 			menus_util.add_outpost(key)
 		end
@@ -152,13 +152,13 @@ end
 
 menus_util.handle_burrowsnpc = function(parseddata)
 	local map_name = nil
-	if ((menu_current.zoneid == 244 and menu_current['_unknown1'] == 1) -- Upper Jeuno / Sauromugue Menu
-		or (menu_current['zoneid'] == 120 and menu_current['Option Index'] == 14)) then
+	if ((menu_current.zoneid == 244 and menu_current._unknown1 == 1) -- Upper Jeuno / Sauromugue Menu
+		or (menu_current.zoneid == 120 and menu_current['Option Index'] == 14)) then
 		map_name = 'Sauromugue_Champaign'
 		menus_util.handle_sauromugueburrowsmenu(map_name, parseddata['Menu Parameters'])
 		playertracker.talk_to_npc.meeble_sauromugue = true
 		playertracker:save()
-	elseif ((menu_current.zoneid == 244 and menu_current['_unknown1'] == 2) -- Upper Jeuno / Batallia Menu
+	elseif ((menu_current.zoneid == 244 and menu_current._unknown1 == 2) -- Upper Jeuno / Batallia Menu
 			or (menu_current.zoneid == 105 and menu_current['Option Index'] == 14)) then
 		map_name = 'Batallia_Downs'
 		menus_util.handle_batalliaburrowsmenu(map_name, parseddata['Menu Parameters'])
@@ -169,7 +169,7 @@ end
 
 menus_util.handle_sauromugueburrowsmenu = function(map_name, menu_parameters)
 	local burrowmap = menumaps.meeble_burrows[map_name]
-	for id, name in pairs(burrowmap) do
+	for id in pairs(burrowmap) do
 		if util.has_bit(menu_parameters, id) then
 			menus_util.add_meeble_burrows(id,map_name)
 		end
@@ -179,7 +179,7 @@ end
 menus_util.handle_batalliaburrowsmenu = function(map_name, menu_parameters)
 	local burrowmap = menumaps.meeble_burrows[map_name]
 	local batallia_unlocks = util.twobits_to_table(menu_parameters)
-	for id, name in pairs(burrowmap) do
+	for id in pairs(burrowmap) do
 		if batallia_unlocks[id] == 3 then
 			menus_util.add_meeble_burrows(id,map_name)
 		end
@@ -219,7 +219,7 @@ menus_util.log_meeble_burrows = function()
 end
 
 menus_util.handle_katsunaga = function(parseddata)
-	if menu_current['_unknown1'] == 0 then
+	if menu_current._unknown1 == 0 then
 		for flag, id in ipairs(menumaps.fishes_menu) do
 			if (id ~= false) then
 				if util.has_bit(parseddata['Menu Parameters'], flag) then
@@ -242,7 +242,7 @@ end
 menus_util.log_fishes = function()
 	local output_list = {}
 	local total, complete = 0, 0
-	for key, id in pairs(menumaps.fishes_menu) do
+	for _, id in pairs(menumaps.fishes_menu) do
 		total = total + 1
 		local completion = false
 		if (playertracker.fishes_caught[tostring(id)] == true) then
@@ -265,7 +265,7 @@ end
 menus_util.handle_atmacitenpc = function(parseddata)
 	local atmacite_levels = util.fourbits_to_table(parseddata['Menu Parameters'])
 	local playerkeyitems = windower.ffxi.get_key_items()
-	if (menu_current['_unknown1'] == 0 and menu_current['Option Index'] == 2) then
+	if (menu_current._unknown1 == 0 and menu_current['Option Index'] == 2) then
 		for key, atmacite in pairs(menumaps.atmacite) do
 			if (table.find(playerkeyitems, atmacite.id)) then
 				if (playertracker.atmacite_levels[tostring(key)] == nil) then
@@ -291,7 +291,7 @@ menus_util.log_atmacitelevels = function()
 			completion = true
 		end
 		local level = playertracker.atmacite_levels[tostring(key)] or 0
-		complete = complete+level
+		complete = complete + level
 		table.insert(output_list, util.list_item(nil, 'Lv. ('..level..'/15) ' .. atmacite.en, completion))
 	end
 	playertracker.atmacite_completed = complete
@@ -307,7 +307,7 @@ end
 menus_util.handle_chocobostablenpc = function(parseddata)
 	if (parseddata['Menu Parameters'] ~= nil) then
 		local winglevel = string.byte(parseddata['Menu Parameters'], 5)
-		if (winglevel > playertracker['wingskill_completed']) then
+		if (winglevel > playertracker.wingskill_completed) then
 			playertracker.wingskill_completed = winglevel
 			playertracker.talk_to_npc.chocobokid = true
 			playertracker:save()
@@ -374,15 +374,19 @@ menus_util.list_titles_bycontent = function()
 	for content, titles in pairs(titlescontent) do
 		local total, complete = 0, 0
 		local completion = false
-		for key, titleid in pairs(titles) do
+		for _, titleid in pairs(titles) do
 			total = total + 1
-			if (titlesexclusions:contains(titleid)) then total = total-1 end
+			if titlesexclusions:contains(titleid) then
+				total = total - 1
+			end
 			if (playertracker.titles[tostring(titleid)] == true) then
 				complete = complete + 1
-				if (titlesexclusions:contains(titleid)) then total = total + 1 end
+				if titlesexclusions:contains(titleid) then
+					total = total + 1
+				end
 			end
 		end
-		if (complete == total) then completion = true end
+		completion = complete == total
 		table.insert(output_list, util.list_item(nil, '--' .. content ..' titles %d/%d':format(complete, total), completion))
 	end
 	tab_logs.titles_by_content = {
@@ -397,7 +401,7 @@ menus_util.list_titles_bycontent_detailed = function()
 	local output_list = {}
 	for content, titles in pairs(titlescontent) do
 		table.insert(output_list, util.list_item(nil, '==== ' .. content ..' ====', false))
-		for key, titleid in pairs(titles) do
+		for _, titleid in pairs(titles) do
 			local completion = false
 			local obtainmethod = nil
 			if (playertracker.titles[tostring(titleid)] == true) then
@@ -440,7 +444,7 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 		end
 	elseif (menu_current['Option Index'] == 8 or menu_current['Option Index'] == 9 or menu_current['Option Index'] == 10) then -- Choose Sheo Gaol status report
 		-- Sheol Gaol
-		for byteidx, name in pairs (menumaps.odyssey.gaol[menu_current['Option Index']]) do
+		for byteidx, name in pairs(menumaps.odyssey.gaol[menu_current['Option Index']]) do
 			local venglevel = bit.band(string.byte(parseddata['Menu Parameters'], byteidx), 0x1F) -- 5 bits are the veng level
 			if (not playertracker.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)]) then
 				util.addon_log(name..' V'..venglevel..' Added')
@@ -463,10 +467,9 @@ menus_util.log_sheolgaol = function()
 	for optionidx, optiontbl in pairs(menumaps.odyssey.gaol) do
 		for byteidx, name in pairs(optiontbl) do
 			local venglevel = playertracker.sheolgaol[tostring(optionidx)][tostring(byteidx)] or 0
-			local completion = false
-			if venglevel == 25 then completion = true end
+			local completion = venglevel == 25
 			table.insert(output_list, util.list_item(nil, 'V'..venglevel..' '..name, completion))
-			complete = complete+venglevel
+			complete = complete + venglevel
 		end
 	end
 	playertracker.sheolgaol_completed = complete
@@ -589,7 +592,7 @@ end
 
 menus_util.handle_emporox = function(parseddata)
 	if parseddata._id ~= 52 then return end
-	for key, name in pairs(menumaps.emporox) do
+	for key in pairs(menumaps.emporox) do
 		if (util.has_bit(parseddata['Menu Parameters'], key)) then
 			menus_util.add_emporox(key)
 		end
@@ -667,66 +670,66 @@ end
 
 menus_util.menu_npcs = {
 	-- Outpost Warp NPCs
-	['Conrad'] = {zoneid=S{234}, menuid=S{584,581}, menu_function=menus_util.handle_op_warps},
-	['Jeanvirgaud'] = {zoneid=S{231}, menuid=S{716,864}, menu_function=menus_util.handle_op_warps},
-	['Rottata'] = {zoneid=S{240}, menuid=S{653,552}, menu_function=menus_util.handle_op_warps},
+	['Conrad'] = {zoneid = S{234}, menuid = S{584, 581}, menu_function = menus_util.handle_op_warps},
+	['Jeanvirgaud'] = {zoneid = S{231}, menuid = S{716, 864}, menu_function = menus_util.handle_op_warps},
+	['Rottata'] = {zoneid = S{240}, menuid = S{653, 552}, menu_function = menus_util.handle_op_warps},
 	-- MMM NPC
-	['Chatnachoq'] = {zoneid=S{245}, menuid=S{10095}, menu_function=menus_util.handle_chatnachoq},
+	['Chatnachoq'] = {zoneid = S{245}, menuid = S{10095}, menu_function = menus_util.handle_chatnachoq},
 	-- Proto-Waypoint NPCs
-	['Proto-Waypoint'] = {zoneid=S{243,248,249,247,252}, menuid=S{10209,10012,345,141,266}, menu_function=menus_util.handle_protowaypoint},
-	
+	['Proto-Waypoint'] = {zoneid = S{243, 248, 249, 247, 252}, menuid = S{10209, 10012, 345, 141, 266}, menu_function = menus_util.handle_protowaypoint},
+
 	-- Meenle Burrow
-	['Burrow Investigator'] = {zoneid=S{244}, menuid=S{5500}, menu_function=menus_util.handle_burrowsnpc},
-	['Burrow Researcher'] = {zoneid=S{120,105}, menuid=S{5500}, menu_function=menus_util.handle_burrowsnpc},
-	
+	['Burrow Investigator'] = {zoneid = S{244}, menuid = S{5500}, menu_function = menus_util.handle_burrowsnpc},
+	['Burrow Researcher'] = {zoneid = S{120, 105}, menuid = S{5500}, menu_function = menus_util.handle_burrowsnpc},
+
 	-- Fishing NPC
-	['Katsunaga'] = {zoneid=S{249}, menuid=S{197}, menu_function=menus_util.handle_katsunaga},
-	
+	['Katsunaga'] = {zoneid = S{249}, menuid = S{197}, menu_function = menus_util.handle_katsunaga},
+
 	-- Atmacite Refiner
 	['Atmacite Refiner'] = {
-	zoneid=S{26,51,80,84,87,91,94,98,105,110,120,126,230,235,238,247,250,252}, 
-	menuid=S{6,7,8,15,16,24,25,46,49,79,264,627,657,962,1023}, 
-	menu_function=menus_util.handle_atmacitenpc},
-	
+	zoneid = S{26, 51, 80, 84, 87, 91, 94, 98, 105, 110, 120, 126, 230, 235, 238, 247, 250, 252},
+	menuid = S{6, 7, 8, 15, 16, 24, 25, 46, 49, 79, 264, 627, 657, 962, 1023},
+	menu_function = menus_util.handle_atmacitenpc},
+
 	-- Chocobo NPC
-	['Arvilauge'] = {zoneid=S{230}, menuid=S{846}, menu_function=menus_util.handle_chocobostablenpc},
-	['Gonija'] = {zoneid=S{234}, menuid=S{534}, menu_function=menus_util.handle_chocobostablenpc},
-	['Kiria-Romaria'] = {zoneid=S{241}, menuid=S{761}, menu_function=menus_util.handle_chocobostablenpc},
-	
+	['Arvilauge'] = {zoneid = S{230}, menuid = S{846}, menu_function = menus_util.handle_chocobostablenpc},
+	['Gonija'] = {zoneid = S{234}, menuid = S{534}, menu_function = menus_util.handle_chocobostablenpc},
+	['Kiria-Romaria'] = {zoneid = S{241}, menuid = S{761}, menu_function = menus_util.handle_chocobostablenpc},
+
 	-- Title Changer NPCs
-	["Aligi-Kufongi"] = {zoneid=S{26}, menuid=S{342}, menu_function=menus_util.handle_titles_npc},
-	["Koyol-Futenol"] = {zoneid=S{50}, menuid=S{644}, menu_function=menus_util.handle_titles_npc},
-	["Tamba-Namba"] = {zoneid=S{80}, menuid=S{306}, menu_function=menus_util.handle_titles_npc},
-	["Bhio Fehriata"] = {zoneid=S{87}, menuid=S{167}, menu_function=menus_util.handle_titles_npc},
-	["Cattah Pamjah"] = {zoneid=S{94}, menuid=S{138}, menu_function=menus_util.handle_titles_npc},
-	["Moozo-Koozo"] = {zoneid=S{230}, menuid=S{675}, menu_function=menus_util.handle_titles_npc},
-	["Styi Palneh"] = {zoneid=S{236}, menuid=S{200}, menu_function=menus_util.handle_titles_npc},
-	["Burute-Sorute"] = {zoneid=S{239}, menuid=S{10004}, menu_function=menus_util.handle_titles_npc},
-	["Tuh Almobankha"] = {zoneid=S{245}, menuid=S{10014}, menu_function=menus_util.handle_titles_npc},
-	["Zuah Lepahnyu"] = {zoneid=S{246}, menuid=S{330}, menu_function=menus_util.handle_titles_npc},
-	["Shupah Mujuuk"] = {zoneid=S{247}, menuid=S{1011}, menu_function=menus_util.handle_titles_npc},
-	["Yulon-Polon"] = {zoneid=S{248}, menuid=S{10001}, menu_function=menus_util.handle_titles_npc},
-	["Willah Maratahya"] = {zoneid=S{249}, menuid=S{10001}, menu_function=menus_util.handle_titles_npc},
-	["Eron-Tomaron"] = {zoneid=S{250}, menuid=S{10013}, menu_function=menus_util.handle_titles_npc},
-	["Quntsu-Nointsu"] = {zoneid=S{252}, menuid=S{1011}, menu_function=menus_util.handle_titles_npc},
-	["Debadle-Levadle"] = {zoneid=S{256}, menuid=S{15}, menu_function=menus_util.handle_titles_npc},
-	
+	["Aligi-Kufongi"] = {zoneid = S{26}, menuid = S{342}, menu_function = menus_util.handle_titles_npc},
+	["Koyol-Futenol"] = {zoneid = S{50}, menuid = S{644}, menu_function = menus_util.handle_titles_npc},
+	["Tamba-Namba"] = {zoneid = S{80}, menuid = S{306}, menu_function = menus_util.handle_titles_npc},
+	["Bhio Fehriata"] = {zoneid = S{87}, menuid = S{167}, menu_function = menus_util.handle_titles_npc},
+	["Cattah Pamjah"] = {zoneid = S{94}, menuid = S{138}, menu_function = menus_util.handle_titles_npc},
+	["Moozo-Koozo"] = {zoneid = S{230}, menuid = S{675}, menu_function = menus_util.handle_titles_npc},
+	["Styi Palneh"] = {zoneid = S{236}, menuid = S{200}, menu_function = menus_util.handle_titles_npc},
+	["Burute-Sorute"] = {zoneid = S{239}, menuid = S{10004}, menu_function = menus_util.handle_titles_npc},
+	["Tuh Almobankha"] = {zoneid = S{245}, menuid = S{10014}, menu_function = menus_util.handle_titles_npc},
+	["Zuah Lepahnyu"] = {zoneid = S{246}, menuid = S{330}, menu_function = menus_util.handle_titles_npc},
+	["Shupah Mujuuk"] = {zoneid = S{247}, menuid = S{1011}, menu_function = menus_util.handle_titles_npc},
+	["Yulon-Polon"] = {zoneid = S{248}, menuid = S{10001}, menu_function = menus_util.handle_titles_npc},
+	["Willah Maratahya"] = {zoneid = S{249}, menuid = S{10001}, menu_function = menus_util.handle_titles_npc},
+	["Eron-Tomaron"] = {zoneid = S{250}, menuid = S{10013}, menu_function = menus_util.handle_titles_npc},
+	["Quntsu-Nointsu"] = {zoneid = S{252}, menuid = S{1011}, menu_function = menus_util.handle_titles_npc},
+	["Debadle-Levadle"] = {zoneid = S{256}, menuid = S{15}, menu_function = menus_util.handle_titles_npc},
+
 	-- ??? Odyssey
-	["???"] = {zoneid=S{247}, menuid=S{2001}, menu_function=menus_util.handle_odyssey_questionmark},
-	
+	["???"] = {zoneid = S{247}, menuid = S{2001}, menu_function = menus_util.handle_odyssey_questionmark},
+
 	-- Vorseals
-	["Shiftrix"] = {zoneid=S{291}, menuid=S{9701}, menu_function=menus_util.handle_vorseals_npc},
-	
+	["Shiftrix"] = {zoneid = S{291}, menuid = S{9701}, menu_function = menus_util.handle_vorseals_npc},
+
 	-- Ergon Locus
-	["Rienne"] = {zoneid=S{256}, menuid=S{7543}, menu_function=menus_util.handle_rienne},
-	
+	["Rienne"] = {zoneid = S{256}, menuid = S{7543}, menu_function = menus_util.handle_rienne},
+
 	-- Emporox
-	["Emporox"] = {zoneid=S{291}, menuid=S{9751}, menu_function=menus_util.handle_emporox},
-	
+	["Emporox"] = {zoneid = S{291}, menuid = S{9751}, menu_function = menus_util.handle_emporox},
+
 	-- Abyssea Veridical Conflux
 	["Veridical Conflux #01"] = {
-	zoneid=S{15, 45, 132, 215, 216, 217, 218, 253, 254},
-	menuid=S{2132}, menu_function=menus_util.handle_abyssea_conflux},
+	zoneid = S{15, 45, 132, 215, 216, 217, 218, 253, 254},
+	menuid = S{2132}, menu_function = menus_util.handle_abyssea_conflux},
 }
 
 return menus_util

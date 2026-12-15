@@ -93,8 +93,12 @@ end
 
 log_missions = function(mission_type, current_mission_id)
 	if (not maps_story[mission_type]) then return false end
-	if current_mission_id > 999 then current_mission_id = 0 end
-	if current_mission_id < 0 then current_mission_id = current_mission_id + 2147483648 end
+	if current_mission_id > 999 then
+		current_mission_id = 0
+	end
+	if current_mission_id < 0 then
+		current_mission_id = current_mission_id + 2147483648
+	end
 	local complete,total = 0, 0
 	local output_list = {}
 	local keys = L(maps_story[mission_type]:keyset()):sort()
@@ -118,7 +122,7 @@ log_missions = function(mission_type, current_mission_id)
 end
 
 log_warps = function(warptype)
-	if packetslog.warps_data == nil then return end
+	if not packetslog.warps_data then return end
 	local subdata = packetslog.warps_data:sub(unpack(warps_bytes[warptype]))
 	local total, complete = 0, 0
 	local output_list = {}
@@ -147,11 +151,13 @@ log_visitedzones = function(data)
 	local total, complete = 0, 0
 	local zones_exclusion = S{0, 131} -- unknown and jail
 	local output_list = {}
-	for index, zone in pairs(res.zones) do
+	for _, zone in pairs(res.zones) do
 		total = total + 1
 		local completion = false
 		local name = zone.en
-		if zones_exclusion:contains(zone.id) then total = total - 1 end
+		if zones_exclusion:contains(zone.id) then
+			total = total - 1
+		end
 		if util.has_bit(subdata, zone.id) and not zones_exclusion:contains(zone.id) then
 			complete = complete + 1
 			completion = true
@@ -174,7 +180,7 @@ log_visitedzones = function(data)
 end
 
 log_unknownwarps = function(warptype) -- copy of log_warps, but avoiding counting this category in total checklist progress, until we figure out what they mean
-	if packetslog.warps_data == nil then return end
+	if not packetslog.warps_data then return end
 	local subdata = packetslog.warps_data:sub(unpack(warps_bytes[warptype]))
 	local total, complete = 0, 0
 	local output_list = {}
@@ -199,7 +205,7 @@ log_unknownwarps = function(warptype) -- copy of log_warps, but avoiding countin
 end
 
 log_racejobinstincts = function(racejobinstincts)
-	if racejobinstincts==nil then return end
+	if not racejobinstincts then return end
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in racejobinstinctsids:it() do
@@ -223,19 +229,19 @@ end
 
 log_monsterlevels = function()
 	local monsterlevels = nil
-	if (packetslog.monstrosity_levels[1] == nil or packetslog.monstrosity_levels[2] == nil) then 
+	if not packetslog.monstrosity_levels[1] or not packetslog.monstrosity_levels[2] then 
 		return
 	else 
 		monsterlevels = util.bytes_to_table(packetslog.monstrosity_levels[1] .. packetslog.monstrosity_levels[2])
 	end
-	if monsterlevels==nil then return end
+	if not monsterlevels then return end
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in monstrosity_speciesids:it() do
 		total = total + 1
 		local completion = false
 		complete = complete + math.floor(monsterlevels[id] / 99)
-		if (monsterlevels[id] == 99) then completion = true end
+		completion = monsterlevels[id] == 99
 		table.insert(output_list, util.list_item(nil, 'Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id][addon_lang], completion)) -- add monster
 	end
 	playertracker.monsterlevels_completed = complete
@@ -249,7 +255,7 @@ log_monsterlevels = function()
 end
 
 log_variants = function(variants_bitfield)
-	if variants_bitfield==nil then return end
+	if not variants_bitfield then return end
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in monstrosity_variantsids:it() do
@@ -272,7 +278,7 @@ log_variants = function(variants_bitfield)
 end
 
 log_monsterinstincts = function(monsterinstincts)
-	if monsterinstincts==nil then return end
+	if not monsterinstincts then return end
 	local output_list = {}
 	--local instincts_unlocks = util.twobits_to_table(monsterinstincts)
 	local total, complete = 0, 0
@@ -340,7 +346,7 @@ log_roe = function(roe_data)
 end
 
 log_mmmvouchers = function(bitfield)
-	if bitfield==nil then return end
+	if not bitfield then return end
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in mmmvouchersids:it() do
@@ -363,7 +369,7 @@ log_mmmvouchers = function(bitfield)
 end
 
 log_mmmrunes = function(bitfield)
-	if bitfield==nil then return end
+	if not bitfield then return end
 	local output_list = {}
 	local total, complete = 0, 0
 	for id in mmmrunesids:it() do
