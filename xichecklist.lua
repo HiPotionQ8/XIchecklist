@@ -17,7 +17,7 @@ trackermenusettings.pos.x = 50
 trackermenusettings.pos.y = 80
 trackermenusettings.visibility = true
 trackermenusettings.showcompleted = false -- true = display completed items listed in green
-trackermenusettings.showexcluded = false -- true = display hidden RoEs and excluded Titles and Crafting shield KIs
+trackermenusettings.showexcluded = false -- true = display excluded Titles and Crafting shield KIs
 --trackermenusettings.language = "en" -- "en" or "ja"
 
 
@@ -1224,7 +1224,7 @@ windower.register_event('addon command', function(...)
 		windower.add_to_chat(161,'//xic [show|hide] to show / hide UI')
 		windower.add_to_chat(161,'//xic copy to copy current tab to clipboard')
 		windower.add_to_chat(161,'//xic showcompleted to toggle show completed items on-off')
-		windower.add_to_chat(161,'//xic showexcluded to toggle show hidden RoE/Titles items on-off')
+		windower.add_to_chat(161,'//xic showexcluded to toggle show hidden Titles/KIs items on-off')
 		windower.add_to_chat(161,'//xic log <category> to log in chat')
 		windower.add_to_chat(161,'//xic find <text> to search all categories')
 		windower.add_to_chat(161,'==== ==== ==== ====')
