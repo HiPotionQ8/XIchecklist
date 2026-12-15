@@ -572,6 +572,7 @@ local cmds = {
 	scale = S{'scale'},
 	find = S{'find', 'search'},
 	checkindays = S{'checkindays'},
+	save = S{'save'},
 }
 
 addon_setup = function()
@@ -1244,6 +1245,7 @@ windower.register_event('addon command', function(...)
 		windower.add_to_chat(161,'//xic log <category> to log in chat')
 		windower.add_to_chat(161,'//xic find <text> to search all categories')
 		windower.add_to_chat(161, '//xic checkindays <days> to remind rechecking NPCs after <days> days (0 = off)')
+		windower.add_to_chat(161, '//xic save to save your data now')
 		windower.add_to_chat(161,'==== ==== ==== ====')
 		windower.add_to_chat(161,'Require zoning to update Quests / Warps / Monstrosity / MMM')
 		windower.add_to_chat(161,'==== ==== ==== ====')
@@ -1290,6 +1292,12 @@ windower.register_event('addon command', function(...)
 		util.addon_log('checkins_days: '..trackermenusettings.checkins_days)
 		xichecklist_updatemenulogs()
 		draw()
+	elseif cmds.save:contains(arg[1]) then
+		if playertracker.save then
+			playertracker:save()
+		end
+		trackermenusettings:save()
+		util.addon_log('Saved')
 	elseif cmds.copy:contains(arg[1]) then
 		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, trackermenusettings.showcompleted))
 		windower.add_to_chat(100, 'Copy to clipboard')
