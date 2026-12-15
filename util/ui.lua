@@ -87,6 +87,12 @@ tabs = {
 		button = {},
 		tabs = {'mmm_mazecount', 'mmmvouchers','mmmrunes','meebleburrows','sheola','sheolb','sheolc','sheolgaol','vorseals', 'emporox'},
     },
+	{
+        name = 'Check-ins',
+        items = L{},
+		button = {},
+		tabs = {'checkins'},
+    },
 }
 
 subtabs = T{}

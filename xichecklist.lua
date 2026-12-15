@@ -18,6 +18,7 @@ trackermenusettings.pos.y = 80
 trackermenusettings.visibility = true
 trackermenusettings.showcompleted = false -- true = display completed items listed in green
 trackermenusettings.showexcluded = false -- true = display excluded Titles and Crafting shield KIs
+trackermenusettings.checkins_days = 0 -- 0 = talking to an NPC once is enough; N = NPC is due again after N days
 --trackermenusettings.language = "en" -- "en" or "ja"
 
 
@@ -327,6 +328,7 @@ defaultplayertracker = {
 	--
 	corsairrolls = {},
 	pup_attachments = {},
+	talk_to_npc_time = {}, -- {npc key = os.time() of last visit}
 	talk_to_npc = {
 		outpostnpc = false,
 		chatnachoq = false,
@@ -466,6 +468,7 @@ defaulttab_logs = {
 	celestite = {name = 'Celestite', completed = 0, total = 0, items = {}},
 	alter_ego_points = {name = 'Alter Ego Points', completed = 0, total = 0, items = {}},
 	wingskill = {name = 'Wing Skill', completed = 0, total = 100, items = {}},
+	checkins = {name = 'Check-ins', completed = 0, total = 0, items = {}},
 }
 
 addonhelptext = {
@@ -560,6 +563,7 @@ local cmds = {
 	showexcluded = S{'showexcluded'},
 	scale = S{'scale'},
 	find = S{'find', 'search'},
+	checkindays = S{'checkindays'},
 }
 
 addon_setup = function()
@@ -951,6 +955,7 @@ xichecklist_updatemenulogs = function()
 	menus_util.log_ergonlocus()
 	menus_util.log_emporox()
 	menus_util.log_abyssea_conflux()
+	menus_util.log_checkins()
 end
 
 xichecklist_updatetabs = function()
@@ -1227,6 +1232,7 @@ windower.register_event('addon command', function(...)
 		windower.add_to_chat(161,'//xic showexcluded to toggle show hidden Titles/KIs items on-off')
 		windower.add_to_chat(161,'//xic log <category> to log in chat')
 		windower.add_to_chat(161,'//xic find <text> to search all categories')
+		windower.add_to_chat(161, '//xic checkindays <days> to remind rechecking NPCs after <days> days (0 = off)')
 		windower.add_to_chat(161,'==== ==== ==== ====')
 		windower.add_to_chat(161,'Require zoning to update Quests / Warps / Monstrosity / MMM')
 		windower.add_to_chat(161,'==== ==== ==== ====')
@@ -1265,6 +1271,12 @@ windower.register_event('addon command', function(...)
 		addon_setup()
 		util.addon_log('showexcluded: '..tostring(trackermenusettings.showexcluded))
 		trackermenusettings:save()
+		xichecklist_updatemenulogs()
+		draw()
+	elseif cmds.checkindays:contains(arg[1]) then
+		trackermenusettings.checkins_days = math.max(0, tonumber(arg[2]) or 0)
+		trackermenusettings:save()
+		util.addon_log('checkins_days: '..trackermenusettings.checkins_days)
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.copy:contains(arg[1]) then

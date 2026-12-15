@@ -68,7 +68,7 @@ menus_util.handle_op_warps = function(parseddata)
 			menus_util.add_outpost(key)
 		end
 	end
-	playertracker.talk_to_npc.outpostnpc = true
+	menus_util.mark_talked('outpostnpc')
 	playertracker:save()
 end
 
@@ -105,7 +105,7 @@ menus_util.handle_chatnachoq = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	local mazes = menu:unpack('I', 13)
 	playertracker.mmm_mazecount_completed = mazes
-	playertracker.talk_to_npc.chatnachoq = true
+	menus_util.mark_talked('chatnachoq')
 	playertracker:save()
 	util.addon_log('Maze count: ' .. mazes)
 end
@@ -117,7 +117,7 @@ menus_util.handle_protowaypoint = function(parseddata)
 			menus_util.add_protowaypoint(key)
 		end
 	end
-	playertracker.talk_to_npc.protowaypoint = true
+	menus_util.mark_talked('protowaypoint')
 	playertracker:save()
 end
 
@@ -156,13 +156,13 @@ menus_util.handle_burrowsnpc = function(parseddata)
 		or (menu_current.zoneid == 120 and menu_current['Option Index'] == 14)) then
 		map_name = 'Sauromugue_Champaign'
 		menus_util.handle_sauromugueburrowsmenu(map_name, parseddata['Menu Parameters'])
-		playertracker.talk_to_npc.meeble_sauromugue = true
+		menus_util.mark_talked('meeble_sauromugue')
 		playertracker:save()
 	elseif ((menu_current.zoneid == 244 and menu_current._unknown1 == 2) -- Upper Jeuno / Batallia Menu
 			or (menu_current.zoneid == 105 and menu_current['Option Index'] == 14)) then
 		map_name = 'Batallia_Downs'
 		menus_util.handle_batalliaburrowsmenu(map_name, parseddata['Menu Parameters'])
-		playertracker.talk_to_npc.meeble_batallia = true
+		menus_util.mark_talked('meeble_batallia')
 		playertracker:save()
 	end
 end
@@ -227,7 +227,7 @@ menus_util.handle_katsunaga = function(parseddata)
 				end
 			end
 		end
-		playertracker.talk_to_npc.katsunaga = true
+		menus_util.mark_talked('katsunaga')
 		playertracker:save()
 	end
 end
@@ -276,7 +276,7 @@ menus_util.handle_atmacitenpc = function(parseddata)
 				playertracker.atmacite_levels[tostring(key)] = atmacite_levels[key]
 			end
 		end
-		playertracker.talk_to_npc.atmacite_refiner = true
+		menus_util.mark_talked('atmacite_refiner')
 		playertracker:save()
 	end
 end
@@ -307,12 +307,12 @@ end
 menus_util.handle_chocobostablenpc = function(parseddata)
 	if (parseddata['Menu Parameters'] ~= nil) then
 		local winglevel = string.byte(parseddata['Menu Parameters'], 5)
+		menus_util.mark_talked('chocobokid')
 		if (winglevel > playertracker.wingskill_completed) then
 			playertracker.wingskill_completed = winglevel
-			playertracker.talk_to_npc.chocobokid = true
-			playertracker:save()
 			util.addon_log('Wing Skill updated: '..winglevel)
 		end
+		playertracker:save()
 	end
 end
 
@@ -329,7 +329,7 @@ menus_util.handle_titles_npc = function(parseddata, data)
 			end
 		end
 	end
-	playertracker.talk_to_npc[util.cleanspaces(npc)] = true
+	menus_util.mark_talked(util.cleanspaces(npc))
 	playertracker:save()
 end
 
@@ -439,7 +439,7 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 			need_save = true
 		end
 		if menumaps.odyssey.sheolabc[menu_current['Option Index']].talk_to_npc then
-			playertracker.talk_to_npc[menumaps.odyssey.sheolabc[menu_current['Option Index']].talk_to_npc] = true
+			menus_util.mark_talked(menumaps.odyssey.sheolabc[menu_current['Option Index']].talk_to_npc)
 			need_save = true
 		end
 	elseif (menu_current['Option Index'] == 8 or menu_current['Option Index'] == 9 or menu_current['Option Index'] == 10) then -- Choose Sheo Gaol status report
@@ -453,7 +453,7 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 			end 
 			playertracker.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)] = venglevel
 		end
-		playertracker.talk_to_npc.sheolgaol = true
+		menus_util.mark_talked('sheolgaol')
 		need_save = true
 	end
 	if need_save then
@@ -527,7 +527,7 @@ menus_util.handle_vorseals_npc = function(parseddata)
 			playertracker.vorseals[tostring(nibble)] = nibble_table[nibble]
 		end
 	end
-	playertracker.talk_to_npc.vorseals = true
+	menus_util.mark_talked('vorseals')
 	playertracker:save()
 end
 
@@ -564,7 +564,7 @@ menus_util.handle_rienne = function(parseddata)
 			playertracker.ergonlocus[tostring(idx)] = true
 		end
 	end
-	playertracker.talk_to_npc.ergonlocus = true
+	menus_util.mark_talked('ergonlocus')
 	playertracker:save()
 end
 
@@ -597,7 +597,7 @@ menus_util.handle_emporox = function(parseddata)
 			menus_util.add_emporox(key)
 		end
 	end
-	playertracker.talk_to_npc.emporox = true
+	menus_util.mark_talked('emporox')
 	playertracker:save()
 end
 
@@ -639,7 +639,7 @@ menus_util.handle_abyssea_conflux = function(parseddata)
 			util.addon_log(conflux..' Unlocked')
 		end
 	end
-	playertracker.talk_to_npc['veridicalconflux_'..zoneid] = true
+	menus_util.mark_talked('veridicalconflux_'..zoneid)
 	playertracker:save()
 end
 
@@ -665,6 +665,38 @@ menus_util.log_abyssea_conflux = function()
 		completed = complete,
 		total = 75,
 		items = output_list
+	}
+end
+
+menus_util.mark_talked = function(key)
+	playertracker.talk_to_npc[key] = true
+	playertracker.talk_to_npc_time[key] = os.time()
+end
+
+menus_util.log_checkins = function()
+	local output_list = {}
+	local total, complete = 0, 0
+	local max_age = (tonumber(trackermenusettings.checkins_days) or 0) * 86400
+	for category, helps in pairs(addonhelptext) do
+		for _, help in ipairs(helps) do
+			local key = help[2]
+			local completion = playertracker.talk_to_npc[key] == true
+			if completion and max_age > 0 then
+				local last = playertracker.talk_to_npc_time[key]
+				completion = last ~= nil and (os.time() - last) < max_age
+			end
+			total = total + 1
+			if completion then
+				complete = complete + 1
+			end
+			table.insert(output_list, util.list_item(nil, defaulttab_logs[category].name .. ': ' .. help[1], completion))
+		end
+	end
+	tab_logs.checkins = {
+		name = tab_logs.checkins.name,
+		completed = complete,
+		total = total,
+		items = output_list,
 	}
 end
 
