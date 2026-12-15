@@ -379,7 +379,7 @@ defaultpacketslog = {
 	--monstrosity_prestige = nil,
 	ROE_DATA = nil,
 	warps_data = nil,
-	quests = {completed={}, current={}},
+	quests = {completed= {}, current= {}},
 }
 
 defaulttab_logs = {

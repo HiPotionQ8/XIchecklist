@@ -484,7 +484,7 @@ menus_util.log_sheolabc = function(sheol)
 	local total, complete = 0, 0
 	local map_optionindex = 0
 	if sheol == 'sheola' then map_optionindex = {2}
-	elseif sheol == 'sheolb' then map_optionindex = {4,5}
+	elseif sheol == 'sheolb' then map_optionindex = {4, 5}
 	elseif sheol == 'sheolc' then map_optionindex = {7}
 	end
 	for _, optionindex in pairs(map_optionindex) do
@@ -535,7 +535,7 @@ menus_util.log_vorseals = function()
 		local completion = false
 		total = total + vorseal.goal
 		if (playertracker.vorseals[tostring(nibble)]) then
-			complete = complete+playertracker.vorseals[tostring(nibble)]
+			complete = complete + playertracker.vorseals[tostring(nibble)]
 			if playertracker.vorseals[tostring(nibble)] == vorseal.goal then
 				completion = true
 			end

@@ -277,8 +277,8 @@ log_monsterinstincts = function(monsterinstincts)
 	--local instincts_unlocks = util.twobits_to_table(monsterinstincts)
 	local total, complete = 0, 0
 	for id in monstrosity_speciesids:it() do
-		total = total+3
-		for instinct_index=1, 3 do -- loop 1 to 3 for 3 tiers
+		total = total + 3
+		for instinct_index = 1, 3 do -- loop 1 to 3 for 3 tiers
 			local completion = false
 			if (monsterinstincts[id + 1] >= instinct_index) then -- +1 because the table starts with monster index 0
 				complete = complete + 1
@@ -346,7 +346,7 @@ log_mmmvouchers = function(bitfield)
 	for id in mmmvouchersids:it() do
 		total = total + 1
 		local completion = false
-		if util.has_bit(bitfield, id - 28736)  then
+		if util.has_bit(bitfield, id - 28736) then
 			complete = complete + 1
 			completion = true
 		end
