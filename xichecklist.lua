@@ -1238,8 +1238,26 @@ local find_items = function(query)
 	return results
 end
 
+local log_groups = {
+	monstrosity = {'monsterlevels', 'monstervariants', 'racejobinstincts', 'monsterinstincts'},
+	mmm = {'mmmvouchers', 'mmmrunes'},
+	meeble = {'meebleburrows'},
+	fish = {'fishes'},
+	warps = {'homepoints', 'survivalguides', 'waypoints', 'outposts', 'protowaypoints', 'cavernousmaws', 'lycopodium', 'eschanportals'},
+	missions = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'ahturhganmissions', 'assaults', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions'},
+	quests = {'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abyssea', 'adoulin', 'coalition', 'campaign'},
+	sheol = {'sheola', 'sheolb', 'sheolc', 'sheolgaol'},
+}
+log_groups.odyssey = log_groups.sheol
+
+local log_category = function(key)
+	if key ~= 'titles_by_content' then
+		windower.add_to_chat(160, '=== %s (%d/%d) ===':format(tab_logs[key].name, playertracker[key..'_completed'], playertracker[key..'_total']))
+	end
+	util.log_tablog(tab_logs[key].items)
+end
+
 windower.register_event('addon command', function(...)
-	local quests_location = S{'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'assaults', 'crystalwar', 'outlands', 'other', 'abyssea', 'adoulin', 'coalition', 'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'ahturhganmissions', 'wotgmissions', 'copmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions'}
 	if cmds.help:contains(arg[1]) then
 		windower.add_to_chat(161,'==== xichecklist / xic ====')
 		windower.add_to_chat(161,'//xic [show|hide] to show / hide UI')
@@ -1318,133 +1336,19 @@ windower.register_event('addon command', function(...)
 		trackermenusettings:save()
 		util.addon_log('UI Scale: '..trackermenusettings.ui_scale)
 	elseif cmds.log:contains(arg[1]) then
-		if (arg[2]) then
-			arg[2] = arg[2]:lower()
-			if arg[2] == 'titles' then
-				windower.add_to_chat(160, '=== Titles (%d/%d) ===':format(playertracker.titles_completed, playertracker.titles_total))
-				util.log_tablog(tab_logs.titles.items)
-			elseif arg[2] == 'monstrosity' then
-				windower.add_to_chat(160, '=== Species Levels (%d/%d) ===':format(playertracker.monsterlevels_completed, playertracker.monsterlevels_total))
-				util.log_tablog(tab_logs.monsterlevels.items)
-				windower.add_to_chat(160, '=== Monster Variants (%d/%d) ===':format(playertracker.monstervariants_completed, playertracker.monstervariants_total))
-				util.log_tablog(tab_logs.monstervariants.items)
-				windower.add_to_chat(160, '=== Race / Job Instincts (%d/%d) ===':format(playertracker.racejobinstincts_completed, playertracker.racejobinstincts_total))
-				util.log_tablog(tab_logs.racejobinstincts.items)
-				windower.add_to_chat(160, '=== Monster Instincts (%d/%d) ===':format(playertracker.monsterinstincts_completed, playertracker.monsterinstincts_total))
-				util.log_tablog(tab_logs.monsterinstincts.items)
-			elseif arg[2] == 'mmm' then
-				windower.add_to_chat(160, '=== MMM Vouchers Unlocks (%d/%d) ===':format(playertracker.mmmvouchers_completed, playertracker.mmmvouchers_total))
-				util.log_tablog(tab_logs.mmmvouchers.items)
-				windower.add_to_chat(160, '=== MMM Runes Unlocks (%d/%d) ===':format(playertracker.mmmrunes_completed, playertracker.mmmrunes_total))
-				util.log_tablog(tab_logs.mmmrunes.items)
-			elseif arg[2] == 'meeble' then
-				windower.add_to_chat(160, '=== Meeble Burrows (%d/%d) ===':format(playertracker.meebleburrows_completed, playertracker.meebleburrows_total))
-				util.log_tablog(tab_logs.meebleburrows.items)
-			elseif arg[2] == 'zones' then
-				windower.add_to_chat(160, '=== Zones (%d/%d) ===':format(playertracker.zones_completed, playertracker.zones_total))
-				util.log_tablog(tab_logs.zones.items)
-			elseif arg[2] == 'warps' then
-				windower.add_to_chat(160, '=== Home Points (%d/%d) ===':format(playertracker.homepoints_completed, playertracker.homepoints_total))
-				util.log_tablog(tab_logs.homepoints.items)
-				windower.add_to_chat(160, '=== Survival Guides (%d/%d) ===':format(playertracker.survivalguides_completed, playertracker.survivalguides_total))
-				util.log_tablog(tab_logs.survivalguides.items)
-				windower.add_to_chat(160, '=== Adoulin Waypoints (%d/%d) ===':format(playertracker.waypoints_completed, playertracker.waypoints_total))
-				util.log_tablog(tab_logs.waypoints.items)
-				windower.add_to_chat(160, '=== Outpost Warps (%d/%d) ===':format(playertracker.outposts_completed, playertracker.outposts_total))
-				util.log_tablog(tab_logs.outposts.items)
-				windower.add_to_chat(160, '=== Proto-Waypoints (%d/%d) ===':format(playertracker.protowaypoints_completed, playertracker.protowaypoints_total))
-				util.log_tablog(tab_logs.protowaypoints.items)
-				windower.add_to_chat(160, '=== Cavernous Maws (%d/%d) ===':format(playertracker.cavernousmaws_completed, playertracker.cavernousmaws_total))
-				util.log_tablog(tab_logs.cavernousmaws.items)
-				windower.add_to_chat(160, '=== Lycopodium (%d/%d) ===':format(playertracker.lycopodium_completed, playertracker.lycopodium_total))
-				util.log_tablog(tab_logs.lycopodium.items)
-				windower.add_to_chat(160, '=== Eschan Portals (%d/%d) ===':format(playertracker.eschanportals_completed, playertracker.eschanportals_total))
-				util.log_tablog(tab_logs.eschanportals.items)
-			elseif arg[2] == 'fish' then
-				windower.add_to_chat(160, '=== Type of Fish (%d/%d) ===':format(playertracker.fishes_completed, playertracker.fishes_total))
-				util.log_tablog(tab_logs.fishes.items)
-			elseif arg[2] == 'missions' then
-				windower.add_to_chat(160, '=== San d\'Oria Missions (%d/%d) ===':format(playertracker.sandoriamissions_completed, playertracker.sandoriamissions_total))
-				util.log_tablog(tab_logs.sandoriamissions.items)
-				windower.add_to_chat(160, '=== Bastok Missions (%d/%d) ===':format(playertracker.bastokmissions_completed, playertracker.bastokmissions_total))
-				util.log_tablog(tab_logs.bastokmissions.items)
-				windower.add_to_chat(160, '=== Windurst Missions (%d/%d) ===':format(playertracker.windurstmissions_completed, playertracker.windurstmissions_total))
-				util.log_tablog(tab_logs.windurstmissions.items)
-				windower.add_to_chat(160, '=== Zilart Missions (%d/%d) ===':format(playertracker.zilartmissions_completed, playertracker.zilartmissions_total))
-				util.log_tablog(tab_logs.zilartmissions.items)
-				windower.add_to_chat(160, '=== CoP Missions (%d/%d) ===':format(playertracker.copmissions_completed, playertracker.copmissions_total))
-				util.log_tablog(tab_logs.copmissions.items)
-				windower.add_to_chat(160, '=== TOAU Missions (%d/%d) ===':format(playertracker.ahturhganmissions_completed, playertracker.ahturhganmissions_total))
-				util.log_tablog(tab_logs.ahturhganmissions.items)
-				windower.add_to_chat(160, '=== Assaults (%d/%d) ===':format(playertracker.assaults_completed, playertracker.assaults_total))
-				util.log_tablog(tab_logs.assaults.items)
-				windower.add_to_chat(160, '=== WOTG Missions (%d/%d) ===':format(playertracker.wotgmissions_completed, playertracker.wotgmissions_total))
-				util.log_tablog(tab_logs.wotgmissions.items)
-				windower.add_to_chat(160, '=== ACP Missions (%d/%d) ===':format(playertracker.acpmissions_completed, playertracker.acpmissions_total))
-				util.log_tablog(tab_logs.acpmissions.items)
-				windower.add_to_chat(160, '=== MKD Missions (%d/%d) ===':format(playertracker.mkdmissions_completed, playertracker.mkdmissions_total))
-				util.log_tablog(tab_logs.mkdmissions.items)
-				windower.add_to_chat(160, '=== ASA Missions (%d/%d) ===':format(playertracker.asamissions_completed, playertracker.asamissions_total))
-				util.log_tablog(tab_logs.asamissions.items)
-				windower.add_to_chat(160, '=== SoA Missions (%d/%d) ===':format(playertracker.soamissions_completed, playertracker.soamissions_total))
-				util.log_tablog(tab_logs.soamissions.items)
-				windower.add_to_chat(160, '=== RoV Missions (%d/%d) ===':format(playertracker.rovmissions_completed, playertracker.rovmissions_total))
-				util.log_tablog(tab_logs.rovmissions.items)
-				windower.add_to_chat(160, '=== TVR Missions (%d/%d) ===':format(playertracker.tvrmissions_completed, playertracker.tvrmissions_total))
-				util.log_tablog(tab_logs.tvrmissions.items)
-			elseif arg[2] == 'quests' then
-				windower.add_to_chat(160, '=== San d\'Oria Quests (%d/%d) ===':format(playertracker.sandoria_completed, playertracker.sandoria_total))
-				util.log_tablog(tab_logs.sandoria.items)
-				windower.add_to_chat(160, '=== Bastok Quests (%d/%d) ===':format(playertracker.bastok_completed, playertracker.bastok_total))
-				util.log_tablog(tab_logs.bastok.items)
-				windower.add_to_chat(160, '=== Windurst Quests (%d/%d) ===':format(playertracker.windurst_completed, playertracker.windurst_total))
-				util.log_tablog(tab_logs.windurst.items)
-				windower.add_to_chat(160, '=== Jeuno Quests (%d/%d) ===':format(playertracker.jeuno_completed, playertracker.jeuno_total))
-				util.log_tablog(tab_logs.jeuno.items)
-				windower.add_to_chat(160, '=== Aht Urhgan Quests (%d/%d) ===':format(playertracker.ahturhgan_completed, playertracker.ahturhgan_total))
-				util.log_tablog(tab_logs.ahturhgan.items)
-				windower.add_to_chat(160, '=== Crystal War Quests (%d/%d) ===':format(playertracker.crystalwar_completed, playertracker.crystalwar_total))
-				util.log_tablog(tab_logs.crystalwar.items)
-				windower.add_to_chat(160, '=== Outlands Quests (%d/%d) ===':format(playertracker.outlands_completed, playertracker.outlands_total))
-				util.log_tablog(tab_logs.outlands.items)
-				windower.add_to_chat(160, '=== Other Quests (%d/%d) ===':format(playertracker.other_completed, playertracker.other_total))
-				util.log_tablog(tab_logs.other.items)
-				windower.add_to_chat(160, '=== Abyssea Quests (%d/%d) ===':format(playertracker.abyssea_completed, playertracker.abyssea_total))
-				util.log_tablog(tab_logs.abyssea.items)
-				windower.add_to_chat(160, '=== Adoulin Quests (%d/%d) ===':format(playertracker.adoulin_completed, playertracker.adoulin_total))
-				util.log_tablog(tab_logs.adoulin.items)
-				windower.add_to_chat(160, '=== Coalition Assignments (%d/%d) ===':format(playertracker.coalition_completed, playertracker.coalition_total))
-				util.log_tablog(tab_logs.coalition.items)
-				windower.add_to_chat(160, '=== Campaign Ops (%d/%d) ===':format(playertracker.campaign_completed, playertracker.campaign_total))
-				util.log_tablog(tab_logs.campaign.items)
-			elseif arg[2] == 'campaign' then
-				windower.add_to_chat(160, '=== Campaign Ops (%d/%d) ===':format(playertracker.campaign_completed, playertracker.campaign_total))
-				util.log_tablog(tab_logs.campaign.items)
-			elseif quests_location:contains(arg[2]) then
-				windower.add_to_chat(160, '=== '.. arg[2] ..' (%d/%d) ===':format(playertracker[arg[2]..'_completed'], playertracker[arg[2]..'_total']))
-				util.log_tablog(tab_logs[arg[2]].items)
-			elseif (arg[2] == 'main') or (arg[2] == 'summary') then
-				for key, item in ipairs(tabs[1].items) do
-					local text = item.text
-					text = text:gsub('\\cs%(%d+,%d+,%d+%)', '')
-					text = text:gsub('\\cr', '')
-					windower.add_to_chat(160, text)
-				end
-			elseif (arg[2] == 'sheol') or (arg[2] == 'odyssey') then
-				windower.add_to_chat(160, '=== Sheol A (%d/%d) ===':format(playertracker.sheola_completed, playertracker.sheola_total))
-				util.log_tablog(tab_logs.sheola.items)
-				windower.add_to_chat(160, '=== Sheol B (%d/%d) ===':format(playertracker.sheolb_completed, playertracker.sheolb_total))
-				util.log_tablog(tab_logs.sheolb.items)
-				windower.add_to_chat(160, '=== Sheol C (%d/%d) ===':format(playertracker.sheolc_completed, playertracker.sheolc_total))
-				util.log_tablog(tab_logs.sheolc.items)
-				windower.add_to_chat(160, '=== Sheol Gaol (%d/%d) ===':format(playertracker.sheolgaol_completed, playertracker.sheolgaol_total))
-				util.log_tablog(tab_logs.sheolgaol.items)
-			elseif tab_logs[arg[2]] then
-				if not (arg[2] == 'titles_by_content') then
-					windower.add_to_chat(160, '=== '.. tab_logs[arg[2]].name .. ' (%d/%d) ===':format(playertracker[arg[2]..'_completed'], playertracker[arg[2]..'_total']))
-				end
-				util.log_tablog(tab_logs[arg[2]].items)
+		local category = arg[2] and arg[2]:lower()
+		if category == 'main' or category == 'summary' then
+			for _, item in ipairs(tabs[1].items) do
+				local text = item.text:gsub('\\cs%(%d+,%d+,%d+%)', '')
+				text = text:gsub('\\cr', '')
+				windower.add_to_chat(160, text)
 			end
+		elseif log_groups[category] then
+			for _, key in ipairs(log_groups[category]) do
+				log_category(key)
+			end
+		elseif tab_logs[category] then
+			log_category(category)
 		else
 			windower.add_to_chat(160, 'Must specify category')
 			windower.add_to_chat(160, 'Example: //xic log '..string.color('titles', 221))
