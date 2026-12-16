@@ -1252,7 +1252,9 @@ log_groups.odyssey = log_groups.sheol
 
 local log_category = function(key)
 	if key ~= 'titles_by_content' then
-		windower.add_to_chat(160, '=== %s (%d/%d) ===':format(tab_logs[key].name, playertracker[key..'_completed'], playertracker[key..'_total']))
+		local completed = playertracker[key..'_completed'] or tab_logs[key].completed
+		local total = playertracker[key..'_total'] or tab_logs[key].total
+		windower.add_to_chat(160, '=== %s (%d/%d) ===':format(tab_logs[key].name, completed, total))
 	end
 	util.log_tablog(tab_logs[key].items)
 end
