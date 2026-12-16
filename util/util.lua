@@ -6,7 +6,7 @@ util.addon_log = function(str)
 end
 
 util.has_bit = function(data, position)
-    return data:unpack('q', math.floor(position/8)+1, position%8+1)
+    return data:unpack('q', math.floor(position / 8) + 1, position % 8 + 1)
 end
 
 util.bytes_to_table = function(str)
@@ -52,7 +52,9 @@ util.cleanspaces = function(str)
 end
 
 util.list_item = function(category, text, completed, obtainmethod)
-	if (completed ~= true) then completed = false end
+	if completed ~= true then
+		completed = false
+	end
 	if (text == nil) then return end
 	local item = {
 		category = category,
@@ -72,6 +74,8 @@ util.totalpoints = function()
 			total = total + value
 		end
 	end
+	completed = completed - playertracker.mmm_mazecount_completed
+	total = total - playertracker.mmm_mazecount_total
 	return completed, total
 end
 
@@ -89,7 +93,7 @@ util.table_to_clipboard = function(tbl, showcompleted)
 end
 
 util.log_tablog = function(tbl, striplastbracket)
-	for key, item in pairs(tbl) do
+	for _, item in ipairs(tbl) do
 		local text = item.text
 		text = text:gsub("\\cs%(%d+,%d+,%d+%)", "")
 		text = text:gsub("\\cr", "")

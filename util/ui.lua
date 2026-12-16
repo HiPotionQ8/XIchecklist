@@ -41,7 +41,7 @@ tabs = {
         name = 'Other Content',
         items = L{},
 		button = {},
-		tabs = {'fishes', 'ergonlocus', 'jobpoints', 'masterlevels', 'combatskills', 'celestite', 'alter_ego_points'},
+		tabs = {'wingskill', 'fishes', 'ergonlocus', 'jobpoints', 'masterlevels', 'combatskills', 'celestite', 'alter_ego_points'},
     },
 	{
         name = 'Key Items',
@@ -86,6 +86,12 @@ tabs = {
         items = L{},
 		button = {},
 		tabs = {'mmm_mazecount', 'mmmvouchers','mmmrunes','meebleburrows','sheola','sheolb','sheolc','sheolgaol','vorseals', 'emporox'},
+    },
+	{
+        name = 'Check-ins',
+        items = L{},
+		button = {},
+		tabs = {'checkins'},
     },
 }
 
@@ -164,13 +170,7 @@ initiate_tabs = function()
 			if tabs[i].tabs then
 				tabs[i].items = L{}
 				for idx, tab in ipairs(tabs[i].tabs) do
-					append_header(i, tab_logs[tab].name..' (%d/%d)', tab_logs[tab].completed, tab_logs[tab].total)
-					if (addonhelptext[tab]) then
-						for hi, helptext in pairs(addonhelptext[tab]) do
-							append_addonhelp(i, addonhelptext[tab][hi][1], playertracker.talk_to_npc[addonhelptext[tab][hi][2]])
-						end
-					end
-					append_items(tabs[i].items, tab_logs[tab].items)
+					append_category(i, tab)
 				end
 			end
 			active_tab = i
@@ -212,13 +212,7 @@ initiate_subtabs = function(activetab, subtabslist)
 		tabs[activetab].subtabs[i].tab = tab
 		tabs[activetab].subtabs[i].button:register_event('left_click', function()
 			tabs[activetab].items = L{}
-			append_header(activetab, tab_logs[tab].name..' (%d/%d)', tab_logs[tab].completed, tab_logs[tab].total)
-			if (addonhelptext[tab]) then
-				for i, helptext in pairs(addonhelptext[tab]) do
-					append_addonhelp(activetab, addonhelptext[tab][i][1], playertracker.talk_to_npc[addonhelptext[tab][i][2]])
-				end
-			end
-			append_items(tabs[activetab].items, tab_logs[tab].items)
+			append_category(activetab, tab)
 			active_subtab = i
 			selected = 1
 			scroll = 0
@@ -252,7 +246,7 @@ end
 
 draw_subtabs = function()
 	if subtabs_initiated and subtabs_drawn then return end
-	local total_xextent, total_yextent = 0, maintabs_height+PADDING()
+	local total_xextent, total_yextent = 0, maintabs_height + PADDING()
 	local xextent, yextent = 0, 0
 	local lines = 0
 	hide_subtabs()
@@ -290,14 +284,14 @@ draw_subtabs = function()
 	subtabs_height = (lines > 0 ) and total_yextent or 0
 	local menuexextent, menuyextent = ui.menu:extents()
 	local showcompletedxextent, showcompletedextent = ui.showcompleted:extents()
-	ui.showcompleted:pos(trackermenusettings.pos.x+menuexextent-showcompletedxextent, trackermenusettings.pos.y+menuyextent-showcompletedextent)
+	ui.showcompleted:pos(trackermenusettings.pos.x + menuexextent - showcompletedxextent, trackermenusettings.pos.y + menuyextent - showcompletedextent)
 	ui.showcompleted:visible(ui.menu:visible())
 end
 
 hide_subtabs = function()
 	for i, tab in ipairs(tabs) do
 		if tabs[i].subtabs then
-			for ti, tab in pairs(tabs[i].subtabs) do
+			for ti in pairs(tabs[i].subtabs) do
 				tabs[i].subtabs[ti].button:hide()
 			end
 		end
@@ -332,25 +326,43 @@ format_item = function(item)
 end
 
 append_maintab = function(text, ...)
-	local args = {...}
-	local menulinecolor = (args[1]==args[2]) and '(0,255,0)' or '(255,255,0)'
-	tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
+	if type(tab_logs[text]) == 'table' then
+		local completed, total = playertracker[text..'_completed'], playertracker[text..'_total']
+		local menulinecolor = (completed >= total) and '(0,255,0)' or '(255,255,0)'
+		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
+		for _, help in ipairs(addonhelptext[text] or {}) do
+			append_addonhelp(1, help[1], playertracker.talk_to_npc[help[2]])
+		end
+	else
+		local args = {...}
+		local menulinecolor = (args[2] and args[1] >= args[2]) and '(0,255,0)' or '(255,255,0)'
+		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
+	end
 end
 
-append_header = function(tab, text, ...)
+append_header = function(tabindex, text, ...)
 	local args = {...}
 	local menulinecolor = (args[1]>=(args[2] or 0)) and '(0,255,0)' or '(255,255,255)'
 	text = '==== '..text..' ===='
-	tabs[tab].items:append(util.list_item(nil, '\\cs'..menulinecolor..text:format(...)..'\\cr'))
+	tabs[tabindex].items:append(util.list_item(nil, '\\cs'..menulinecolor..text:format(...)..'\\cr'))
 	if args[2] == 0 then
-		tabs[tab].items:append(util.list_item(nil, '\\cs(235,0,0)You must zone to update.\\cr'))
+		tabs[tabindex].items:append(util.list_item(nil, '\\cs(235,0,0)You must zone to update.\\cr'))
 	end
 end
 
-append_addonhelp = function(tab, text, condition)
+append_addonhelp = function(tabindex, text, condition)
 	if not (condition and trackermenusettings.showcompleted) then
-		append_items(tabs[tab].items, {util.list_item('Addon Help', '\\cs(235,0,0)'..text..'\\cr', condition)})
+		append_items(tabs[tabindex].items, {util.list_item('Addon Help', '\\cs(235,0,0)'..text..'\\cr', condition)})
 	end
+end
+
+append_category = function(tabindex, tab)
+	local log = tab_logs[tab]
+	append_header(tabindex, log.name..' (%d/%d)', log.completed, log.total)
+	for _, help in ipairs(addonhelptext[tab] or {}) do
+		append_addonhelp(tabindex, help[1], playertracker.talk_to_npc[help[2]])
+	end
+	append_items(tabs[tabindex].items, log.items)
 end
 
 -- UI HELPERS
@@ -368,6 +380,16 @@ clamp_scroll = function(count)
 	scroll = math.max(0, math.min(scroll, count - VISIBLE_ROWS))
 end
 
+visible_items = function()
+	local items = tabs[active_tab].items
+	if not trackermenusettings.showcompleted then
+		items = items:filter(function(item)
+			return item.completed == false
+		end)
+	end
+	return items
+end
+
 draw = function()
 	local text = ''
 	if ui.width then
@@ -376,15 +398,10 @@ draw = function()
 		text = text .. '\n────────────────────────────────────────────────────────────────\n'
 	end
 	if subtabs_height > 0 then
-		text = text .. ('\n'):rep(subtabs_height/LINE_HEIGHT()-1)
+		text = text .. ('\n'):rep(subtabs_height / LINE_HEIGHT() - 1)
 	end
 	-- List
-	local items = tabs[active_tab].items
-	if (trackermenusettings.showcompleted == false) then
-		items = items:filter(function(item)
-			return item.completed == false
-		end)
-	end
+	local items = visible_items()
 	local count = items:length()
 	if count == 0 then
 		-- add active_tab helper text here
@@ -403,7 +420,7 @@ draw = function()
 	ui.menu:pos(trackermenusettings.pos.x, trackermenusettings.pos.y)
 	local menuexextent, menuyextent = ui.menu:extents()
 	local showcompletedxextent, showcompletedextent = ui.showcompleted:extents()
-	ui.showcompleted:pos(trackermenusettings.pos.x+menuexextent-showcompletedxextent, trackermenusettings.pos.y+menuyextent-showcompletedextent)
+	ui.showcompleted:pos(trackermenusettings.pos.x + menuexextent - showcompletedxextent, trackermenusettings.pos.y + menuyextent - showcompletedextent)
 	--ui.showcompleted:show()
 end
 
@@ -428,11 +445,10 @@ end)
 
 windower.register_event('mouse', function(type, x, y, delta, blocked)
 	if (ui.menu:visible() == false) then return end
-    local px, py = ui.menu:pos()
-    local items = tabs[active_tab].items
-    local count = #items
+	local px, py = ui.menu:pos()
+	local count = math.max(1, visible_items():length())
 	-- save new UI pos if changed
-	if (px ~= trackermenusettings.pos.x) and (py ~= trackermenusettings.pos.y) then
+	if (px ~= trackermenusettings.pos.x) or (py ~= trackermenusettings.pos.y) then
 		trackermenusettings.pos.x = px
 		trackermenusettings.pos.y = py
 		trackermenusettings:save()
