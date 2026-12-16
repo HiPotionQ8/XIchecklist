@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.24.4'
+_addon.version  = '0.25.0'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -17,7 +17,9 @@ trackermenusettings.pos.x = 50
 trackermenusettings.pos.y = 80
 trackermenusettings.visibility = true
 trackermenusettings.showcompleted = false -- true = display completed items listed in green
-trackermenusettings.showexcluded = false -- true = display hidden RoEs and excluded Titles and Crafting shield KIs
+trackermenusettings.showexcluded = false -- true = display excluded Titles and Crafting shield KIs
+trackermenusettings.checkins_days = 0 -- 0 = talking to an NPC once is enough; N = NPC is due again after N days
+trackermenusettings.debug = false -- true = log update errors in chat
 --trackermenusettings.language = "en" -- "en" or "ja"
 
 
@@ -215,8 +217,8 @@ defaultplayertracker = {
 		["Handbell_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] GEO
 	},
 	-- Alter Ego
-	alteregopoint_completed = 0,
-	alteregopoint_total = 660,
+	alter_ego_points_completed = 0,
+	alter_ego_points_total = 660,
 	alter_ego_points = {},
 	celestite_completed = 0,
 	celestite_total = 0,
@@ -241,14 +243,14 @@ defaultplayertracker = {
 	unknownwarps_unlocked = 0, -- not using _completed or _total, to avoid being calculated in total checklist progress
 	unknownwarps_unlockable = 0,
 	-- Monstrosity
-	racejobinstinct_completed = 0,
-	racejobinstinct_total = 0,
+	racejobinstincts_completed = 0,
+	racejobinstincts_total = 0,
 	monsterlevels_completed = 0,
 	monsterlevels_total = 0,
 	monstervariants_completed = 0,
 	monstervariants_total = 0,
-	monsterinsincts_completed = 0,
-	monsterinsincts_total = 0,
+	monsterinstincts_completed = 0,
+	monsterinstincts_total = 0,
 	-- RoE
 	roe_completed = 0,
 	roe_total = 0,
@@ -258,11 +260,12 @@ defaultplayertracker = {
 	mmmrunes_completed = 0,
 	mmmrunes_total = 0,
 	-- NPC Menus
-	mmm_mazecount = 0,
+	mmm_mazecount_completed = 0,
+	mmm_mazecount_total = 1000,
 	wingskill_completed = 0,
 	wingskill_total = 100,
-	Titles_completed = 0,
-	Titles_total = 0,
+	titles_completed = 0,
+	titles_total = 0,
 	outposts_completed = 0,
 	outposts_total = 0,
 	protowaypoints_completed = 0,
@@ -279,8 +282,8 @@ defaultplayertracker = {
 	sheolb_total = 0,
 	sheolc_completed = 0,
 	sheolc_total = 0,
-	sheolgaoltiers_completed = 0,
-	sheolgaoltiers_total = 425,
+	sheolgaol_completed = 0,
+	sheolgaol_total = 425,
 	vorseals_completed = 0,
 	vorseals_total = 0,
 	ergonlocus_completed = 0,
@@ -326,18 +329,7 @@ defaultplayertracker = {
 	--
 	corsairrolls = {},
 	pup_attachments = {},
-	--[[pupattachments = {
-		['Available_Heads'] = {},
-		['Available_Bodies'] = {},
-		['Fire_Attachments'] = {},
-		['Ice_Attachments'] = {},
-		['Wind_Attachments'] = {},
-		['Earth_Attachments'] = {},
-		['Thunder_Attachments'] = {},
-		['Water_Attachments'] = {},
-		['Light_Attachments'] = {},
-		['Dark_Attachments'] = {},
-	},--]]
+	talk_to_npc_time = {}, -- {npc key = os.time() of last visit}
 	talk_to_npc = {
 		outpostnpc = false,
 		chatnachoq = false,
@@ -379,6 +371,8 @@ defaultplayertracker = {
 		['veridicalconflux_218'] = false,
 		['veridicalconflux_253'] = false,
 		['veridicalconflux_254'] = false,
+		pupattachments = false,
+		corsairrolls = false,
 	},
 }
 
@@ -390,7 +384,7 @@ defaultpacketslog = {
 	--monstrosity_prestige = nil,
 	ROE_DATA = nil,
 	warps_data = nil,
-	quests = {completed={},current={}},
+	quests = {completed = {}, current = {}},
 }
 
 defaulttab_logs = {
@@ -403,12 +397,12 @@ defaulttab_logs = {
 	ahturhganmissions = {name = 'ToAU Missions', completed = 0, total = 0, items = {}},
 	campaign = {name = 'Campaign Ops', completed = 0, total = 0, items = {}},
 	wotgmissions = {name = 'WotG Missions', completed = 0, total = 0, items = {}},
-	acpmissions = {name = 'ACP  Missions', completed = 0, total = 0, items = {}},
-	mkdmissions = {name = 'MKD  Missions', completed = 0, total = 0, items = {}},
-	asamissions = {name = 'ASA  Missions', completed = 0, total = 0, items = {}},
-	soamissions = {name = 'SoA  Missions', completed = 0, total = 0, items = {}},
-	rovmissions = {name = 'RoV  Missions', completed = 0, total = 0, items = {}},
-	tvrmissions = {name = 'TVR  Missions', completed = 0, total = 0, items = {}},
+	acpmissions = {name = 'ACP Missions', completed = 0, total = 0, items = {}},
+	mkdmissions = {name = 'MKD Missions', completed = 0, total = 0, items = {}},
+	asamissions = {name = 'ASA Missions', completed = 0, total = 0, items = {}},
+	soamissions = {name = 'SoA Missions', completed = 0, total = 0, items = {}},
+	rovmissions = {name = 'RoV Missions', completed = 0, total = 0, items = {}},
+	tvrmissions = {name = 'TVR Missions', completed = 0, total = 0, items = {}},
 	sandoria = {name = 'San d\'Oria Quests', completed = 0, total = 0, items = {}},
 	bastok = {name = 'Bastok Quests', completed = 0, total = 0, items = {}},
 	windurst = {name = 'Windurst Quests', completed = 0, total = 0, items = {}},
@@ -470,12 +464,14 @@ defaulttab_logs = {
 	Abyssea = {name = 'Abyssea', completed = 0, total = 0, items = {}},
 	Mog_Garden = {name = 'Mog Garden', completed = 0, total = 0, items = {}},
 	Claim_Slips = {name = 'Claim Slips', completed = 0, total = 0, items = {}},
-	jobpoints = {name = 'Job Points', completed = 0, total = 46200, items = {}},
+	jobpoints = {name = 'Job Points', completed = 0, total = 22, items = {}},
 	masterlevels = {name = 'Master Levels', completed = 0, total = 1100, items = {}},
 	abysseaconflux = {name = 'Abyssea Conflux', completed = 0, total = 75, items = {}},
 	combatskills = {name = 'Combat Skills', completed = 0, total = 0, items = {}},
 	celestite = {name = 'Celestite', completed = 0, total = 0, items = {}},
 	alter_ego_points = {name = 'Alter Ego Points', completed = 0, total = 0, items = {}},
+	wingskill = {name = 'Wing Skill', completed = 0, total = 100, items = {}},
+	checkins = {name = 'Check-ins', completed = 0, total = 0, items = {}},
 }
 
 addonhelptext = {
@@ -547,6 +543,18 @@ addonhelptext = {
 		{'You must talk to \\cs(255,255,255)Veridical Conflux #01\\cr @ \\cs(50,150,255)Abyssea - Uleguerand\\cr', 'veridicalconflux_253'},
 		{'You must talk to \\cs(255,255,255)Veridical Conflux #01\\cr @ \\cs(50,150,255)Abyssea - Grauberg\\cr', 'veridicalconflux_254'},
 	},
+	mmm_mazecount = {
+		{'You must talk to any \\cs(255,255,255)Chatnachoq\\cr @ \\cs(50,150,255)Lower Jeuno (H-9) \\cr', 'chatnachoq'},
+	},
+	wingskill = {
+		{'You must talk to any \\cs(255,255,255)Chocobo stats NPC\\cr @ \\cs(50,150,255)Nations Chocobo Stables\\cr', 'chocobokid'},
+	},
+	pupattachments = {
+		{'Change to \\cs(255,255,255)Puppetmaster\\cr (main job) and open \\cs(50,150,255)Automaton Equipment\\cr menu', 'pupattachments'},
+	},
+	CorsairRoll = {
+		{'Change to \\cs(255,255,255)Corsair\\cr (main or sub job) once to register your rolls', 'corsairrolls'},
+	},
 }
 
 require('util/ui')
@@ -564,9 +572,12 @@ local cmds = {
 	showexcluded = S{'showexcluded'},
 	scale = S{'scale'},
 	find = S{'find', 'search'},
+	checkindays = S{'checkindays'},
+	save = S{'save'},
+	debug = S{'debug'},
 }
 
-addon_setup = (function()
+addon_setup = function()
 	-- setup value instead of recalling/filtering them everytime
 	local keyitem_exclusions = require('maps/keyitems_exclusions')
 	local spells_exclusions = require('maps/spells_exclusions')
@@ -575,11 +586,13 @@ addon_setup = (function()
 	
 	titleids = L(res.titles:filter(function(title)
 		local exclusions = titlesexclusions
-		if (trackermenusettings.showexcluded) then exclusions = S{} end
+		if trackermenusettings.showexcluded then
+			exclusions = S{}
+		end
 		return not exclusions:contains(title.id)
 	end):keyset()):sort()
 	res_keyitems = res.key_items:filter(function(keyitem)
-		local hidden = trackermenusettings.showexcluded and keyitem_exclusions.hidden or S{}
+		local hidden = trackermenusettings.showexcluded and S{} or keyitem_exclusions.hidden
 		return not keyitem_exclusions.excluded:contains(keyitem.id) and not hidden:contains(keyitem.id)
 	end)
 	corsairrollsids = L(res.job_abilities:filter(function(job_ability)
@@ -621,9 +634,10 @@ addon_setup = (function()
 		return monster.id ~= monster.species and not monster.unlearnable
 	end):keyset()):sort()
 	racejobinstinctsids = L(res.items:filter(function(item)
-		return item.type==30 and item.id >=30474
+		return item.type == 30 and item.id >= 30474
 	end):keyset()):sort()
-end)()
+end
+addon_setup()
 
 update_maintab = function()
 	
@@ -635,129 +649,112 @@ update_maintab = function()
 	tabs[1].items:append(util.list_item(nil, '======= General ======='))
 	append_maintab('Mentor Rank: %d/%d', playertracker.mentor_rank_completed, playertracker.mentor_rank_total)
 	append_maintab('RoE %d/%d', playertracker.roe_completed, playertracker.roe_total)
-	append_maintab('Zones visited %d/%d', playertracker.zones_completed, playertracker.zones_total)
-	append_maintab('Titles %d/%d', playertracker.Titles_completed, playertracker.Titles_total)
+	append_maintab('zones')
+	append_maintab('Titles %d/%d', playertracker.titles_completed, playertracker.titles_total)
 	append_maintab('Missions %d/%d', (playertracker.sandoriamissions_completed+playertracker.bastokmissions_completed+playertracker.windurstmissions_completed+playertracker.zilartmissions_completed+playertracker.copmissions_completed+playertracker.ahturhganmissions_completed+playertracker.assaults_completed+playertracker.wotgmissions_completed+playertracker.acpmissions_completed+playertracker.mkdmissions_completed+playertracker.asamissions_completed+playertracker.soamissions_completed+playertracker.rovmissions_completed+playertracker.tvrmissions_completed+playertracker.campaign_completed), (playertracker.sandoriamissions_total+playertracker.bastokmissions_total+playertracker.windurstmissions_total+playertracker.zilartmissions_total+playertracker.copmissions_total+playertracker.ahturhganmissions_total+playertracker.assaults_total+playertracker.wotgmissions_total+playertracker.acpmissions_total+playertracker.mkdmissions_total+playertracker.asamissions_total+playertracker.soamissions_total+playertracker.rovmissions_total+playertracker.tvrmissions_total+playertracker.campaign_total))
 	append_maintab('Quests %d/%d', (playertracker.bastok_completed+playertracker.sandoria_completed+playertracker.windurst_completed+playertracker.jeuno_completed+playertracker.ahturhgan_completed+playertracker.crystalwar_completed+playertracker.outlands_completed+playertracker.other_completed+playertracker.abyssea_completed+playertracker.adoulin_completed+playertracker.coalition_completed), (playertracker.bastok_total+playertracker.sandoria_total+playertracker.windurst_total+playertracker.jeuno_total+playertracker.ahturhgan_total+playertracker.crystalwar_total+playertracker.outlands_total+playertracker.other_total+playertracker.abyssea_total+playertracker.adoulin_total+playertracker.coalition_total))
 	append_maintab('Magic %d/%d', (playertracker.WhiteMagic_completed+playertracker.BlackMagic_completed+playertracker.SummonerPact_completed+playertracker.Ninjutsu_completed+playertracker.BardSong_completed+playertracker.BlueMagic_completed+playertracker.Geomancy_completed+playertracker.Trust_completed), (playertracker.WhiteMagic_total+playertracker.BlackMagic_total+playertracker.SummonerPact_total+playertracker.Ninjutsu_total+playertracker.BardSong_total+playertracker.BlueMagic_total+playertracker.Geomancy_total+playertracker.Trust_total))
 	append_maintab('Warps %d/%d', (playertracker.homepoints_completed+playertracker.survivalguides_completed+playertracker.waypoints_completed+playertracker.telepoints_completed+playertracker.cavernousmaws_completed+playertracker.lycopodium_completed+playertracker.eschanportals_completed+playertracker.outposts_completed+playertracker.protowaypoints_completed+playertracker.abysseaconflux_completed), (playertracker.homepoints_total+playertracker.survivalguides_total+playertracker.waypoints_total+playertracker.telepoints_total+playertracker.cavernousmaws_total+playertracker.lycopodium_total+playertracker.eschanportals_total+playertracker.outposts_total+playertracker.protowaypoints_total+playertracker.abysseaconflux_total))
 	
 	tabs[1].items:append(util.list_item(nil, '======= Story ======='))
-	append_maintab('San d\'Oria Missions %d/%d', playertracker.sandoriamissions_completed, playertracker.sandoriamissions_total)
-	append_maintab('Bastok Missions %d/%d', playertracker.bastokmissions_completed, playertracker.bastokmissions_total)
-	append_maintab('Windurst Missions %d/%d', playertracker.windurstmissions_completed, playertracker.windurstmissions_total)
-	append_maintab('RotZ Missions %d/%d', playertracker.zilartmissions_completed, playertracker.zilartmissions_total)
-	append_maintab('CoP Missions %d/%d', playertracker.copmissions_completed, playertracker.copmissions_total)
-	append_maintab('Assaults %d/%d', playertracker.assaults_completed, playertracker.assaults_total)
-	append_maintab('ToAU Missions %d/%d', playertracker.ahturhganmissions_completed, playertracker.ahturhganmissions_total)
-	append_maintab('Campaign Ops %d/%d', playertracker.campaign_completed, playertracker.campaign_total)
-	append_maintab('WoTG Missions %d/%d', playertracker.wotgmissions_completed, playertracker.wotgmissions_total)
-	append_maintab('ACP Missions %d/%d', playertracker.acpmissions_completed, playertracker.acpmissions_total)
-	append_maintab('MKD Missions %d/%d', playertracker.mkdmissions_completed, playertracker.mkdmissions_total)
-	append_maintab('ASA Missions %d/%d', playertracker.asamissions_completed, playertracker.asamissions_total)
-	append_maintab('SoA Missions %d/%d', playertracker.soamissions_completed, playertracker.soamissions_total)
-	append_maintab('RoV Missions %d/%d', playertracker.rovmissions_completed, playertracker.rovmissions_total)
-	append_maintab('TVR Missions %d/%d', playertracker.tvrmissions_completed, playertracker.tvrmissions_total)
-	append_maintab('San d\'Oria Quests %d/%d', playertracker.sandoria_completed, playertracker.sandoria_total)
-	append_maintab('Bastok Quests %d/%d', playertracker.bastok_completed, playertracker.bastok_total)
-	append_maintab('Windurst Quests %d/%d', playertracker.windurst_completed, playertracker.windurst_total)
-	append_maintab('Jeuno Quests %d/%d', playertracker.jeuno_completed, playertracker.jeuno_total)
-	append_maintab('Other Quests %d/%d', playertracker.other_completed, playertracker.other_total)
-	append_maintab('Outlands Quests %d/%d', playertracker.outlands_completed, playertracker.outlands_total)
-	append_maintab('Aht Urhgan Quests %d/%d', playertracker.ahturhgan_completed, playertracker.ahturhgan_total)
-	append_maintab('Crystal War Quests %d/%d', playertracker.crystalwar_completed, playertracker.crystalwar_total)
-	append_maintab('Abyssea Quests %d/%d', playertracker.abyssea_completed, playertracker.abyssea_total)
-	append_maintab('Adoulin Quests %d/%d', playertracker.adoulin_completed, playertracker.adoulin_total)
-	append_maintab('Coalition Assignments %d/%d', playertracker.coalition_completed, playertracker.coalition_total)
+	append_maintab('sandoriamissions')
+	append_maintab('bastokmissions')
+	append_maintab('windurstmissions')
+	append_maintab('zilartmissions')
+	append_maintab('copmissions')
+	append_maintab('assaults')
+	append_maintab('ahturhganmissions')
+	append_maintab('campaign')
+	append_maintab('wotgmissions')
+	append_maintab('acpmissions')
+	append_maintab('mkdmissions')
+	append_maintab('asamissions')
+	append_maintab('soamissions')
+	append_maintab('rovmissions')
+	append_maintab('tvrmissions')
+	append_maintab('sandoria')
+	append_maintab('bastok')
+	append_maintab('windurst')
+	append_maintab('jeuno')
+	append_maintab('other')
+	append_maintab('outlands')
+	append_maintab('ahturhgan')
+	append_maintab('crystalwar')
+	append_maintab('abyssea')
+	append_maintab('adoulin')
+	append_maintab('coalition')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Key Items ======='))
-	append_maintab('Medal of Altana %d/%d', playertracker.MedalOfAltana_completed, playertracker.MedalOfAltana_total)
-	append_maintab('Permanent Key Items %d/%d', playertracker.Permanent_Key_Items_completed, playertracker.Permanent_Key_Items_total)
-	append_maintab('Magical Maps %d/%d', playertracker.Magical_Maps_completed, playertracker.Magical_Maps_total)
-	append_maintab('Mounts %d/%d', playertracker.Mounts_completed, playertracker.Mounts_total)
-	append_maintab('Claim Slips %d/%d', playertracker.Claim_Slips_completed, playertracker.Claim_Slips_total)
-	append_maintab('Abyssea %d/%d', playertracker.Abyssea_completed, playertracker.Abyssea_total)
-	append_maintab('Voidwatch  %d/%d', playertracker.Voidwatch_completed, playertracker.Voidwatch_total)
-	append_maintab('Mog Garden  %d/%d', playertracker.Mog_Garden_completed, playertracker.Mog_Garden_total)
-	append_maintab('Active Effects %d/%d', playertracker.Active_Effects_completed, playertracker.Active_Effects_total)
-	append_maintab('Atmacite Levels %d/%d', playertracker.atmacite_completed, playertracker.atmacite_total)
-	append_addonhelp(1, 'You must talk to any \\cs(255,255,255)Atmacite Refiner\\cr \\cs(50,150,255)(Menu: Enrich Atmas)\\cr', playertracker.talk_to_npc.atmacite_refiner)
+	append_maintab('Medal Of Altana %d/%d', playertracker.MedalOfAltana_completed, playertracker.MedalOfAltana_total)
+	append_maintab('Permanent_Key_Items')
+	append_maintab('Magical_Maps')
+	append_maintab('Mounts')
+	append_maintab('Claim_Slips')
+	append_maintab('Abyssea')
+	append_maintab('Voidwatch')
+	append_maintab('Mog_Garden')
+	append_maintab('Active_Effects')
+	append_maintab('atmacite')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Magic ======='))
-	append_maintab('White Magic %d/%d', playertracker.WhiteMagic_completed, playertracker.WhiteMagic_total)
-	append_maintab('Black Magic %d/%d', playertracker.BlackMagic_completed, playertracker.BlackMagic_total)
-	append_maintab('Summoner Pacts %d/%d', playertracker.SummonerPact_completed, playertracker.SummonerPact_total)
-	append_maintab('Ninjutsu %d/%d', playertracker.Ninjutsu_completed, playertracker.Ninjutsu_total)
-	append_maintab('Bard Songs %d/%d', playertracker.BardSong_completed, playertracker.BardSong_total)
-	append_maintab('Blue Magic %d/%d', playertracker.BlueMagic_completed, playertracker.BlueMagic_total)
-	append_maintab('Geomancy %d/%d', playertracker.Geomancy_completed, playertracker.Geomancy_total)
-	append_maintab('Trusts %d/%d', playertracker.Trust_completed, playertracker.Trust_total)
-	append_maintab('Corsair Rolls %d/%d', playertracker.CorsairRoll_completed, playertracker.CorsairRoll_total)
-	append_maintab('Puppetmaster Attachments %d/%d', playertracker.pupattachments_completed, playertracker.pupattachments_total)
+	append_maintab('WhiteMagic')
+	append_maintab('BlackMagic')
+	append_maintab('SummonerPact')
+	append_maintab('Ninjutsu')
+	append_maintab('BardSong')
+	append_maintab('BlueMagic')
+	append_maintab('Geomancy')
+	append_maintab('Trust')
+	append_maintab('CorsairRoll')
+	append_maintab('pupattachments')
 
 	tabs[1].items:append(util.list_item(nil, '======= Leveling ======='))
 	append_maintab('Craft Skills %d/%d', playertracker.craftingskills_completed, 790)
-	append_maintab('Wing Skill %d/%d', playertracker.wingskill_completed, 100)
-	append_addonhelp(1, 'You must talk to any \\cs(255,255,255)Chocobo stats NPC\\cr @ \\cs(50,150,255)Nations Chocobo Stables\\cr', playertracker.talk_to_npc.chocobokid)
+	append_maintab('wingskill')
 	append_maintab('Merit Points %d/%d', playertracker.meritpoints_completed, 919)
-	append_maintab('Job Points Maxed %d/%d', playertracker.jobpoints_completed, 22)
+	append_maintab('jobpoints')
 	append_maintab('Master Levels %d/%d (Highest: %d)', playertracker.masterlevels_completed, 1100, playertracker.masterlevels_highest)
-	append_maintab('Alter Ego Points %d/%d', playertracker.alteregopoint_completed, playertracker.alteregopoint_total)
-	append_maintab('Alter Ego Celestites %d/%d', playertracker.celestite_completed, playertracker.celestite_total)
-	append_maintab('Combat Skills Maxed %d/%d', playertracker.combatskills_completed, playertracker.combatskills_total)
-	append_maintab('Combat Skills %d/%d', playertracker.combatskills_detailcompleted, playertracker.combatskills_detailstotal)
+	append_maintab('alter_ego_points')
+	append_maintab('celestite')
+	append_maintab('combatskills')
+	append_maintab('Combat Skills (detailed) %d/%d', playertracker.combatskills_detailcompleted, playertracker.combatskills_detailstotal)
 	
 	tabs[1].items:append(util.list_item(nil, '======= Warps ======='))
-	append_maintab('Home Points %d/%d', playertracker.homepoints_completed, playertracker.homepoints_total)
-	append_maintab('Survival Guides %d/%d', playertracker.survivalguides_completed, playertracker.survivalguides_total)
-	append_maintab('Waypoints %d/%d', playertracker.waypoints_completed, playertracker.waypoints_total)
-	append_maintab('Telepoints %d/%d', playertracker.telepoints_completed, playertracker.telepoints_total)
-	append_maintab('Cavernous Maws %d/%d', playertracker.cavernousmaws_completed, playertracker.cavernousmaws_total)
-	append_maintab('Lycopodium %d/%d', playertracker.lycopodium_completed, playertracker.lycopodium_total)
-	append_maintab('Eschan Portals %d/%d', playertracker.eschanportals_completed, playertracker.eschanportals_total)
-	append_maintab('Outposts %d/%d', playertracker.outposts_completed, playertracker.outposts_total)
-	append_addonhelp(1, 'You must talk to any \\cs(255,255,255)Outpost Teleporter NPC\\cr @ \\cs(50,150,255)three nations\\cr.', playertracker.talk_to_npc.outpostnpc)
-	append_maintab('Proto-Waypoints %d/%d', playertracker.protowaypoints_completed, playertracker.protowaypoints_total)
-	append_addonhelp(1, 'You must talk to any \\cs(255,255,255)Proto-Waypoint\\cr.', playertracker.talk_to_npc.protowaypoint)
-	append_maintab('Abyssea Conflux %d/%d', playertracker.abysseaconflux_completed, playertracker.abysseaconflux_total)
+	append_maintab('homepoints')
+	append_maintab('survivalguides')
+	append_maintab('waypoints')
+	append_maintab('telepoints')
+	append_maintab('cavernousmaws')
+	append_maintab('lycopodium')
+	append_maintab('eschanportals')
+	append_maintab('outposts')
+	append_maintab('protowaypoints')
+	append_maintab('abysseaconflux')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Other Content ======='))
-	append_maintab('Fishes Caught %d/%d', playertracker.fishes_completed, 164)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)Katsunaga\\cr @ \\cs(50,150,255)Mhaura (H-9)\\cr \\cs(255,255,255)(Menu: Types of fishes caught)\\cr', playertracker.talk_to_npc.katsunaga)
-	append_maintab('Ergon Locus %d/%d', playertracker.ergonlocus_completed, playertracker.ergonlocus_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)Rienne\\cr @ \\cs(50,150,255)Western Adoulin (J-9)\\cr', playertracker.talk_to_npc.ergonlocus)
+	append_maintab('fishes')
+	append_maintab('ergonlocus')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Monstrosity ======='))
-	append_maintab('Monster Levels Maxed %d/%d', playertracker.monsterlevels_completed, playertracker.monsterlevels_total)
-	append_maintab('Race/Job Instincts %d/%d', playertracker.racejobinstinct_completed, playertracker.racejobinstinct_total)
-	append_maintab('Monster Variants %d/%d', playertracker.monstervariants_completed, playertracker.monstervariants_total)
-	append_maintab('Monster Instincts %d/%d', playertracker.monsterinsincts_completed, playertracker.monsterinsincts_total)
+	append_maintab('monsterlevels')
+	append_maintab('racejobinstincts')
+	append_maintab('monstervariants')
+	append_maintab('monsterinstincts')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Battle Content ======='))
-	append_maintab('MMM Vouchers Unlocked %d/%d', playertracker.mmmvouchers_completed, playertracker.mmmvouchers_total)
-	append_maintab('MMM Runes Unlocked %d/%d', playertracker.mmmrunes_completed, playertracker.mmmrunes_total)
-	append_maintab('MMM Maze count %d/%d', playertracker.mmm_mazecount, 1000)
-	append_addonhelp(1, 'You must talk to any \\cs(255,255,255)Chatnachoq\\cr @ \\cs(50,150,255)Lower Jeuno (H-9) \\cr', playertracker.talk_to_npc.chatnachoq)
-	append_maintab('Meeble Burrows Goal #3 %d/%d', playertracker.meebleburrows_completed, playertracker.meebleburrows_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)Burrow Investigator\\cr @ \\cs(50,150,255)Upper Jeuno (I-8)\\cr', playertracker.talk_to_npc.meeble_sauromugue)
-	append_addonhelp(1, 'Menu: Review expedition specifics -> \\cs(255,255,255)Sauromugue Champaign\\cr', playertracker.talk_to_npc.meeble_sauromugue)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)Burrow Investigator\\cr @ \\cs(50,150,255)Upper Jeuno (I-8)\\cr', playertracker.talk_to_npc.meeble_batallia)
-	append_addonhelp(1, 'Menu: Review expedition specifics -> \\cs(255,255,255)Batallia Downs\\cr', playertracker.talk_to_npc.meeble_batallia)
-	append_maintab('Sheol A (%d/%d)', playertracker.sheola_completed, playertracker.sheola_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)???\\cr @ \\cs(50,150,255)Rabao (I-8)\\cr (Status Report: Moogle Mastery)', playertracker.talk_to_npc.sheola)
-	append_maintab('Sheol B (%d/%d)', playertracker.sheolb_completed, playertracker.sheolb_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)???\\cr @ \\cs(50,150,255)Rabao (I-8)\\cr (Status Report: Moogle Mastery)', playertracker.talk_to_npc.sheolb)
-	append_maintab('Sheol C (%d/%d)', playertracker.sheolc_completed, playertracker.sheolc_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)???\\cr @ \\cs(50,150,255)Rabao (I-8)\\cr (Status Report: Moogle Mastery)', playertracker.talk_to_npc.sheolc)
-	append_maintab('Sheol Gaol Vengeance (%d/%d)', playertracker.sheolgaoltiers_completed, playertracker.sheolgaoltiers_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)???\\cr @ \\cs(50,150,255)Rabao (I-8)\\cr (Status Report: Sheol Gaol)', playertracker.talk_to_npc.sheolgaol)
-	append_maintab('Eschan Vorseals (%d/%d)', playertracker.vorseals_completed, playertracker.vorseals_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)Shiftrix\\cr @ \\cs(50,150,255)Reisenjima (F-12)\\cr', playertracker.talk_to_npc.vorseals)
-	append_maintab('Emporox Goodness %d/%d', playertracker.emporox_completed, playertracker.emporox_total)
-	append_addonhelp(1, 'You must talk to \\cs(255,255,255)Emporox\\cr @ \\cs(50,150,255)Reisenjima #8\\cr', playertracker.talk_to_npc.emporox)
+	append_maintab('mmmvouchers')
+	append_maintab('mmmrunes')
+	append_maintab('mmm_mazecount')
+	append_maintab('meebleburrows')
+	append_maintab('sheola')
+	append_maintab('sheolb')
+	append_maintab('sheolc')
+	append_maintab('sheolgaol')
+	append_maintab('vorseals')
+	append_maintab('emporox')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Titles ======='))
-	append_maintab('Titles %d/%d', playertracker.Titles_completed, playertracker.Titles_total)
+	append_maintab('titles')
 	append_items(tabs[1].items, tab_logs.titles_by_content.items)
 end
 
@@ -885,11 +882,13 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		menus_util.add_title(parseddata.Title)
 		xichecklist_updatemenulogs()
 	elseif id == 0x05C then
-		if menu_current.npcindex then menus_util.handle_npc_submenu(data) end
+		if menu_current.npcindex then
+			menus_util.handle_npc_submenu(data)
+		end
 		xichecklist_updatemenulogs()
 	elseif id == 0x112 then
 		-- do RoE
-		if (not packetslog.ROE_DATA) then packetslog.ROE_DATA = {} end
+		packetslog.ROE_DATA = packetslog.ROE_DATA or {}
 		local parseddata = packets.parse('incoming', data)
 		-- the packet will be repeated four times, gather the data first
 		packetslog.ROE_DATA[parseddata.Order + 1] = parseddata['RoE Quest Bitfield']
@@ -910,8 +909,8 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 	elseif id == 0x08E then
 		-- do Alter Ego Points
 		--local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
-		for id, alter_ego_point in pairs(res.alter_ego_points) do
-			playertracker.alter_ego_points[id] = string.byte(data, id+9) --parseddata[alter_ego_point.en]
+		for id in pairs(res.alter_ego_points) do
+			playertracker.alter_ego_points[id] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
 		end
 		log_alteregopoints()
 	elseif id == 0x08F then
@@ -935,15 +934,19 @@ throttled_update = function()
 	local ok, err = pcall(function ()
 		update_maintab()
 		xichecklist_updatetabs()
-		if trackermenusettings.visibility then draw() end
+		if trackermenusettings.visibility then
+			draw()
+		end
 	end)
-	--if not ok then util.addon_log('Update error: '..tostring(err)) end
+	if not ok and trackermenusettings.debug then
+		util.addon_log('Update error: '..tostring(err))
+	end
 	THROTTLED = false
 end
 
 windower.register_event('outgoing chunk', function(id, data, modified, injected, blocked)
 	-- listen to menu options
-	if (id==0x05B) then
+	if id == 0x05B then
 		menus_util.handle_menu_options(data) -- READ outgoing menu selection to determine which submenu
 	end
 end)
@@ -965,6 +968,7 @@ xichecklist_updatemenulogs = function()
 	menus_util.log_ergonlocus()
 	menus_util.log_emporox()
 	menus_util.log_abyssea_conflux()
+	menus_util.log_checkins()
 end
 
 xichecklist_updatetabs = function()
@@ -997,14 +1001,15 @@ xichecklist_updatetabs = function()
 	log_exp()
 	log_combat_skills()
 	
-	tab_logs.mmm_mazecount.completed = playertracker.mmm_mazecount
+	tab_logs.mmm_mazecount.completed = playertracker.mmm_mazecount_completed
+	tab_logs.wingskill.completed = playertracker.wingskill_completed
 	playertracker.MedalOfAltana_completed = playerkeyitems:contains(943) and 1 or 0 -- Medal of Altana
 end
 
 log_keyitems = function(category, playerkeyitems)
 	local output_list = {}
 	local total, complete = 0, 0
-	for id, keyitem in pairs(res_keyitems) do
+	for id in pairs(res_keyitems) do
 		if res.key_items[id].category == category then
 			total = total + 1
 			local completion = false
@@ -1055,44 +1060,45 @@ log_exp = function()
 	local jp_output_list = {}
 	local ml_output_list = {}
 	local total_merit_upgrades = 0
-	local total_jp_spent = 0
+	local jp_maxed = 0
 	local total_master_levels = 0
 	local highest_master_level = 0
 	local playerinfo = windower.ffxi.get_player()
 	-- merits points
 	if (type(playerinfo.merits) == 'table') then
-		for merit, value in pairs(playerinfo.merits) do
+		for _, value in pairs(playerinfo.merits) do
 			total_merit_upgrades = total_merit_upgrades + value
 		end
 	end
 	playertracker.meritpoints_completed = total_merit_upgrades
 	-- job points
 	if (type(playerinfo.job_points) == 'table') then
-		for job, value in pairs(playerinfo.job_points) do
+		for job, jp in pairs(playerinfo.job_points) do
 			local completion = false
-			total_jp_spent = total_jp_spent + playerinfo.job_points[job].jp_spent
-			if playerinfo.job_points[job].jp_spent == 2100 then completion = true end
-			table.insert(jp_output_list, util.list_item(nil, job..' '..playerinfo.job_points[job].jp_spent..'/2100', completion))
+			if jp.jp_spent >= 2100 then
+				completion = true
+				jp_maxed = jp_maxed + 1
+			end
+			table.insert(jp_output_list, util.list_item(nil, job..' '..jp.jp_spent..'/2100', completion))
 		end
 	end
-	playertracker.jobpoints_completed = math.floor(total_jp_spent/2100)
+	playertracker.jobpoints_completed = jp_maxed
 	playertracker.jobpoints_total = 22
 	-- master levels
 	if (type(playerinfo.master_levels) == 'table') then
-		for job, value in pairs(playerinfo.master_levels) do
-			local completion = false
-			total_master_levels = total_master_levels + playerinfo.master_levels[job]
-			if playerinfo.master_levels[job] == 50 then completion = true end
-			table.insert(ml_output_list, util.list_item(nil, job..' '..playerinfo.master_levels[job]..'/50', completion))
-			if (playerinfo.master_levels[job] > highest_master_level) then highest_master_level = playerinfo.master_levels[job] end
+		for job, level in pairs(playerinfo.master_levels) do
+			local completion = level == 50
+			total_master_levels = total_master_levels + level
+			table.insert(ml_output_list, util.list_item(nil, job..' '..level..'/50', completion))
+			highest_master_level = math.max(highest_master_level, level)
 		end
 	end
 	playertracker.masterlevels_completed = total_master_levels
 	playertracker.masterlevels_highest = highest_master_level
 	tab_logs.jobpoints = {
 		name = tab_logs.jobpoints.name,
-		completed = total_jp_spent,
-		total = 46200,
+		completed = jp_maxed,
+		total = 22,
 		items = jp_output_list
 	}
 	tab_logs.masterlevels = {
@@ -1109,6 +1115,9 @@ log_corsairrolls = function(playerjobabilities)
 	for id in corsairrollsids:it() do
 		local completion = false
 		total = total + 1
+		if playerjobabilities[id] == true then
+			menus_util.mark_talked('corsairrolls')
+		end
 		if (playerjobabilities[id] == true) or (playertracker.corsairrolls[tostring(id)] == true) then
 			-- roll learned
 			complete = complete + 1
@@ -1132,17 +1141,17 @@ end
 
 log_combat_skills = function()
 	local output_list = {}
-	local total, complete = 0,0
-	local detailtotal, detailcomplete = 0,0
+	local total, complete = 0, 0
+	local detailtotal, detailcomplete = 0, 0
 	for _, skill in pairs(res_combatskills) do
 		local xml_name_completed = util.cleanspaces(skill.en) .. '_completed'
 		local xml_name_total = util.cleanspaces(skill.en) .. '_total'
 		detailcomplete = detailcomplete + playertracker.combat_skills[xml_name_completed]
 		detailtotal = detailtotal + playertracker.combat_skills[xml_name_total]
-		total = total+1
+		total = total + 1
 		local completion = false
 		if playertracker.combat_skills[xml_name_completed] == playertracker.combat_skills[xml_name_total] then
-			complete = complete+1
+			complete = complete + 1
 			completion = true
 		end
 		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.combat_skills[xml_name_completed], playertracker.combat_skills[xml_name_total]) .. skill[addon_lang], completion))
@@ -1171,8 +1180,8 @@ log_alteregopoints = function()
 		end
 		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.alter_ego_points[id], alter_ego_point.max_level) .. alter_ego_point[addon_lang], completion))
 	end
-	playertracker.alteregopoint_completed = complete
-	playertracker.alteregopoint_total = total
+	playertracker.alter_ego_points_completed = complete
+	playertracker.alter_ego_points_total = total
 	tab_logs.alter_ego_points = {
 		name = tab_logs.alter_ego_points.name,
 		completed = complete,
@@ -1188,7 +1197,7 @@ is_naked = function()
 		local bag_id = equipment[slot..'_bag'] -- get the bag id from main_bag etc
 		local bag_index = equipment[slot] -- get the item's index in the bag id
 		local item = windower.ffxi.get_items(bag_id, bag_index)
-		if item.id and (item.id ~= 65535 or item.id >=102400) then -- when empty the equipped item is 65535 (Gil), equipment and weapons item ids starts with 102400
+		if item.id and (item.id ~= 65535) then -- when empty the equipped item is 65535 (Gil)
 			return false
 		end
 	end
@@ -1229,16 +1238,38 @@ local find_items = function(query)
 	return results
 end
 
+local log_groups = {
+	monstrosity = {'monsterlevels', 'monstervariants', 'racejobinstincts', 'monsterinstincts'},
+	mmm = {'mmmvouchers', 'mmmrunes'},
+	meeble = {'meebleburrows'},
+	fish = {'fishes'},
+	warps = {'homepoints', 'survivalguides', 'waypoints', 'outposts', 'protowaypoints', 'cavernousmaws', 'lycopodium', 'eschanportals'},
+	missions = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'ahturhganmissions', 'assaults', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions'},
+	quests = {'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abyssea', 'adoulin', 'coalition', 'campaign'},
+	sheol = {'sheola', 'sheolb', 'sheolc', 'sheolgaol'},
+}
+log_groups.odyssey = log_groups.sheol
+
+local log_category = function(key)
+	if key ~= 'titles_by_content' then
+		local completed = playertracker[key..'_completed'] or tab_logs[key].completed
+		local total = playertracker[key..'_total'] or tab_logs[key].total
+		windower.add_to_chat(160, '=== %s (%d/%d) ===':format(tab_logs[key].name, completed, total))
+	end
+	util.log_tablog(tab_logs[key].items)
+end
+
 windower.register_event('addon command', function(...)
-	local quests_location = S{'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'assaults', 'crystalwar', 'outlands', 'other', 'abyssea', 'adoulin', 'coalition', 'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'ahturhganmissions', 'wotgmissions', 'copmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions'}
 	if cmds.help:contains(arg[1]) then
 		windower.add_to_chat(161,'==== xichecklist / xic ====')
 		windower.add_to_chat(161,'//xic [show|hide] to show / hide UI')
 		windower.add_to_chat(161,'//xic copy to copy current tab to clipboard')
 		windower.add_to_chat(161,'//xic showcompleted to toggle show completed items on-off')
-		windower.add_to_chat(161,'//xic showexcluded to toggle show hidden RoE/Titles items on-off')
+		windower.add_to_chat(161,'//xic showexcluded to toggle show hidden Titles/KIs items on-off')
 		windower.add_to_chat(161,'//xic log <category> to log in chat')
 		windower.add_to_chat(161,'//xic find <text> to search all categories')
+		windower.add_to_chat(161, '//xic checkindays <days> to remind rechecking NPCs after <days> days (0 = off)')
+		windower.add_to_chat(161, '//xic save to save your data now')
 		windower.add_to_chat(161,'==== ==== ==== ====')
 		windower.add_to_chat(161,'Require zoning to update Quests / Warps / Monstrosity / MMM')
 		windower.add_to_chat(161,'==== ==== ==== ====')
@@ -1279,6 +1310,22 @@ windower.register_event('addon command', function(...)
 		trackermenusettings:save()
 		xichecklist_updatemenulogs()
 		draw()
+	elseif cmds.checkindays:contains(arg[1]) then
+		trackermenusettings.checkins_days = math.max(0, tonumber(arg[2]) or 0)
+		trackermenusettings:save()
+		util.addon_log('checkins_days: '..trackermenusettings.checkins_days)
+		xichecklist_updatemenulogs()
+		draw()
+	elseif cmds.save:contains(arg[1]) then
+		if playertracker.save then
+			playertracker:save()
+		end
+		trackermenusettings:save()
+		util.addon_log('Saved')
+	elseif cmds.debug:contains(arg[1]) then
+		trackermenusettings.debug = not trackermenusettings.debug
+		util.addon_log('debug: '..tostring(trackermenusettings.debug))
+		trackermenusettings:save()
 	elseif cmds.copy:contains(arg[1]) then
 		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, trackermenusettings.showcompleted))
 		windower.add_to_chat(100, 'Copy to clipboard')
@@ -1291,133 +1338,19 @@ windower.register_event('addon command', function(...)
 		trackermenusettings:save()
 		util.addon_log('UI Scale: '..trackermenusettings.ui_scale)
 	elseif cmds.log:contains(arg[1]) then
-		if (arg[2]) then
-			arg[2] = arg[2]:lower()
-			if arg[2] == 'titles' then
-				windower.add_to_chat(160, '=== Titles (%d/%d) ===':format(playertracker.Titles_completed, playertracker.Titles_total))
-				util.log_tablog(tab_logs.titles.items)
-			elseif arg[2] == 'monstrosity' then
-				windower.add_to_chat(160, '=== Species Levels (%d/%d) ===':format(playertracker.monsterlevels_completed, playertracker.monsterlevels_total))
-				util.log_tablog(tab_logs.monsterlevels.items)
-				windower.add_to_chat(160, '=== Monster Variants (%d/%d) ===':format(playertracker.monstervariants_completed, playertracker.monstervariants_total))
-				util.log_tablog(tab_logs.monstervariants.items)
-				windower.add_to_chat(160, '=== Race / Job Instincts (%d/%d) ===':format(playertracker.racejobinstinct_completed, playertracker.racejobinstinct_total))
-				util.log_tablog(tab_logs.racejobinstincts.items)
-				windower.add_to_chat(160, '=== Monster Instincts (%d/%d) ===':format(playertracker.monsterinsincts_completed, playertracker.monsterinsincts_total))
-				util.log_tablog(tab_logs.monsterinstincts.items)
-			elseif arg[2] == 'mmm' then
-				windower.add_to_chat(160, '=== MMM Vouchers Unlocks (%d/%d) ===':format(playertracker.mmmvouchers_completed, playertracker.mmmvouchers_total))
-				util.log_tablog(tab_logs.mmmvouchers.items)
-				windower.add_to_chat(160, '=== MMM Runes Unlocks (%d/%d) ===':format(playertracker.mmmrunes_completed, playertracker.mmmrunes_total))
-				util.log_tablog(tab_logs.mmmrunes.items)
-			elseif arg[2] == 'meeble' then
-				windower.add_to_chat(160, '=== Meeble Burrows (%d/%d) ===':format(playertracker.meebleburrows_completed, playertracker.meebleburrows_total))
-				util.log_tablog(tab_logs.meebleburrows.items)
-			elseif arg[2] == 'zones' then
-				windower.add_to_chat(160, '=== Zones (%d/%d) ===':format(playertracker.zones_completed, playertracker.zones_total))
-				util.log_tablog(tab_logs.zones.items)
-			elseif arg[2] == 'warps' then
-				windower.add_to_chat(160, '=== Home Points (%d/%d) ===':format(playertracker.homepoints_completed, playertracker.homepoints_total))
-				util.log_tablog(tab_logs.homepoints.items)
-				windower.add_to_chat(160, '=== Survival Guides (%d/%d) ===':format(playertracker.survivalguides_completed, playertracker.survivalguides_total))
-				util.log_tablog(tab_logs.survivalguides.items)
-				windower.add_to_chat(160, '=== Adoulin Waypoints (%d/%d) ===':format(playertracker.waypoints_completed, playertracker.waypoints_total))
-				util.log_tablog(tab_logs.waypoints.items)
-				windower.add_to_chat(160, '=== Outpost Warps (%d/%d) ===':format(playertracker.outposts_completed, playertracker.outposts_total))
-				util.log_tablog(tab_logs.outposts.items)
-				windower.add_to_chat(160, '=== Proto-Waypoints (%d/%d) ===':format(playertracker.protowaypoints_completed, playertracker.protowaypoints_total))
-				util.log_tablog(tab_logs.protowaypoints.items)
-				windower.add_to_chat(160, '=== Cavernous Maws (%d/%d) ===':format(playertracker.cavernousmaws_completed, playertracker.cavernousmaws_total))
-				util.log_tablog(tab_logs.cavernousmaws.items)
-				windower.add_to_chat(160, '=== Lycopodium (%d/%d) ===':format(playertracker.lycopodium_completed, playertracker.lycopodium_total))
-				util.log_tablog(tab_logs.lycopodium.items)
-				windower.add_to_chat(160, '=== Eschan Portals (%d/%d) ===':format(playertracker.eschanportals_completed, playertracker.eschanportals_total))
-				util.log_tablog(tab_logs.eschanportals.items)
-			elseif arg[2] == 'fish' then
-				windower.add_to_chat(160, '=== Type of Fish (%d/%d) ===':format(playertracker.fishes_completed, playertracker.fishes_total))
-				util.log_tablog(tab_logs.fishes.items)
-			elseif arg[2] == 'missions' then
-				windower.add_to_chat(160, '=== San d\'Oria Missions (%d/%d) ===':format(playertracker.sandoriamissions_completed, playertracker.sandoriamissions_total))
-				util.log_tablog(tab_logs.sandoriamissions.items)
-				windower.add_to_chat(160, '=== Bastok Missions (%d/%d) ===':format(playertracker.bastokmissions_completed, playertracker.bastokmissions_total))
-				util.log_tablog(tab_logs.bastokmissions.items)
-				windower.add_to_chat(160, '=== Windurst Missions (%d/%d) ===':format(playertracker.windurstmissions_completed, playertracker.windurstmissions_total))
-				util.log_tablog(tab_logs.windurstmissions.items)
-				windower.add_to_chat(160, '=== Zilart Missions (%d/%d) ===':format(playertracker.zilartmissions_completed, playertracker.zilartmissions_total))
-				util.log_tablog(tab_logs.zilartmissions.items)
-				windower.add_to_chat(160, '=== CoP Missions (%d/%d) ===':format(playertracker.copmissions_completed, playertracker.copmissions_total))
-				util.log_tablog(tab_logs.copmissions.items)
-				windower.add_to_chat(160, '=== TOAU Missions (%d/%d) ===':format(playertracker.ahturhganmissions_completed, playertracker.ahturhganmissions_total))
-				util.log_tablog(tab_logs.ahturhganmissions.items)
-				windower.add_to_chat(160, '=== Assaults (%d/%d) ===':format(playertracker.assaults_completed, playertracker.assaults_total))
-				util.log_tablog(tab_logs.assaults.items)
-				windower.add_to_chat(160, '=== WOTG Missions (%d/%d) ===':format(playertracker.wotgmissions_completed, playertracker.wotgmissions_total))
-				util.log_tablog(tab_logs.wotgmissions.items)
-				windower.add_to_chat(160, '=== ACP Missions (%d/%d) ===':format(playertracker.acpmissions_completed, playertracker.acpmissions_total))
-				util.log_tablog(tab_logs.acpmissions.items)
-				windower.add_to_chat(160, '=== MKD Missions (%d/%d) ===':format(playertracker.mkdmissions_completed, playertracker.mkdmissions_total))
-				util.log_tablog(tab_logs.mkdmissions.items)
-				windower.add_to_chat(160, '=== ASA Missions (%d/%d) ===':format(playertracker.asamissions_completed, playertracker.asamissions_total))
-				util.log_tablog(tab_logs.asamissions.items)
-				windower.add_to_chat(160, '=== SoA Missions (%d/%d) ===':format(playertracker.soamissions_completed, playertracker.soamissions_total))
-				util.log_tablog(tab_logs.soamissions.items)
-				windower.add_to_chat(160, '=== RoV Missions (%d/%d) ===':format(playertracker.rovmissions_completed, playertracker.rovmissions_total))
-				util.log_tablog(tab_logs.rovmissions.items)
-				windower.add_to_chat(160, '=== TVR Missions (%d/%d) ===':format(playertracker.tvrmissions_completed, playertracker.tvrmissions_total))
-				util.log_tablog(tab_logs.tvrmissions.items)
-			elseif arg[2] == 'quests' then
-				windower.add_to_chat(160, '=== San d\'Oria Quests (%d/%d) ===':format(playertracker.sandoria_completed, playertracker.sandoria_total))
-				util.log_tablog(tab_logs.sandoria.items)
-				windower.add_to_chat(160, '=== Bastok Quests (%d/%d) ===':format(playertracker.bastok_completed, playertracker.bastok_total))
-				util.log_tablog(tab_logs.bastok.items)
-				windower.add_to_chat(160, '=== Windurst Quests (%d/%d) ===':format(playertracker.windurst_completed, playertracker.windurst_total))
-				util.log_tablog(tab_logs.windurst.items)
-				windower.add_to_chat(160, '=== Jeuno Quests (%d/%d) ===':format(playertracker.jeuno_completed, playertracker.jeuno_total))
-				util.log_tablog(tab_logs.jeuno.items)
-				windower.add_to_chat(160, '=== Aht Urhgan Quests (%d/%d) ===':format(playertracker.ahturhgan_completed, playertracker.ahturhgan_total))
-				util.log_tablog(tab_logs.ahturhgan.items)
-				windower.add_to_chat(160, '=== Crystal War Quests (%d/%d) ===':format(playertracker.crystalwar_completed, playertracker.crystalwar_total))
-				util.log_tablog(tab_logs.crystalwar.items)
-				windower.add_to_chat(160, '=== Outlands Quests (%d/%d) ===':format(playertracker.outlands_completed, playertracker.outlands_total))
-				util.log_tablog(tab_logs.outlands.items)
-				windower.add_to_chat(160, '=== Other Quests (%d/%d) ===':format(playertracker.other_completed, playertracker.other_total))
-				util.log_tablog(tab_logs.other.items)
-				windower.add_to_chat(160, '=== Abyssea Quests (%d/%d) ===':format(playertracker.abyssea_completed, playertracker.abyssea_total))
-				util.log_tablog(tab_logs.abyssea.items)
-				windower.add_to_chat(160, '=== Adoulin Quests (%d/%d) ===':format(playertracker.adoulin_completed, playertracker.adoulin_total))
-				util.log_tablog(tab_logs.adoulin.items)
-				windower.add_to_chat(160, '=== Coalition Assignments (%d/%d) ===':format(playertracker.coalition_completed, playertracker.coalition_total))
-				util.log_tablog(tab_logs.coalition.items)
-				windower.add_to_chat(160, '=== Campaign Ops (%d/%d) ===':format(playertracker.campaign_completed, playertracker.campaign_total))
-				util.log_tablog(tab_logs.campaign.items)
-			elseif arg[2] == 'campaign' then
-				windower.add_to_chat(160, '=== Campaign Ops (%d/%d) ===':format(playertracker.campaign_completed, playertracker.campaign_total))
-				util.log_tablog(tab_logs.campaign.items)
-			elseif quests_location:contains(arg[2]) then
-				windower.add_to_chat(160, '=== '.. arg[2] ..' (%d/%d) ===':format(playertracker[arg[2]..'_completed'], playertracker[arg[2]..'_total']))
-				util.log_tablog(tab_logs[arg[2]].items)
-			elseif (arg[2] == 'main') or (arg[2] == 'summary') then
-				for key, item in ipairs(tabs[1].items) do
-					local text = item.text
-					text = text:gsub('\\cs%(%d+,%d+,%d+%)', '')
-					text = text:gsub('\\cr', '')
-					windower.add_to_chat(160, text)
-				end
-			elseif (arg[2] == 'sheol') or (arg[2] == 'odyssey') then
-				windower.add_to_chat(160, '=== Sheol A (%d/%d) ===':format(playertracker.sheola_completed, playertracker.sheola_total))
-				util.log_tablog(tab_logs.sheola.items)
-				windower.add_to_chat(160, '=== Sheol B (%d/%d) ===':format(playertracker.sheolb_completed, playertracker.sheolb_total))
-				util.log_tablog(tab_logs.sheolb.items)
-				windower.add_to_chat(160, '=== Sheol C (%d/%d) ===':format(playertracker.sheolc_completed, playertracker.sheolc_total))
-				util.log_tablog(tab_logs.sheolc.items)
-				windower.add_to_chat(160, '=== Sheol Gaol (%d/%d) ===':format(playertracker.sheolgaoltiers_completed, playertracker.sheolgaoltiers_total))
-				util.log_tablog(tab_logs.sheolgaol.items)
-			elseif tab_logs[arg[2]] then
-				if not (arg[2] == 'titles_by_content') then
-					windower.add_to_chat(160, '=== '.. tab_logs[arg[2]].name .. ' (%d/%d) ===':format(playertracker[arg[2]..'_completed'], playertracker[arg[2]..'_total']))
-				end
-				util.log_tablog(tab_logs[arg[2]].items)
+		local category = arg[2] and arg[2]:lower()
+		if category == 'main' or category == 'summary' then
+			for _, item in ipairs(tabs[1].items) do
+				local text = item.text:gsub('\\cs%(%d+,%d+,%d+%)', '')
+				text = text:gsub('\\cr', '')
+				windower.add_to_chat(160, text)
 			end
+		elseif log_groups[category] then
+			for _, key in ipairs(log_groups[category]) do
+				log_category(key)
+			end
+		elseif tab_logs[category] then
+			log_category(category)
 		else
 			windower.add_to_chat(160, 'Must specify category')
 			windower.add_to_chat(160, 'Example: //xic log '..string.color('titles', 221))
@@ -1460,11 +1393,45 @@ addon_clear = function()
 	ui.menu:hide()
 end
 
+-- one-time rename of keys from versions before 0.25.0
+local renamed_keys = {
+	mmm_mazecount = 'mmm_mazecount_completed',
+	Titles_completed = 'titles_completed',
+	Titles_total = 'titles_total',
+	sheolgaoltiers_completed = 'sheolgaol_completed',
+	sheolgaoltiers_total = 'sheolgaol_total',
+	racejobinstinct_completed = 'racejobinstincts_completed',
+	racejobinstinct_total = 'racejobinstincts_total',
+	monsterinsincts_completed = 'monsterinstincts_completed',
+	monsterinsincts_total = 'monsterinstincts_total',
+	alteregopoint_completed = 'alter_ego_points_completed',
+	alteregopoint_total = 'alter_ego_points_total',
+}
+
+migrate_playertracker = function()
+	local changed = false
+	for old, new in pairs(renamed_keys) do
+		if playertracker[old] ~= nil then
+			-- only copy if the new key is still at its default (avoid overwriting newer data)
+			if playertracker[new] == nil or playertracker[new] == defaultplayertracker[new] then
+				playertracker[new] = playertracker[old]
+			end
+			playertracker[old] = nil
+			changed = true
+		end
+	end
+	if changed then
+		playertracker:save()
+		util.addon_log('Saved data updated to the new format.')
+	end
+end
+
 addon_init = function()
 	addon_clear() -- clear on (re)load
 	player = windower.ffxi.get_player()
 	if not player then return end
 	playertracker = config.load('data/'.. windower.ffxi.get_player().name .. '.xml', playertracker)
+	migrate_playertracker()
 	xichecklist_updatemenulogs()
 	if (trackermenusettings.visibility and player) then
 		ui.menu:show()
