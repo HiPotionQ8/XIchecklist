@@ -1,53 +1,53 @@
 -- titles npcs & menus credited to kaytekat @ github
 return {
 	outposts = {
-		[0] = 'The Ronfaure Region',
-		[1] = 'The Zulkheim Region',
-		[2] = 'The Norvallen Region',
-		[3] = 'The Gustaberg Region',
-		[4] = 'The Derfland Region',
-		[5] = 'The Sarutabaruta Region',
-		[6] = 'The Kolshushu Region',
-		[7] = 'The Aragoneu Region',
-		[8] = 'The Fauregandi Region',
-		[9] = 'The Valdeaunia Region',
-		[10] = 'Qufim Island',
-		[11] = "The Li'Telor Region",
-		[12] = 'The Kuzotz Region',
-		[13] = 'The Vollbow Region',
-		[14] = 'The Elshimo Lowlands Region',
-		[15] = 'The Elshimo Uplands Region',
-		--[16] = "Tu'Lia",
-		--[17] = 'Movapolos',
-		[18] = 'The Tavnazian Archipelago',
+		[0] = 4, -- The Ronfaure Region
+		[1] = 5, -- The Zulkheim Region
+		[2] = 6, -- The Norvallen Region
+		[3] = 7, -- The Gustaberg Region
+		[4] = 8, -- The Derfland Region
+		[5] = 9, -- The Sarutabaruta Region
+		[6] = 10, -- The Kolshushu Region
+		[7] = 11, -- The Aragoneu Region
+		[8] = 12, -- The Fauregandi Region
+		[9] = 13, -- The Valdeaunia Region
+		[10] = 14, -- Qufim Island
+		[11] = 15, -- The Li'Telor Region
+		[12] = 16, -- The Kuzotz Region
+		[13] = 17, -- The Vollbow Region
+		[14] = 18, -- The Elshimo Lowlands Region
+		[15] = 19, -- The Elshimo Uplands Region
+		--[16] = 20, -- Tu'Lia
+		--[17] = 22, -- Movalpolos
+		[18] = 24, -- The Tavnazian Archipelago
 	},
 	protowaypoints = {
-		[0] = "Ru'Lude Gardens",
-		[1] = "Selbina",
-		[2] = "Mhaura",
-		[3] = "Rabao",
-		[4] = "Norg",
-		[5] = "West Ronfaure",
-		[6] = "North Gustaberg",
-		[7] = "West Sarutabaruta",
-		[8] = "La Theine Plateau",
-		[9] = "Konschtat Highlands",
-		[10] = "Tahrongi Canyon",
-		[11] = "Jugner Forest",
-		[12] = "Pashhow Marshlands",
-		[13] = "Meriphataud Mountains",
-		[14] = "Attohwa Chasm",
-		[15] = "Uleguerand Range",
-		[16] = "Davoi",
-		[17] = "Beadeaux",
-		[18] = "Castle Oztroja",
-		[19] = "Quicksand Caves",
-		[20] = "Sea Serpent Grotto",
-		[21] = "Temple of Uggalepih",
-		[22] = "The Boyahda Tree",
-		[23] = "Oldton Movalpolos",
-		[24] = "Riverne - Site #B01",
-		[25] = "Castle Zvahl Keep",
+		[0] = 243, -- Ru'Lude Gardens
+		[1] = 248, -- Selbina
+		[2] = 249, -- Mhaura
+		[3] = 247, -- Rabao
+		[4] = 252, -- Norg
+		[5] = 100, -- West Ronfaure
+		[6] = 106, -- North Gustaberg
+		[7] = 115, -- West Sarutabaruta
+		[8] = 102, -- La Theine Plateau
+		[9] = 108, -- Konschtat Highlands
+		[10] = 117, -- Tahrongi Canyon
+		[11] = 104, -- Jugner Forest
+		[12] = 109, -- Pashhow Marshlands
+		[13] = 119, -- Meriphataud Mountains
+		[14] = 7, -- Attohwa Chasm
+		[15] = 5, -- Uleguerand Range
+		[16] = 149, -- Davoi
+		[17] = 147, -- Beadeaux
+		[18] = 151, -- Castle Oztroja
+		[19] = 208, -- Quicksand Caves
+		[20] = 176, -- Sea Serpent Grotto
+		[21] = 159, -- Temple of Uggalepih
+		[22] = 153, -- The Boyahda Tree
+		[23] = 11, -- Oldton Movalpolos
+		[24] = 29, -- Riverne - Site #B01
+		[25] = 162, -- Castle Zvahl Keep
 	},
 	fishes_menu = {
 		[1]=5816, [2]=4318, [3]=2216, [4]=5125, [5]=4443, [6]=5447, [7]=4472, [8]=4314, [9]=4360, [10]=5449, [11]=4401, [12]=5473, [13]=4500, [14]=4515, [15]=4403, [16]=5126,
@@ -145,46 +145,46 @@ return {
 		},
 	},
 	atmacite = {
-		[1] = {id=1806, en="Atmacite of Devotion"},
-		[2] = {id=1807, en="Atmacite of Persistence"},
-		[3] = {id=1808, en="Atmacite of Eminence"},
-		[4] = {id=1809, en="Atmacite of Onslaught"},
-		[5] = {id=1810, en="Atmacite of Incursion"},
-		[6] = {id=1811, en="Atmacite of Enticement"},
-		[7] = {id=1812, en="Atmacite of Destruction"},
-		[8] = {id=1813, en="Atmacite of Temperance"},
-		[9] = {id=1814, en="Atmacite of Discipline"},
-		[10] = {id=1815, en="Atmacite of Coercion"},
-		[11] = {id=1816, en="Atmacite of Finesse"},
-		[12] = {id=1817, en="Atmacite of Latitude"},
-		[13] = {id=1818, en="Atmacite of Mysticism"},
-		[14] = {id=1819, en="Atmacite of Rapidity"},
-		[15] = {id=1820, en="Atmacite of Preparedness"},
-		[16] = {id=1821, en="Atmacite of Deluges"},
-		[17] = {id=1822, en="Atmacite of Unity"},
-		[18] = {id=1823, en="Atmacite of Exhortation"},
-		[19] = {id=1824, en="Atmacite of Skyblaze"},
-		[20] = {id=1825, en="Atmacite of the Slayer"},
-		[21] = {id=1826, en="Atmacite of the Adamant"},
-		[22] = {id=1827, en="Atmacite of the Valiant"},
-		[23] = {id=1828, en="Atmacite of the Shrewd"},
-		[24] = {id=1829, en="Atmacite of the Vanguard"},
-		[25] = {id=1830, en="Atmacite of Assailment"},
-		[26] = {id=1831, en="Atmacite of Cataphract"},
-		[27] = {id=1832, en="Atmacite of the Parapet"},
-		[28] = {id=1833, en="Atmacite of Imperium"},
-		[29] = {id=1834, en="Atmacite of the Solipsist"},
-		[30] = {id=1835, en="Atmacite of Provenance"},
-		[31] = {id=1836, en="Atmacite of Dark Designs"},
-		[32] = {id=1837, en="Atmacite of the Forager"},
-		[33] = {id=1838, en="Atmacite of Glaciers"},
-		[34] = {id=1839, en="Atmacite of Affinity"},
-		[35] = {id=1840, en="Atmacite of the Depths"},
-		[36] = {id=1841, en="Atmacite of the Assassin"},
-		[37] = {id=1842, en="Atmacite of Aplomb"},
-		[38] = {id=1843, en="Atmacite of the Tropics"},
-		[39] = {id=1844, en="Atmacite of Curses"},
-		[40] = {id=1845, en="Atmacite of Preservation"},
+		[1] = 1806, -- Atmacite of Devotion
+		[2] = 1807, -- Atmacite of Persistence
+		[3] = 1808, -- Atmacite of Eminence
+		[4] = 1809, -- Atmacite of Onslaught
+		[5] = 1810, -- Atmacite of Incursion
+		[6] = 1811, -- Atmacite of Enticement
+		[7] = 1812, -- Atmacite of Destruction
+		[8] = 1813, -- Atmacite of Temperance
+		[9] = 1814, -- Atmacite of Discipline
+		[10] = 1815, -- Atmacite of Coercion
+		[11] = 1816, -- Atmacite of Finesse
+		[12] = 1817, -- Atmacite of Latitude
+		[13] = 1818, -- Atmacite of Mysticism
+		[14] = 1819, -- Atmacite of Rapidity
+		[15] = 1820, -- Atmacite of Preparedness
+		[16] = 1821, -- Atmacite of Deluges
+		[17] = 1822, -- Atmacite of Unity
+		[18] = 1823, -- Atmacite of Exhortation
+		[19] = 1824, -- Atmacite of Skyblaze
+		[20] = 1825, -- Atmacite of the Slayer
+		[21] = 1826, -- Atmacite of the Adamant
+		[22] = 1827, -- Atmacite of the Valiant
+		[23] = 1828, -- Atmacite of the Shrewd
+		[24] = 1829, -- Atmacite of the Vanguard
+		[25] = 1830, -- Atmacite of Assailment
+		[26] = 1831, -- Atmacite of Cataphract
+		[27] = 1832, -- Atmacite of the Parapet
+		[28] = 1833, -- Atmacite of Imperium
+		[29] = 1834, -- Atmacite of the Solipsist
+		[30] = 1835, -- Atmacite of Provenance
+		[31] = 1836, -- Atmacite of Dark Designs
+		[32] = 1837, -- Atmacite of the Forager
+		[33] = 1838, -- Atmacite of Glaciers
+		[34] = 1839, -- Atmacite of Affinity
+		[35] = 1840, -- Atmacite of the Depths
+		[36] = 1841, -- Atmacite of the Assassin
+		[37] = 1842, -- Atmacite of Aplomb
+		[38] = 1843, -- Atmacite of the Tropics
+		[39] = 1844, -- Atmacite of Curses
+		[40] = 1845, -- Atmacite of Preservation
 	},
 	titlesnpc_menu = {
 		["Moozo-Koozo"] = {

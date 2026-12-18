@@ -67,15 +67,15 @@ end
 
 util.totalpoints = function()
 	local completed, total = 0,0
-	for key, value in pairs(playertracker) do
+	for key, value in pairs(player_checklist) do
 		if (key:sub(-10) == "_completed" and type(value) == "number") then
 			completed = completed + value
 		elseif (key:sub(-6) == "_total" and type(value) == "number") then
 			total = total + value
 		end
 	end
-	completed = completed - playertracker.mmm_mazecount_completed
-	total = total - playertracker.mmm_mazecount_total
+	completed = completed - player_checklist.mmm_mazecount_completed
+	total = total - player_checklist.mmm_mazecount_total
 	return completed, total
 end
 

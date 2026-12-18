@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.25.1'
+_addon.version  = '0.25.2'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -27,7 +27,7 @@ addon_settings = config.load(addon_settings)
 --addon_lang = addon_settings.language == "ja" and "ja" or "en"
 addon_lang = "en"
 
-defaultplayertracker = {
+default_player_checklist = {
 	-- most initial values are zero, to be updated by addon
 	mastery_rank = 0,
 	playtime = 0,
@@ -557,11 +557,13 @@ addonhelptext = {
 	},
 }
 
-require('util/ui')
-util = require('util/util')
-local TabLog = require('util/tab_log')
-require('util/packets_handlers')
-menus_util = require('util/menus_handlers')
+require('libs/ui')
+util = require('libs/util')
+local TabLog = require('libs/tab_log')
+local HelpLine = require('libs/help_line')
+help_lines = HelpLine.convert_all(addonhelptext) -- every help line, for the Check-ins tab
+require('libs/packets_handlers')
+menus_util = require('libs/menus_handlers')
 
 local cmds = {
 	help = S{'help','h'},
@@ -644,18 +646,18 @@ update_maintab = function()
 	
 	tabs[1].items = L{}
 	
-	append_maintab('Mastery Rank: %d', playertracker.mastery_rank)
-	append_maintab('Playtime: %d Days', playertracker.playtime)
+	append_maintab('Mastery Rank: %d', player_checklist.mastery_rank)
+	append_maintab('Playtime: %d Days', player_checklist.playtime)
 	append_maintab('Checklist Progress %d/%d', util.totalpoints())
 	tabs[1].items:append(util.list_item(nil, '======= General ======='))
-	append_maintab('Mentor Rank: %d/%d', playertracker.mentor_rank_completed, playertracker.mentor_rank_total)
-	append_maintab('RoE %d/%d', playertracker.roe_completed, playertracker.roe_total)
+	append_maintab('Mentor Rank: %d/%d', player_checklist.mentor_rank_completed, player_checklist.mentor_rank_total)
+	append_maintab('RoE %d/%d', player_checklist.roe_completed, player_checklist.roe_total)
 	append_maintab('zones')
-	append_maintab('Titles %d/%d', playertracker.titles_completed, playertracker.titles_total)
-	append_maintab('Missions %d/%d', (playertracker.sandoriamissions_completed+playertracker.bastokmissions_completed+playertracker.windurstmissions_completed+playertracker.zilartmissions_completed+playertracker.copmissions_completed+playertracker.ahturhganmissions_completed+playertracker.assaults_completed+playertracker.wotgmissions_completed+playertracker.acpmissions_completed+playertracker.mkdmissions_completed+playertracker.asamissions_completed+playertracker.soamissions_completed+playertracker.rovmissions_completed+playertracker.tvrmissions_completed+playertracker.campaign_completed), (playertracker.sandoriamissions_total+playertracker.bastokmissions_total+playertracker.windurstmissions_total+playertracker.zilartmissions_total+playertracker.copmissions_total+playertracker.ahturhganmissions_total+playertracker.assaults_total+playertracker.wotgmissions_total+playertracker.acpmissions_total+playertracker.mkdmissions_total+playertracker.asamissions_total+playertracker.soamissions_total+playertracker.rovmissions_total+playertracker.tvrmissions_total+playertracker.campaign_total))
-	append_maintab('Quests %d/%d', (playertracker.bastok_completed+playertracker.sandoria_completed+playertracker.windurst_completed+playertracker.jeuno_completed+playertracker.ahturhgan_completed+playertracker.crystalwar_completed+playertracker.outlands_completed+playertracker.other_completed+playertracker.abyssea_completed+playertracker.adoulin_completed+playertracker.coalition_completed), (playertracker.bastok_total+playertracker.sandoria_total+playertracker.windurst_total+playertracker.jeuno_total+playertracker.ahturhgan_total+playertracker.crystalwar_total+playertracker.outlands_total+playertracker.other_total+playertracker.abyssea_total+playertracker.adoulin_total+playertracker.coalition_total))
-	append_maintab('Magic %d/%d', (playertracker.WhiteMagic_completed+playertracker.BlackMagic_completed+playertracker.SummonerPact_completed+playertracker.Ninjutsu_completed+playertracker.BardSong_completed+playertracker.BlueMagic_completed+playertracker.Geomancy_completed+playertracker.Trust_completed), (playertracker.WhiteMagic_total+playertracker.BlackMagic_total+playertracker.SummonerPact_total+playertracker.Ninjutsu_total+playertracker.BardSong_total+playertracker.BlueMagic_total+playertracker.Geomancy_total+playertracker.Trust_total))
-	append_maintab('Warps %d/%d', (playertracker.homepoints_completed+playertracker.survivalguides_completed+playertracker.waypoints_completed+playertracker.telepoints_completed+playertracker.cavernousmaws_completed+playertracker.lycopodium_completed+playertracker.eschanportals_completed+playertracker.outposts_completed+playertracker.protowaypoints_completed+playertracker.abysseaconflux_completed), (playertracker.homepoints_total+playertracker.survivalguides_total+playertracker.waypoints_total+playertracker.telepoints_total+playertracker.cavernousmaws_total+playertracker.lycopodium_total+playertracker.eschanportals_total+playertracker.outposts_total+playertracker.protowaypoints_total+playertracker.abysseaconflux_total))
+	append_maintab('Titles %d/%d', player_checklist.titles_completed, player_checklist.titles_total)
+	append_maintab('Missions %d/%d', (player_checklist.sandoriamissions_completed+player_checklist.bastokmissions_completed+player_checklist.windurstmissions_completed+player_checklist.zilartmissions_completed+player_checklist.copmissions_completed+player_checklist.ahturhganmissions_completed+player_checklist.assaults_completed+player_checklist.wotgmissions_completed+player_checklist.acpmissions_completed+player_checklist.mkdmissions_completed+player_checklist.asamissions_completed+player_checklist.soamissions_completed+player_checklist.rovmissions_completed+player_checklist.tvrmissions_completed+player_checklist.campaign_completed), (player_checklist.sandoriamissions_total+player_checklist.bastokmissions_total+player_checklist.windurstmissions_total+player_checklist.zilartmissions_total+player_checklist.copmissions_total+player_checklist.ahturhganmissions_total+player_checklist.assaults_total+player_checklist.wotgmissions_total+player_checklist.acpmissions_total+player_checklist.mkdmissions_total+player_checklist.asamissions_total+player_checklist.soamissions_total+player_checklist.rovmissions_total+player_checklist.tvrmissions_total+player_checklist.campaign_total))
+	append_maintab('Quests %d/%d', (player_checklist.bastok_completed+player_checklist.sandoria_completed+player_checklist.windurst_completed+player_checklist.jeuno_completed+player_checklist.ahturhgan_completed+player_checklist.crystalwar_completed+player_checklist.outlands_completed+player_checklist.other_completed+player_checklist.abyssea_completed+player_checklist.adoulin_completed+player_checklist.coalition_completed), (player_checklist.bastok_total+player_checklist.sandoria_total+player_checklist.windurst_total+player_checklist.jeuno_total+player_checklist.ahturhgan_total+player_checklist.crystalwar_total+player_checklist.outlands_total+player_checklist.other_total+player_checklist.abyssea_total+player_checklist.adoulin_total+player_checklist.coalition_total))
+	append_maintab('Magic %d/%d', (player_checklist.WhiteMagic_completed+player_checklist.BlackMagic_completed+player_checklist.SummonerPact_completed+player_checklist.Ninjutsu_completed+player_checklist.BardSong_completed+player_checklist.BlueMagic_completed+player_checklist.Geomancy_completed+player_checklist.Trust_completed), (player_checklist.WhiteMagic_total+player_checklist.BlackMagic_total+player_checklist.SummonerPact_total+player_checklist.Ninjutsu_total+player_checklist.BardSong_total+player_checklist.BlueMagic_total+player_checklist.Geomancy_total+player_checklist.Trust_total))
+	append_maintab('Warps %d/%d', (player_checklist.homepoints_completed+player_checklist.survivalguides_completed+player_checklist.waypoints_completed+player_checklist.telepoints_completed+player_checklist.cavernousmaws_completed+player_checklist.lycopodium_completed+player_checklist.eschanportals_completed+player_checklist.outposts_completed+player_checklist.protowaypoints_completed+player_checklist.abysseaconflux_completed), (player_checklist.homepoints_total+player_checklist.survivalguides_total+player_checklist.waypoints_total+player_checklist.telepoints_total+player_checklist.cavernousmaws_total+player_checklist.lycopodium_total+player_checklist.eschanportals_total+player_checklist.outposts_total+player_checklist.protowaypoints_total+player_checklist.abysseaconflux_total))
 	
 	tabs[1].items:append(util.list_item(nil, '======= Story ======='))
 	append_maintab('sandoriamissions')
@@ -686,7 +688,7 @@ update_maintab = function()
 	append_maintab('coalition')
 	
 	tabs[1].items:append(util.list_item(nil, '======= Key Items ======='))
-	append_maintab('Medal Of Altana %d/%d', playertracker.MedalOfAltana_completed, playertracker.MedalOfAltana_total)
+	append_maintab('Medal Of Altana %d/%d', player_checklist.MedalOfAltana_completed, player_checklist.MedalOfAltana_total)
 	append_maintab('Permanent_Key_Items')
 	append_maintab('Magical_Maps')
 	append_maintab('Mounts')
@@ -710,15 +712,15 @@ update_maintab = function()
 	append_maintab('pupattachments')
 
 	tabs[1].items:append(util.list_item(nil, '======= Leveling ======='))
-	append_maintab('Craft Skills %d/%d', playertracker.craftingskills_completed, 790)
+	append_maintab('Craft Skills %d/%d', player_checklist.craftingskills_completed, 790)
 	append_maintab('wingskill')
-	append_maintab('Merit Points %d/%d', playertracker.meritpoints_completed, 919)
+	append_maintab('Merit Points %d/%d', player_checklist.meritpoints_completed, 919)
 	append_maintab('jobpoints')
-	append_maintab('Master Levels %d/%d (Highest: %d)', playertracker.masterlevels_completed, 1100, playertracker.masterlevels_highest)
+	append_maintab('Master Levels %d/%d (Highest: %d)', player_checklist.masterlevels_completed, 1100, player_checklist.masterlevels_highest)
 	append_maintab('alter_ego_points')
 	append_maintab('celestite')
 	append_maintab('combatskills')
-	append_maintab('Combat Skills (detailed) %d/%d', playertracker.combatskills_detailcompleted, playertracker.combatskills_detailstotal)
+	append_maintab('Combat Skills (detailed) %d/%d', player_checklist.combatskills_detailcompleted, player_checklist.combatskills_detailstotal)
 	
 	tabs[1].items:append(util.list_item(nil, '======= Warps ======='))
 	append_maintab('homepoints')
@@ -767,22 +769,22 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		log_visitedzones(data)
 	elseif id == 0x00A then
 		local parseddata = packets.parse('incoming', data)
-		playertracker.playtime = math.floor(parseddata['Abyssea Timestamp']/86400)
+		player_checklist.playtime = math.floor(parseddata['Abyssea Timestamp']/86400)
 	elseif id == 0x01B then
 		-- check current mastery rank
 		local parseddata = packets.parse('incoming', data)
-		if (parseddata['Mastery Rank'] > playertracker.mastery_rank) then
-			if (playertracker.mastery_rank > 0) then
+		if (parseddata['Mastery Rank'] > player_checklist.mastery_rank) then
+			if (player_checklist.mastery_rank > 0) then
 				util.addon_log('Mastery Rank increase: '..parseddata['Mastery Rank'])
 			end
-			playertracker.mastery_rank = parseddata['Mastery Rank']
-			playertracker:save()
-		elseif (parseddata['Mastery Rank'] < playertracker.mastery_rank) then
+			player_checklist.mastery_rank = parseddata['Mastery Rank']
+			player_checklist:save()
+		elseif (parseddata['Mastery Rank'] < player_checklist.mastery_rank) then
 			util.addon_log('Mastery Rank decrease: '..parseddata['Mastery Rank'])
-			playertracker.mastery_rank = parseddata['Mastery Rank']
-			playertracker:save()
+			player_checklist.mastery_rank = parseddata['Mastery Rank']
+			player_checklist:save()
 		end
-		playertracker.mentor_rank_completed = parseddata['Mentor Icon']
+		player_checklist.mentor_rank_completed = parseddata['Mentor Icon']
 	elseif id == 0x044 then
 		-- PUP attachments
 		local parseddata = packets.parse('incoming', data)
@@ -832,16 +834,16 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
     elseif id == 0x062 then
 		-- crafting skills
 		local p = packets.parse('incoming', data)
-		playertracker.craftingskills_completed = p['Fishing Level']+p['Woodworking Level']+p['Smithing Level']+p['Goldsmithing Level']+p['Clothcraft Level']
+		player_checklist.craftingskills_completed = p['Fishing Level']+p['Woodworking Level']+p['Smithing Level']+p['Goldsmithing Level']+p['Clothcraft Level']
 		+p['Leathercraft Level']+p['Bonecraft Level']+p['Alchemy Level']+p['Cooking Level']+p['Synergy Level']
 		-- combat skills
 		if is_naked() and (windower.ffxi.get_player().main_job ~= 'MON') then
 			for _, skill in pairs(res_combatskills) do
 				local packet_name = skill.en .. ' Level'
 				local xml_name = util.cleanspaces(skill.en) .. '_completed'
-				if p[packet_name] > playertracker.combat_skills[xml_name] then
+				if p[packet_name] > player_checklist.combat_skills[xml_name] then
 					util.addon_log(skill[addon_lang]..' Updated')
-					playertracker.combat_skills[xml_name] = p[packet_name]
+					player_checklist.combat_skills[xml_name] = p[packet_name]
 				end
 			end
 		end
@@ -911,7 +913,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		-- do Alter Ego Points
 		--local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
 		for id in pairs(res.alter_ego_points) do
-			playertracker.alter_ego_points[tostring(id)] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
+			player_checklist.alter_ego_points[tostring(id)] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
 		end
 		log_alteregopoints()
 	elseif id == 0x08F then
@@ -1002,9 +1004,9 @@ xichecklist_updatetabs = function()
 	log_exp()
 	log_combat_skills()
 	
-	tab_logs.mmm_mazecount.completed = playertracker.mmm_mazecount_completed
-	tab_logs.wingskill.completed = playertracker.wingskill_completed
-	playertracker.MedalOfAltana_completed = playerkeyitems:contains(943) and 1 or 0 -- Medal of Altana
+	tab_logs.mmm_mazecount.completed = player_checklist.mmm_mazecount_completed
+	tab_logs.wingskill.completed = player_checklist.wingskill_completed
+	player_checklist.MedalOfAltana_completed = playerkeyitems:contains(943) and 1 or 0 -- Medal of Altana
 end
 
 log_keyitems = function(category, playerkeyitems)
@@ -1041,7 +1043,7 @@ log_exp = function()
 			total_merit_upgrades = total_merit_upgrades + value
 		end
 	end
-	playertracker.meritpoints_completed = total_merit_upgrades
+	player_checklist.meritpoints_completed = total_merit_upgrades
 	-- job points
 	jobpoints:start()
 	if (type(playerinfo.job_points) == 'table') then
@@ -1060,8 +1062,8 @@ log_exp = function()
 		end
 	end
 	masterlevels.total = 1100
-	playertracker.masterlevels_completed = masterlevels.completed
-	playertracker.masterlevels_highest = highest_master_level
+	player_checklist.masterlevels_completed = masterlevels.completed
+	player_checklist.masterlevels_highest = highest_master_level
 end
 
 log_corsairrolls = function(playerjobabilities)
@@ -1071,14 +1073,14 @@ log_corsairrolls = function(playerjobabilities)
 		if playerjobabilities[id] == true then
 			-- roll learned, remember it for when the player is not on COR
 			menus_util.mark_talked('corsairrolls')
-			playertracker.corsairrolls[tostring(id)] = true
+			player_checklist.corsairrolls[tostring(id)] = true
 		end
-		log:add(res.job_abilities[id][addon_lang], playertracker.corsairrolls[tostring(id)] == true)
+		log:add(res.job_abilities[id][addon_lang], player_checklist.corsairrolls[tostring(id)] == true)
 	end
-	playertracker.CorsairRoll_total = log.total
-	if log.completed > playertracker.CorsairRoll_completed then -- to avoid spam save()
-		playertracker.CorsairRoll_completed = log.completed
-		playertracker:save()
+	player_checklist.CorsairRoll_total = log.total
+	if log.completed > player_checklist.CorsairRoll_completed then -- to avoid spam save()
+		player_checklist.CorsairRoll_completed = log.completed
+		player_checklist:save()
 	end
 end
 
@@ -1087,14 +1089,14 @@ log_combat_skills = function()
 	local detailtotal, detailcomplete = 0, 0
 	log:start()
 	for _, skill in pairs(res_combatskills) do
-		local skill_completed = playertracker.combat_skills[util.cleanspaces(skill.en) .. '_completed']
-		local skill_total = playertracker.combat_skills[util.cleanspaces(skill.en) .. '_total']
+		local skill_completed = player_checklist.combat_skills[util.cleanspaces(skill.en) .. '_completed']
+		local skill_total = player_checklist.combat_skills[util.cleanspaces(skill.en) .. '_total']
 		detailcomplete = detailcomplete + skill_completed
 		detailtotal = detailtotal + skill_total
 		log:add('[%d/%d] ':format(skill_completed, skill_total) .. skill[addon_lang], skill_completed == skill_total)
 	end
-	playertracker.combatskills_detailcompleted = detailcomplete
-	playertracker.combatskills_detailstotal = detailtotal
+	player_checklist.combatskills_detailcompleted = detailcomplete
+	player_checklist.combatskills_detailstotal = detailtotal
 	log:save_counts()
 end
 
@@ -1103,7 +1105,7 @@ log_alteregopoints = function()
 	log:start()
 	-- counts are points, not rows
 	for id, alter_ego_point in pairs(res.alter_ego_points) do
-		local points = playertracker.alter_ego_points[tostring(id)] or 0
+		local points = player_checklist.alter_ego_points[tostring(id)] or 0
 		log:add_points('[%d/%d] ':format(points, alter_ego_point.max_level) .. alter_ego_point[addon_lang], points, alter_ego_point.max_level)
 	end
 	log:save_counts()
@@ -1139,7 +1141,7 @@ local find_items = function(query)
 		if not SKIP_FIND:contains(key) and type(log.items) == 'table' then
 			for _, item in ipairs(log.items) do
 				local text = item.text and strip_colors(item.text)
-				if text and not text:find('^==') and text:lower():find(query, 1, true) then
+				if text and not item.header and text:lower():find(query, 1, true) then
 					results[#results + 1] = {
 						category = log.name,
 						text = text,
@@ -1171,8 +1173,8 @@ log_groups.odyssey = log_groups.sheol
 
 local log_category = function(key)
 	if key ~= 'titles_by_content' then
-		local completed = playertracker[key..'_completed'] or tab_logs[key].completed
-		local total = playertracker[key..'_total'] or tab_logs[key].total
+		local completed = player_checklist[key..'_completed'] or tab_logs[key].completed
+		local total = player_checklist[key..'_total'] or tab_logs[key].total
 		windower.add_to_chat(160, '=== %s (%d/%d) ===':format(tab_logs[key].name, completed, total))
 	end
 	util.log_tablog(tab_logs[key].items)
@@ -1236,8 +1238,8 @@ windower.register_event('addon command', function(...)
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.save:contains(arg[1]) then
-		if playertracker.save then
-			playertracker:save()
+		if player_checklist.save then
+			player_checklist:save()
 		end
 		addon_settings:save()
 		util.addon_log('Saved')
@@ -1304,7 +1306,7 @@ end)
 
 -- Init & Cleanup
 addon_clear = function()
-	playertracker = table.copy(defaultplayertracker)
+	player_checklist = table.copy(default_player_checklist)
 	packetslog = table.copy(defaultpacketslog)
 	tab_logs = {}
 	for key, log in pairs(defaulttab_logs) do
@@ -1330,20 +1332,20 @@ local renamed_keys = {
 	alteregopoint_total = 'alter_ego_points_total',
 }
 
-migrate_playertracker = function()
+migrate_player_checklist = function()
 	local changed = false
 	for old, new in pairs(renamed_keys) do
-		if playertracker[old] ~= nil then
+		if player_checklist[old] ~= nil then
 			-- only copy if the new key is still at its default (avoid overwriting newer data)
-			if playertracker[new] == nil or playertracker[new] == defaultplayertracker[new] then
-				playertracker[new] = playertracker[old]
+			if player_checklist[new] == nil or player_checklist[new] == default_player_checklist[new] then
+				player_checklist[new] = player_checklist[old]
 			end
-			playertracker[old] = nil
+			player_checklist[old] = nil
 			changed = true
 		end
 	end
 	if changed then
-		playertracker:save()
+		player_checklist:save()
 		util.addon_log('Saved data updated to the new format.')
 	end
 end
@@ -1352,8 +1354,8 @@ addon_init = function()
 	addon_clear() -- clear on (re)load
 	player = windower.ffxi.get_player()
 	if not player then return end
-	playertracker = config.load('data/'.. windower.ffxi.get_player().name .. '.xml', playertracker)
-	migrate_playertracker()
+	player_checklist = config.load('data/'.. windower.ffxi.get_player().name .. '.xml', player_checklist)
+	migrate_player_checklist()
 	xichecklist_updatemenulogs()
 	if (addon_settings.visibility and player) then
 		ui.menu:show()
