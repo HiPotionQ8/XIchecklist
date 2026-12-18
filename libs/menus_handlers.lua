@@ -4,6 +4,7 @@ local titlescontent = require('../maps/titles_bycontent')
 local titlesexclusions = require('../maps/titles_exclusions')
 local titles_howtoobtain = require('../maps/titles_howtoobtain')
 local Unlocks = require('libs/unlocks')
+local MenuState = require('libs/menu_state')
 
 local unlocks = {
 	outposts = Unlocks.new('outposts', function(id) return res.regions[menumaps.outposts[id]][addon_lang] end, 'outposts_unlocks'),
@@ -18,14 +19,7 @@ for map_name, burrows in pairs(menumaps.meeble_burrows) do
 	unlocks.meeble[map_name] = Unlocks.new('meebleburrows', function(id) return burrows[id] end, 'meeble_completed', map_name)
 end
 
-menu_current = {
-	npcindex = nil,
-	zoneid = nil,
-	['Option Index'] = nil,
-	['Secondary Option Index'] = nil,
-	_unknown1 = nil,
-	['Menu Parameters'] = nil,
-}
+menu_current = MenuState.new()
 
 menus_util.handle_npc_menu = function(data)
 	local parseddata = packets.parse('incoming', data)
@@ -42,7 +36,7 @@ end
 
 menus_util.handle_npc_submenu = function(data)
 	local parseddata = packets.parse('incoming', data)
-	local index = (menu_current.npcindex and menu_current.zoneid == windower.ffxi.get_info().zone) and menu_current.npcindex or parseddata['NPC Index']
+	local index = menu_current:in_zone() and menu_current.npcindex or parseddata['NPC Index']
 	if not index then return false end
 	local npc = index and windower.ffxi.get_mob_by_index(index).name
 	if not npc or not menus_util.menu_npcs[npc] then
@@ -54,25 +48,11 @@ menus_util.handle_npc_submenu = function(data)
 end
 
 menus_util.reset_current_menu = function()
-	menu_current = {
-		npcindex = nil,
-		zoneid = nil,
-		['Option Index'] = nil,
-		['Secondary Option Index'] = nil,
-		_unknown1 = nil,
-		['Menu Parameters'] = nil,
-	}
+	menu_current:reset()
 end
 
 menus_util.handle_menu_options = function(data)
-	local parseddata = packets.parse('outgoing', data)
-	menu_current = {
-		npcindex = parseddata['Target Index'],
-		zoneid = parseddata.Zone,
-		['Option Index'] = parseddata['Option Index'],
-		['Secondary Option Index'] = string.byte(data, 12),
-		_unknown1 = parseddata._unknown1,
-	}
+	menu_current:set_from(packets.parse('outgoing', data), data)
 end
 
 menus_util.handle_op_warps = function(parseddata)

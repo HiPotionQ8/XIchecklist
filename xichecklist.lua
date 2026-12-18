@@ -1141,7 +1141,7 @@ local find_items = function(query)
 		if not SKIP_FIND:contains(key) and type(log.items) == 'table' then
 			for _, item in ipairs(log.items) do
 				local text = item.text and strip_colors(item.text)
-				if text and not text:find('^==') and text:lower():find(query, 1, true) then
+				if text and not item.header and text:lower():find(query, 1, true) then
 					results[#results + 1] = {
 						category = log.name,
 						text = text,
