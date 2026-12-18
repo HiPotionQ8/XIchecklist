@@ -80,25 +80,12 @@ menus_util.add_outpost = function(id)
 end
 
 menus_util.log_outposts = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.outposts
+	log:start()
 	for key, name in pairs(menumaps.outposts) do
-		total = total + 1
-		local completion = false
-		if (playertracker.outposts_unlocks[tostring(key)] == true) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, name, completion))
+		log:add(name, playertracker.outposts_unlocks[tostring(key)] == true)
 	end
-	playertracker.outposts_completed = complete
-	playertracker.outposts_total = total
-	tab_logs.outposts = {
-		name = tab_logs.outposts.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.handle_chatnachoq = function(parseddata)
@@ -129,25 +116,12 @@ menus_util.add_protowaypoint = function(id)
 end
 
 menus_util.log_protowaypoints = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.protowaypoints
+	log:start()
 	for key, name in pairs(menumaps.protowaypoints) do
-		total = total + 1
-		local completion = false
-		if (playertracker.protowaypoints_unlocks[tostring(key)] == true) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, name, completion))
+		log:add(name, playertracker.protowaypoints_unlocks[tostring(key)] == true)
 	end
-	playertracker.protowaypoints_completed = complete
-	playertracker.protowaypoints_total = total
-	tab_logs.protowaypoints = {
-		name = tab_logs.protowaypoints.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.handle_burrowsnpc = function(parseddata)
@@ -195,27 +169,14 @@ menus_util.add_meeble_burrows = function(id,map_name)
 end
 
 menus_util.log_meeble_burrows = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.meebleburrows
+	log:start()
 	for zone, burrows in pairs(menumaps.meeble_burrows) do
 		for id, name in pairs(burrows) do
-			total = total + 1
-			local completion = false
-			if (playertracker.meeble_completed[zone][tostring(id)] == true) then
-				complete = complete + 1
-				completion = true
-			end
-			table.insert(output_list, util.list_item(zone, name, completion))
+			log:add(name, playertracker.meeble_completed[zone][tostring(id)] == true, nil, zone)
 		end
 	end
-	playertracker.meebleburrows_completed = complete
-	playertracker.meebleburrows_total = total
-	tab_logs.meebleburrows = {
-		name = tab_logs.meebleburrows.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.handle_katsunaga = function(parseddata)
@@ -240,26 +201,15 @@ menus_util.add_fish_caught = function(id)
 end
 
 menus_util.log_fishes = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.fishes
+	log:start()
 	for _, id in pairs(menumaps.fishes_menu) do
-		total = total + 1
-		local completion = false
-		if (playertracker.fishes_caught[tostring(id)] == true) then
-			complete = complete + 1
-			completion = true
-		end
 		if (id) then
-			table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
+			log:add(res.items[id][addon_lang], playertracker.fishes_caught[tostring(id)] == true)
 		end
 	end
-	playertracker.fishes_completed = complete
-	tab_logs.fishes = {
-		name = tab_logs.fishes.name,
-		completed = complete,
-		total = 164,
-		items = output_list
-	}
+	log.total = 164
+	playertracker.fishes_completed = log.completed
 end
 
 menus_util.handle_atmacitenpc = function(parseddata)
@@ -282,26 +232,15 @@ menus_util.handle_atmacitenpc = function(parseddata)
 end
 
 menus_util.log_atmacitelevels = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.atmacite
+	log:start()
+	-- completed = sum of all atmacite levels
 	for key, atmacite in pairs(menumaps.atmacite) do
-		total = total + 15
-		local completion = false
-		if (playertracker.atmacite_levels[tostring(key)] == 15) then
-			completion = true
-		end
 		local level = playertracker.atmacite_levels[tostring(key)] or 0
-		complete = complete + level
-		table.insert(output_list, util.list_item(nil, 'Lv. ('..level..'/15) ' .. atmacite.en, completion))
+		log:add_points('Lv. ('..level..'/15) ' .. atmacite.en, level, 15)
 	end
-	playertracker.atmacite_completed = complete
-	tab_logs.atmacite = {
-		name = tab_logs.atmacite.name,
-		completed = complete,
-		total = 600,
-		items = output_list
-	}
-	return output_list
+	log.total = 600
+	playertracker.atmacite_completed = log.completed
 end
 
 menus_util.handle_chocobostablenpc = function(parseddata)
@@ -344,36 +283,21 @@ menus_util.add_title = function(id, defer_save)
 end
 
 menus_util.log_titles = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.titles
+	log:start()
 	for id in titleids:it() do
-		total = total + 1
-		local completion = false
-		local obtainmethod = ''
-		if (titles_howtoobtain[res.titles[id].en]) then
-			obtainmethod = titles_howtoobtain[res.titles[id].en]
-		end
-		if (playertracker.titles[tostring(id)] == true) then
-			complete = complete + 1
-			completion = true
-		end 
-		table.insert(output_list, util.list_item('Titles', res.titles[id][addon_lang], completion, obtainmethod))
+		local obtainmethod = titles_howtoobtain[res.titles[id].en] or ''
+		log:add(res.titles[id][addon_lang], playertracker.titles[tostring(id)] == true, obtainmethod, 'Titles')
 	end
-	playertracker.titles_completed = complete
-	playertracker.titles_total = total
-	tab_logs.titles = {
-		name = tab_logs.titles.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.list_titles_bycontent = function()
-	local output_list = {}
+	local log = tab_logs.titles_by_content
+	log:start()
+	-- one row per content, with its own count; the subtab shows the Titles count
 	for content, titles in pairs(titlescontent) do
 		local total, complete = 0, 0
-		local completion = false
 		for _, titleid in pairs(titles) do
 			total = total + 1
 			if titlesexclusions:contains(titleid) then
@@ -386,39 +310,23 @@ menus_util.list_titles_bycontent = function()
 				end
 			end
 		end
-		completion = complete == total
-		table.insert(output_list, util.list_item(nil, '--' .. content ..' titles %d/%d':format(complete, total), completion))
+		log:add_row('--' .. content ..' titles %d/%d':format(complete, total), complete == total)
 	end
-	tab_logs.titles_by_content = {
-		name = tab_logs.titles_by_content.name,
-		completed = tab_logs.titles.completed,
-		total = tab_logs.titles.total,
-		items = output_list
-	}
+	log.completed = tab_logs.titles.completed
+	log.total = tab_logs.titles.total
 end
 
 menus_util.list_titles_bycontent_detailed = function()
-	local output_list = {}
+	local log = tab_logs.titles_by_content_detailed
+	log:start()
 	for content, titles in pairs(titlescontent) do
-		table.insert(output_list, util.list_item(nil, '==== ' .. content ..' ====', false))
+		log:add_header(content)
 		for _, titleid in pairs(titles) do
-			local completion = false
-			local obtainmethod = nil
-			if (playertracker.titles[tostring(titleid)] == true) then
-				completion = true
-			end
-			if (titles_howtoobtain[res.titles[titleid].en]) then
-				obtainmethod = titles_howtoobtain[res.titles[titleid].en]
-			end
-			table.insert(output_list, util.list_item(nil, res.titles[titleid][addon_lang], completion, obtainmethod))
+			log:add_row(res.titles[titleid][addon_lang], playertracker.titles[tostring(titleid)] == true, titles_howtoobtain[res.titles[titleid].en])
 		end
 	end
-	tab_logs.titles_by_content_detailed = {
-		name = tab_logs.titles_by_content_detailed.name,
-		completed = tab_logs.titles.completed,
-		total = tab_logs.titles.total,
-		items = output_list
-	}
+	log.completed = tab_logs.titles.completed
+	log.total = tab_logs.titles.total
 end
 
 menus_util.handle_odyssey_questionmark = function(parseddata)
@@ -462,57 +370,36 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 end
 
 menus_util.log_sheolgaol = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.sheolgaol
+	log:start()
+	-- completed = sum of all vengeance levels
 	for optionidx, optiontbl in pairs(menumaps.odyssey.gaol) do
 		for byteidx, name in pairs(optiontbl) do
 			local venglevel = playertracker.sheolgaol[tostring(optionidx)][tostring(byteidx)] or 0
-			local completion = venglevel == 25
-			table.insert(output_list, util.list_item(nil, 'V'..venglevel..' '..name, completion))
-			complete = complete + venglevel
+			log:add_points('V'..venglevel..' '..name, venglevel, 25)
 		end
 	end
-	playertracker.sheolgaol_completed = complete
-	tab_logs.sheolgaol = {
-		name = tab_logs.sheolgaol.name,
-		completed = complete,
-		total = 425,
-		items = output_list
-	}
-	return output_list
+	log.total = 425
+	playertracker.sheolgaol_completed = log.completed
 end
 
 menus_util.log_sheolabc = function(sheol)
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs[sheol]
 	local map_optionindex = 0
 	if sheol == 'sheola' then map_optionindex = {2}
 	elseif sheol == 'sheolb' then map_optionindex = {4, 5}
 	elseif sheol == 'sheolc' then map_optionindex = {7}
 	end
+	log:start()
 	for _, optionindex in pairs(map_optionindex) do
 		for byteidx, entry in pairs(menumaps.odyssey.sheolabc[optionindex]) do
-			local completion = false
 			if byteidx ~= 'talk_to_npc' then
-				total = total + 1
-				if (playertracker.sheolabc[tostring(optionindex)][tostring(byteidx)]) then
-					if playertracker.sheolabc[tostring(optionindex)][tostring(byteidx)] >= entry.goal then
-						completion = true
-						complete = complete + 1
-					end
-				end
-				table.insert(output_list, util.list_item(nil, (playertracker.sheolabc[tostring(optionindex)][tostring(byteidx)] or 0)..'/'..entry.goal..' '..entry.name, completion))
+				local value = playertracker.sheolabc[tostring(optionindex)][tostring(byteidx)]
+				log:add((value or 0)..'/'..entry.goal..' '..entry.name, value ~= nil and value >= entry.goal)
 			end
 		end
 	end
-	playertracker[sheol..'_completed'] = complete
-	playertracker[sheol..'_total'] = total
-	tab_logs[sheol] = {
-		name = tab_logs[sheol].name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.handle_vorseals_npc = function(parseddata)
@@ -532,27 +419,14 @@ menus_util.handle_vorseals_npc = function(parseddata)
 end
 
 menus_util.log_vorseals = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.vorseals
+	log:start()
+	-- counts are vorseal points, not rows
 	for nibble, vorseal in pairs(menumaps.vorseals) do
-		local completion = false
-		total = total + vorseal.goal
-		if (playertracker.vorseals[tostring(nibble)]) then
-			complete = complete + playertracker.vorseals[tostring(nibble)]
-			if playertracker.vorseals[tostring(nibble)] == vorseal.goal then
-				completion = true
-			end
-		end
-		table.insert(output_list, util.list_item(nil, (playertracker.vorseals[tostring(nibble)] or 0)..'/'..vorseal.goal..' '..vorseal.name, completion))
+		local points = playertracker.vorseals[tostring(nibble)] or 0
+		log:add_points(points..'/'..vorseal.goal..' '..vorseal.name, points, vorseal.goal)
 	end
-	playertracker.vorseals_completed = complete
-	playertracker.vorseals_total = total
-	tab_logs.vorseals = {
-		name = tab_logs.vorseals.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.handle_rienne = function(parseddata)
@@ -569,25 +443,12 @@ menus_util.handle_rienne = function(parseddata)
 end
 
 menus_util.log_ergonlocus = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.ergonlocus
+	log:start()
 	for id, ergonlocus in pairs(menumaps.ergonlocus) do
-		total = total + 1
-		local completion = false
-		if playertracker.ergonlocus[tostring(id)] == true then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, ergonlocus, completion))
+		log:add(ergonlocus, playertracker.ergonlocus[tostring(id)] == true)
 	end
-	playertracker.ergonlocus_completed = complete
-	playertracker.ergonlocus_total = total
-	tab_logs.ergonlocus = {
-		name = tab_logs.ergonlocus.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.handle_emporox = function(parseddata)
@@ -609,25 +470,12 @@ menus_util.add_emporox = function(id)
 end
 
 menus_util.log_emporox = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.emporox
+	log:start()
 	for key, name in pairs(menumaps.emporox) do
-		total = total + 1
-		local completion = false
-		if (playertracker.emporox_unlocks[tostring(key)] == true) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, name, completion))
+		log:add(name, playertracker.emporox_unlocks[tostring(key)] == true)
 	end
-	playertracker.emporox_completed = complete
-	playertracker.emporox_total = total
-	tab_logs.emporox = {
-		name = tab_logs.emporox.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.handle_abyssea_conflux = function(parseddata)
@@ -644,28 +492,15 @@ menus_util.handle_abyssea_conflux = function(parseddata)
 end
 
 menus_util.log_abyssea_conflux = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.abysseaconflux
+	log:start()
 	for zoneid, tbl in pairs(menumaps.abysseaconflux_unlocks) do
-		table.insert(output_list, util.list_item(nil, '==== ' .. res.zones[zoneid][addon_lang] ..' ====', false))
+		log:add_header(res.zones[zoneid][addon_lang])
 		for bit_index, conflux in pairs(tbl) do
-			total = total + 1
-			local completion = false
-			if (playertracker.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] == true) then
-				complete = complete + 1
-				completion = true
-			end
-			table.insert(output_list, util.list_item(nil, conflux, completion))
+			log:add(conflux, playertracker.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] == true)
 		end
 	end
-	playertracker.abysseaconflux_completed = complete
-	--playertracker.abysseaconflux_total = total
-	tab_logs.abysseaconflux = {
-		name = tab_logs.abysseaconflux.name,
-		completed = complete,
-		total = 75,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 menus_util.mark_talked = function(key)
@@ -674,9 +509,9 @@ menus_util.mark_talked = function(key)
 end
 
 menus_util.log_checkins = function()
-	local output_list = {}
-	local total, complete = 0, 0
-	local max_age = (tonumber(trackermenusettings.checkins_days) or 0) * 86400
+	local log = tab_logs.checkins
+	local max_age = (tonumber(addon_settings.checkins_days) or 0) * 86400
+	log:start()
 	for category, helps in pairs(addonhelptext) do
 		for _, help in ipairs(helps) do
 			local key = help[2]
@@ -685,19 +520,9 @@ menus_util.log_checkins = function()
 				local last = playertracker.talk_to_npc_time[key]
 				completion = last ~= nil and (os.time() - last) < max_age
 			end
-			total = total + 1
-			if completion then
-				complete = complete + 1
-			end
-			table.insert(output_list, util.list_item(nil, defaulttab_logs[category].name .. ': ' .. help[1], completion))
+			log:add(defaulttab_logs[category].name .. ': ' .. help[1], completion)
 		end
 	end
-	tab_logs.checkins = {
-		name = tab_logs.checkins.name,
-		completed = complete,
-		total = total,
-		items = output_list,
-	}
 end
 
 menus_util.menu_npcs = {
