@@ -1,4 +1,4 @@
-texts = require('util/texts')
+texts = require('libs/texts')
 -- UI CONSTANTS
 UI_SCALE				= tonumber(addon_settings.ui_scale) or 1
 FONT_SIZE				= function() return 12 * UI_SCALE end
@@ -331,7 +331,7 @@ append_maintab = function(text, ...)
 		local menulinecolor = (completed >= total) and '(0,255,0)' or '(255,255,0)'
 		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
 		for _, help in ipairs(addonhelptext[text] or {}) do
-			append_addonhelp(1, help[1], playertracker.talk_to_npc[help[2]])
+			append_addonhelp(1, help.text, help:is_done())
 		end
 	else
 		local args = {...}
@@ -360,7 +360,7 @@ append_category = function(tabindex, tab)
 	local log = tab_logs[tab]
 	append_header(tabindex, log.name..' (%d/%d)', log.completed, log.total)
 	for _, help in ipairs(addonhelptext[tab] or {}) do
-		append_addonhelp(tabindex, help[1], playertracker.talk_to_npc[help[2]])
+		append_addonhelp(tabindex, help.text, help:is_done())
 	end
 	append_items(tabs[tabindex].items, log.items)
 end

@@ -3,6 +3,20 @@ local menumaps = require('../maps/maps_menus')
 local titlescontent = require('../maps/titles_bycontent')
 local titlesexclusions = require('../maps/titles_exclusions')
 local titles_howtoobtain = require('../maps/titles_howtoobtain')
+local Unlocks = require('libs/unlocks')
+
+local unlocks = {
+	outposts = Unlocks.new('outposts', function(id) return menumaps.outposts[id] end, 'outposts_unlocks'),
+	protowaypoints = Unlocks.new('protowaypoints', function(id) return menumaps.protowaypoints[id] end, 'protowaypoints_unlocks'),
+	fishes = Unlocks.new('fishes', function(id) return res.items[id][addon_lang] end, 'fishes_caught'),
+	titles = Unlocks.new('titles', function(id) return res.titles[id][addon_lang] end, 'titles'),
+	ergonlocus = Unlocks.new('ergonlocus', function(id) return menumaps.ergonlocus[id] end, 'ergonlocus'),
+	emporox = Unlocks.new('emporox', function(id) return menumaps.emporox[id] end, 'emporox_unlocks'),
+	meeble = {},
+}
+for map_name, burrows in pairs(menumaps.meeble_burrows) do
+	unlocks.meeble[map_name] = Unlocks.new('meebleburrows', function(id) return burrows[id] end, 'meeble_completed', map_name)
+end
 
 menu_current = {
 	npcindex = nil,
@@ -65,25 +79,18 @@ menus_util.handle_op_warps = function(parseddata)
 	local subdata = parseddata['Menu Parameters']:sub(0x1C+1, 0x1E+1)
 	for key in pairs(menumaps.outposts) do
 		if (not util.has_bit(subdata, key + 5)) then -- +5 because mapping starts from 6th byte
-			menus_util.add_outpost(key)
+			unlocks.outposts:add(key)
 		end
 	end
 	menus_util.mark_talked('outpostnpc')
 	playertracker:save()
 end
 
-menus_util.add_outpost = function(id)
-	if (not (playertracker.outposts_unlocks[tostring(id)] == true)) then
-		playertracker.outposts_unlocks[tostring(id)] = true
-		util.addon_log('Outpost added: ' .. menumaps.outposts[id])
-	end
-end
-
 menus_util.log_outposts = function()
 	local log = tab_logs.outposts
 	log:start()
 	for key, name in pairs(menumaps.outposts) do
-		log:add(name, playertracker.outposts_unlocks[tostring(key)] == true)
+		log:add(name, unlocks.outposts:has(key))
 	end
 	log:save_counts()
 end
@@ -101,25 +108,18 @@ menus_util.handle_protowaypoint = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	for key, name in pairs(menumaps.protowaypoints) do
 		if (util.has_bit(menu, key)) then
-			menus_util.add_protowaypoint(key)
+			unlocks.protowaypoints:add(key)
 		end
 	end
 	menus_util.mark_talked('protowaypoint')
 	playertracker:save()
 end
 
-menus_util.add_protowaypoint = function(id)
-	if (not (playertracker.protowaypoints_unlocks[tostring(id)] == true)) then
-		playertracker.protowaypoints_unlocks[tostring(id)] = true
-		util.addon_log('Proto-Waypoint added: ' .. menumaps.protowaypoints[id])
-	end
-end
-
 menus_util.log_protowaypoints = function()
 	local log = tab_logs.protowaypoints
 	log:start()
 	for key, name in pairs(menumaps.protowaypoints) do
-		log:add(name, playertracker.protowaypoints_unlocks[tostring(key)] == true)
+		log:add(name, unlocks.protowaypoints:has(key))
 	end
 	log:save_counts()
 end
@@ -145,7 +145,7 @@ menus_util.handle_sauromugueburrowsmenu = function(map_name, menu_parameters)
 	local burrowmap = menumaps.meeble_burrows[map_name]
 	for id in pairs(burrowmap) do
 		if util.has_bit(menu_parameters, id) then
-			menus_util.add_meeble_burrows(id,map_name)
+			unlocks.meeble[map_name]:add(id)
 		end
 	end
 end
@@ -155,16 +155,8 @@ menus_util.handle_batalliaburrowsmenu = function(map_name, menu_parameters)
 	local batallia_unlocks = util.twobits_to_table(menu_parameters)
 	for id in pairs(burrowmap) do
 		if batallia_unlocks[id] == 3 then
-			menus_util.add_meeble_burrows(id,map_name)
+			unlocks.meeble[map_name]:add(id)
 		end
-	end
-end
-
-menus_util.add_meeble_burrows = function(id,map_name)
-	if (not (playertracker.meeble_completed[map_name][tostring(id)] == true)) then
-		playertracker.meeble_completed[map_name][tostring(id)] = true
-		playertracker:save()
-		util.addon_log('Meeble Burrow added: ' .. menumaps.meeble_burrows[map_name][id])
 	end
 end
 
@@ -173,7 +165,7 @@ menus_util.log_meeble_burrows = function()
 	log:start()
 	for zone, burrows in pairs(menumaps.meeble_burrows) do
 		for id, name in pairs(burrows) do
-			log:add(name, playertracker.meeble_completed[zone][tostring(id)] == true, nil, zone)
+			log:add(name, unlocks.meeble[zone]:has(id), nil, zone)
 		end
 	end
 	log:save_counts()
@@ -184,7 +176,7 @@ menus_util.handle_katsunaga = function(parseddata)
 		for flag, id in ipairs(menumaps.fishes_menu) do
 			if (id ~= false) then
 				if util.has_bit(parseddata['Menu Parameters'], flag) then
-					menus_util.add_fish_caught(id)
+					unlocks.fishes:add(id)
 				end
 			end
 		end
@@ -193,19 +185,12 @@ menus_util.handle_katsunaga = function(parseddata)
 	end
 end
 
-menus_util.add_fish_caught = function(id)
-	if (not (playertracker.fishes_caught[tostring(id)] == true)) then
-		playertracker.fishes_caught[tostring(id)] = true
-		util.addon_log('Fish added: ' .. res.items[id][addon_lang])
-	end
-end
-
 menus_util.log_fishes = function()
 	local log = tab_logs.fishes
 	log:start()
 	for _, id in pairs(menumaps.fishes_menu) do
 		if (id) then
-			log:add(res.items[id][addon_lang], playertracker.fishes_caught[tostring(id)] == true)
+			log:add(res.items[id][addon_lang], unlocks.fishes:has(id))
 		end
 	end
 	log.total = 164
@@ -273,12 +258,8 @@ menus_util.handle_titles_npc = function(parseddata, data)
 end
 
 menus_util.add_title = function(id, defer_save)
-	if (not (playertracker.titles[tostring(id)] == true)) then
-		playertracker.titles[tostring(id)] = true
-		util.addon_log('Title added: ' .. res.titles[id][addon_lang])
-		if not defer_save then
-			playertracker:save()
-		end
+	if unlocks.titles:add(id) and not defer_save then
+		playertracker:save()
 	end
 end
 
@@ -287,7 +268,7 @@ menus_util.log_titles = function()
 	log:start()
 	for id in titleids:it() do
 		local obtainmethod = titles_howtoobtain[res.titles[id].en] or ''
-		log:add(res.titles[id][addon_lang], playertracker.titles[tostring(id)] == true, obtainmethod, 'Titles')
+		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), obtainmethod, 'Titles')
 	end
 	log:save_counts()
 end
@@ -303,7 +284,7 @@ menus_util.list_titles_bycontent = function()
 			if titlesexclusions:contains(titleid) then
 				total = total - 1
 			end
-			if (playertracker.titles[tostring(titleid)] == true) then
+			if unlocks.titles:has(titleid) then
 				complete = complete + 1
 				if titlesexclusions:contains(titleid) then
 					total = total + 1
@@ -322,7 +303,7 @@ menus_util.list_titles_bycontent_detailed = function()
 	for content, titles in pairs(titlescontent) do
 		log:add_header(content)
 		for _, titleid in pairs(titles) do
-			log:add_row(res.titles[titleid][addon_lang], playertracker.titles[tostring(titleid)] == true, titles_howtoobtain[res.titles[titleid].en])
+			log:add_row(res.titles[titleid][addon_lang], unlocks.titles:has(titleid), titles_howtoobtain[res.titles[titleid].en])
 		end
 	end
 	log.completed = tab_logs.titles.completed
@@ -432,10 +413,9 @@ end
 menus_util.handle_rienne = function(parseddata)
 	local nibble_table = util.fourbits_to_table(parseddata['Menu Parameters'])
 	local subdata = parseddata['Menu Parameters']:sub(17, 20)
-	for idx, ergonlocus in pairs(menumaps.ergonlocus) do
-		if util.has_bit(subdata, idx) and not playertracker.ergonlocus[tostring(idx)] then
-			util.addon_log('Ergon Locus added: '..ergonlocus)
-			playertracker.ergonlocus[tostring(idx)] = true
+	for idx in pairs(menumaps.ergonlocus) do
+		if util.has_bit(subdata, idx) then
+			unlocks.ergonlocus:add(idx)
 		end
 	end
 	menus_util.mark_talked('ergonlocus')
@@ -446,7 +426,7 @@ menus_util.log_ergonlocus = function()
 	local log = tab_logs.ergonlocus
 	log:start()
 	for id, ergonlocus in pairs(menumaps.ergonlocus) do
-		log:add(ergonlocus, playertracker.ergonlocus[tostring(id)] == true)
+		log:add(ergonlocus, unlocks.ergonlocus:has(id))
 	end
 	log:save_counts()
 end
@@ -455,25 +435,18 @@ menus_util.handle_emporox = function(parseddata)
 	if parseddata._id ~= 52 then return end
 	for key in pairs(menumaps.emporox) do
 		if (util.has_bit(parseddata['Menu Parameters'], key)) then
-			menus_util.add_emporox(key)
+			unlocks.emporox:add(key)
 		end
 	end
 	menus_util.mark_talked('emporox')
 	playertracker:save()
 end
 
-menus_util.add_emporox = function(id)
-	if (not (playertracker.emporox_unlocks[tostring(id)] == true)) then
-		playertracker.emporox_unlocks[tostring(id)] = true
-		util.addon_log('Emporox added: ' .. menumaps.emporox[id])
-	end
-end
-
 menus_util.log_emporox = function()
 	local log = tab_logs.emporox
 	log:start()
 	for key, name in pairs(menumaps.emporox) do
-		log:add(name, playertracker.emporox_unlocks[tostring(key)] == true)
+		log:add(name, unlocks.emporox:has(key))
 	end
 	log:save_counts()
 end
@@ -510,18 +483,21 @@ end
 
 menus_util.log_checkins = function()
 	local log = tab_logs.checkins
-	local max_age = (tonumber(addon_settings.checkins_days) or 0) * 86400
-	log:start()
-	for category, helps in pairs(addonhelptext) do
-		for _, help in ipairs(helps) do
-			local key = help[2]
-			local completion = playertracker.talk_to_npc[key] == true
-			if completion and max_age > 0 then
-				local last = playertracker.talk_to_npc_time[key]
-				completion = last ~= nil and (os.time() - last) < max_age
-			end
-			log:add(defaulttab_logs[category].name .. ': ' .. help[1], completion)
+	local now = os.time() -- read once, so the sort compares stable ages
+	local lines = {unpack(help_lines)}
+	-- never talked first, then the oldest visit; same age sorted by tab name, then text
+	table.sort(lines, function(a, b)
+		if a:age(now) ~= b:age(now) then
+			return a:age(now) > b:age(now)
 		end
+		if a.category ~= b.category then
+			return defaulttab_logs[a.category].name < defaulttab_logs[b.category].name
+		end
+		return a.text < b.text
+	end)
+	log:start()
+	for _, line in ipairs(lines) do
+		log:add(defaulttab_logs[line.category].name .. ': ' .. line.text, line:is_done(now))
 	end
 end
 

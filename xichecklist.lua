@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.25.1'
+_addon.version  = '0.25.2'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -557,11 +557,13 @@ addonhelptext = {
 	},
 }
 
-require('util/ui')
-util = require('util/util')
-local TabLog = require('util/tab_log')
-require('util/packets_handlers')
-menus_util = require('util/menus_handlers')
+require('libs/ui')
+util = require('libs/util')
+local TabLog = require('libs/tab_log')
+local HelpLine = require('libs/help_line')
+help_lines = HelpLine.convert_all(addonhelptext) -- every help line, for the Check-ins tab
+require('libs/packets_handlers')
+menus_util = require('libs/menus_handlers')
 
 local cmds = {
 	help = S{'help','h'},

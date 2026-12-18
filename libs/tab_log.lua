@@ -2,7 +2,7 @@
 -- Create with TabLog.new(), then on every update:
 --   log:start(), log:add(...) for each row, log:save_counts() if the counts belong in the player's xml
 
-local util = require('util/util')
+local util = require('libs/util')
 
 local TabLog = {}
 TabLog.__index = TabLog
