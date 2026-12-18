@@ -7,7 +7,7 @@ local Unlocks = require('libs/unlocks')
 
 local unlocks = {
 	outposts = Unlocks.new('outposts', function(id) return menumaps.outposts[id] end, 'outposts_unlocks'),
-	protowaypoints = Unlocks.new('protowaypoints', function(id) return menumaps.protowaypoints[id] end, 'protowaypoints_unlocks'),
+	protowaypoints = Unlocks.new('protowaypoints', function(id) return res.zones[menumaps.protowaypoints[id]][addon_lang] end, 'protowaypoints_unlocks'),
 	fishes = Unlocks.new('fishes', function(id) return res.items[id][addon_lang] end, 'fishes_caught'),
 	titles = Unlocks.new('titles', function(id) return res.titles[id][addon_lang] end, 'titles'),
 	ergonlocus = Unlocks.new('ergonlocus', function(id) return menumaps.ergonlocus[id] end, 'ergonlocus'),
@@ -106,7 +106,7 @@ end
 
 menus_util.handle_protowaypoint = function(parseddata)
 	local menu = parseddata['Menu Parameters']
-	for key, name in pairs(menumaps.protowaypoints) do
+	for key in pairs(menumaps.protowaypoints) do
 		if (util.has_bit(menu, key)) then
 			unlocks.protowaypoints:add(key)
 		end
@@ -118,8 +118,8 @@ end
 menus_util.log_protowaypoints = function()
 	local log = tab_logs.protowaypoints
 	log:start()
-	for key, name in pairs(menumaps.protowaypoints) do
-		log:add(name, unlocks.protowaypoints:has(key))
+	for key, zone_id in pairs(menumaps.protowaypoints) do
+		log:add(res.zones[zone_id][addon_lang], unlocks.protowaypoints:has(key))
 	end
 	log:save_counts()
 end
