@@ -1,4 +1,4 @@
--- One group of saved unlocks, like outposts, fishes or titles: playertracker[key][tostring(id)] = true
+-- One group of saved unlocks, like outposts, fishes or titles: player_checklist[key][tostring(id)] = true
 -- Create with Unlocks.new(), then use unlocks:add(id) when a menu shows it and unlocks:has(id) when listing
 
 local util = require('libs/util')
@@ -8,7 +8,7 @@ Unlocks.__index = Unlocks
 
 -- tab: tab_logs key, its name starts the chat message
 -- name_of: function(id) returning the unlock's name for chat
--- key, subkey: where it's saved, playertracker[key] or playertracker[key][subkey]
+-- key, subkey: where it's saved, player_checklist[key] or player_checklist[key][subkey]
 Unlocks.new = function(tab, name_of, key, subkey)
 	local self = setmetatable({}, Unlocks)
 	self.tab = tab
@@ -18,9 +18,9 @@ Unlocks.new = function(tab, name_of, key, subkey)
 	return self
 end
 
--- the saved table, looked up every time because playertracker is a new table after login or //lua r
+-- the saved table, looked up every time because player_checklist is a new table after login or //lua r
 Unlocks.saved = function(self)
-	local saved = playertracker[self.key]
+	local saved = player_checklist[self.key]
 	if self.subkey then
 		saved = saved[self.subkey]
 	end

@@ -70,10 +70,10 @@ TabLog.add_points = function(self, text, points, max)
 	self.total = self.total + max
 end
 
--- copy the counts to playertracker as <key>_completed and <key>_total
+-- copy the counts to player_checklist as <key>_completed and <key>_total
 TabLog.save_counts = function(self)
-	playertracker[self.key..'_completed'] = self.completed
-	playertracker[self.key..'_total'] = self.total
+	player_checklist[self.key..'_completed'] = self.completed
+	player_checklist[self.key..'_total'] = self.total
 end
 
 return TabLog

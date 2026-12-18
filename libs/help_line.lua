@@ -14,10 +14,10 @@ end
 
 -- os.time() of the last talk (0 when talked before timestamps existed), nil when never talked
 HelpLine.last_talked = function(self)
-	if playertracker.talk_to_npc[self.key] ~= true then
+	if player_checklist.talk_to_npc[self.key] ~= true then
 		return nil
 	end
-	return playertracker.talk_to_npc_time[self.key] or 0
+	return player_checklist.talk_to_npc_time[self.key] or 0
 end
 
 -- seconds since the last talk, math.huge when never talked

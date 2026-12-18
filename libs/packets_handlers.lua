@@ -134,8 +134,8 @@ log_unknownwarps = function(warptype) -- like log_warps, but saved under other n
 	for index, name in pairs(maps_warps[warptype]) do
 		log:add(name, util.has_bit(subdata, index), nil, warptype)
 	end
-	playertracker.unknownwarps_unlocked = log.completed
-	playertracker.unknownwarps_unlockable = log.total
+	player_checklist.unknownwarps_unlocked = log.completed
+	player_checklist.unknownwarps_unlockable = log.total
 end
 
 log_racejobinstincts = function(racejobinstincts)
@@ -240,13 +240,13 @@ update_pupattachments = function(data)
 		total = total + 1
 		if util.has_bit(pup_bitfields, id - 8192) then
 			complete = complete + 1
-			playertracker.pup_attachments[tostring(id)] = true
+			player_checklist.pup_attachments[tostring(id)] = true
 		end
 	end
-	playertracker.pupattachments_total = total
-	if complete > playertracker.pupattachments_completed then -- to avoid spam save()
-		playertracker.pupattachments_completed = complete
-		playertracker:save()
+	player_checklist.pupattachments_total = total
+	if complete > player_checklist.pupattachments_completed then -- to avoid spam save()
+		player_checklist.pupattachments_completed = complete
+		player_checklist:save()
 	end
 end
 
@@ -254,7 +254,7 @@ log_pupattachments = function()
 	local log = tab_logs.pupattachments
 	log:start()
 	for id in pupattachmentsids:it() do
-		log:add(res.items[id][addon_lang], playertracker.pup_attachments[tostring(id)] == true)
+		log:add(res.items[id][addon_lang], player_checklist.pup_attachments[tostring(id)] == true)
 	end
 end
 

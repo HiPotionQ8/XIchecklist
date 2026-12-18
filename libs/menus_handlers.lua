@@ -63,7 +63,7 @@ menus_util.handle_op_warps = function(parseddata)
 		end
 	end
 	menus_util.mark_talked('outpostnpc')
-	playertracker:save()
+	player_checklist:save()
 end
 
 menus_util.log_outposts = function()
@@ -78,9 +78,9 @@ end
 menus_util.handle_chatnachoq = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	local mazes = menu:unpack('I', 13)
-	playertracker.mmm_mazecount_completed = mazes
+	player_checklist.mmm_mazecount_completed = mazes
 	menus_util.mark_talked('chatnachoq')
-	playertracker:save()
+	player_checklist:save()
 	util.addon_log('Maze count: ' .. mazes)
 end
 
@@ -92,7 +92,7 @@ menus_util.handle_protowaypoint = function(parseddata)
 		end
 	end
 	menus_util.mark_talked('protowaypoint')
-	playertracker:save()
+	player_checklist:save()
 end
 
 menus_util.log_protowaypoints = function()
@@ -111,13 +111,13 @@ menus_util.handle_burrowsnpc = function(parseddata)
 		map_name = 'Sauromugue_Champaign'
 		menus_util.handle_sauromugueburrowsmenu(map_name, parseddata['Menu Parameters'])
 		menus_util.mark_talked('meeble_sauromugue')
-		playertracker:save()
+		player_checklist:save()
 	elseif ((menu_current.zoneid == 244 and menu_current._unknown1 == 2) -- Upper Jeuno / Batallia Menu
 			or (menu_current.zoneid == 105 and menu_current['Option Index'] == 14)) then
 		map_name = 'Batallia_Downs'
 		menus_util.handle_batalliaburrowsmenu(map_name, parseddata['Menu Parameters'])
 		menus_util.mark_talked('meeble_batallia')
-		playertracker:save()
+		player_checklist:save()
 	end
 end
 
@@ -161,7 +161,7 @@ menus_util.handle_katsunaga = function(parseddata)
 			end
 		end
 		menus_util.mark_talked('katsunaga')
-		playertracker:save()
+		player_checklist:save()
 	end
 end
 
@@ -174,7 +174,7 @@ menus_util.log_fishes = function()
 		end
 	end
 	log.total = 164
-	playertracker.fishes_completed = log.completed
+	player_checklist.fishes_completed = log.completed
 end
 
 menus_util.handle_atmacitenpc = function(parseddata)
@@ -184,16 +184,16 @@ menus_util.handle_atmacitenpc = function(parseddata)
 		for key, keyitem_id in pairs(menumaps.atmacite) do
 			if (table.find(playerkeyitems, keyitem_id)) then
 				local name = res.key_items[keyitem_id][addon_lang]
-				if (playertracker.atmacite_levels[tostring(key)] == nil) then
+				if (player_checklist.atmacite_levels[tostring(key)] == nil) then
 					util.addon_log('Atmacite added: Lv'..atmacite_levels[key].. ' ' .. name)
-				elseif (atmacite_levels[key] > playertracker.atmacite_levels[tostring(key)]) then
+				elseif (atmacite_levels[key] > player_checklist.atmacite_levels[tostring(key)]) then
 					util.addon_log('Atmacite Updated: Lv'..atmacite_levels[key].. ' ' .. name)
 				end
-				playertracker.atmacite_levels[tostring(key)] = atmacite_levels[key]
+				player_checklist.atmacite_levels[tostring(key)] = atmacite_levels[key]
 			end
 		end
 		menus_util.mark_talked('atmacite_refiner')
-		playertracker:save()
+		player_checklist:save()
 	end
 end
 
@@ -202,22 +202,22 @@ menus_util.log_atmacitelevels = function()
 	log:start()
 	-- completed = sum of all atmacite levels
 	for key, keyitem_id in pairs(menumaps.atmacite) do
-		local level = playertracker.atmacite_levels[tostring(key)] or 0
+		local level = player_checklist.atmacite_levels[tostring(key)] or 0
 		log:add_points('Lv. ('..level..'/15) ' .. res.key_items[keyitem_id][addon_lang], level, 15)
 	end
 	log.total = 600
-	playertracker.atmacite_completed = log.completed
+	player_checklist.atmacite_completed = log.completed
 end
 
 menus_util.handle_chocobostablenpc = function(parseddata)
 	if (parseddata['Menu Parameters'] ~= nil) then
 		local winglevel = string.byte(parseddata['Menu Parameters'], 5)
 		menus_util.mark_talked('chocobokid')
-		if (winglevel > playertracker.wingskill_completed) then
-			playertracker.wingskill_completed = winglevel
+		if (winglevel > player_checklist.wingskill_completed) then
+			player_checklist.wingskill_completed = winglevel
 			util.addon_log('Wing Skill updated: '..winglevel)
 		end
-		playertracker:save()
+		player_checklist:save()
 	end
 end
 
@@ -235,12 +235,12 @@ menus_util.handle_titles_npc = function(parseddata, data)
 		end
 	end
 	menus_util.mark_talked(util.cleanspaces(npc))
-	playertracker:save()
+	player_checklist:save()
 end
 
 menus_util.add_title = function(id, defer_save)
 	if unlocks.titles:add(id) and not defer_save then
-		playertracker:save()
+		player_checklist:save()
 	end
 end
 
@@ -299,13 +299,13 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 		for byteidx, entry in pairs(menumaps.odyssey.sheolabc[menu_current['Option Index']]) do
 			byteidx = tonumber(byteidx)
 			if (byteidx) then -- if its a number, aka not nostos or talk_to_npc
-				playertracker.sheolabc[tostring(menu_current['Option Index'])][tostring(byteidx)] = string.byte(parseddata['Menu Parameters'], byteidx)
+				player_checklist.sheolabc[tostring(menu_current['Option Index'])][tostring(byteidx)] = string.byte(parseddata['Menu Parameters'], byteidx)
 				need_save = true
 			end
 		end
 		if menumaps.odyssey.sheolabc[menu_current['Option Index']].nostos then
 			nostos = parseddata['Menu Parameters']:unpack('I2', menumaps.odyssey.sheolabc[menu_current['Option Index']].nostos.data)
-			playertracker.sheolabc[tostring(menu_current['Option Index'])].nostos = nostos
+			player_checklist.sheolabc[tostring(menu_current['Option Index'])].nostos = nostos
 			need_save = true
 		end
 		if menumaps.odyssey.sheolabc[menu_current['Option Index']].talk_to_npc then
@@ -316,18 +316,18 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 		-- Sheol Gaol
 		for byteidx, name in pairs(menumaps.odyssey.gaol[menu_current['Option Index']]) do
 			local venglevel = bit.band(string.byte(parseddata['Menu Parameters'], byteidx), 0x1F) -- 5 bits are the veng level
-			if (not playertracker.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)]) then
+			if (not player_checklist.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)]) then
 				util.addon_log(name..' V'..venglevel..' Added')
-			elseif (venglevel > playertracker.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)]) then
+			elseif (venglevel > player_checklist.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)]) then
 				util.addon_log(name..' V'..venglevel..' Updated')
 			end 
-			playertracker.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)] = venglevel
+			player_checklist.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)] = venglevel
 		end
 		menus_util.mark_talked('sheolgaol')
 		need_save = true
 	end
 	if need_save then
-		playertracker:save()
+		player_checklist:save()
 	end
 end
 
@@ -337,12 +337,12 @@ menus_util.log_sheolgaol = function()
 	-- completed = sum of all vengeance levels
 	for optionidx, optiontbl in pairs(menumaps.odyssey.gaol) do
 		for byteidx, name in pairs(optiontbl) do
-			local venglevel = playertracker.sheolgaol[tostring(optionidx)][tostring(byteidx)] or 0
+			local venglevel = player_checklist.sheolgaol[tostring(optionidx)][tostring(byteidx)] or 0
 			log:add_points('V'..venglevel..' '..name, venglevel, 25)
 		end
 	end
 	log.total = 425
-	playertracker.sheolgaol_completed = log.completed
+	player_checklist.sheolgaol_completed = log.completed
 end
 
 menus_util.log_sheolabc = function(sheol)
@@ -356,7 +356,7 @@ menus_util.log_sheolabc = function(sheol)
 	for _, optionindex in pairs(map_optionindex) do
 		for byteidx, entry in pairs(menumaps.odyssey.sheolabc[optionindex]) do
 			if byteidx ~= 'talk_to_npc' then
-				local value = playertracker.sheolabc[tostring(optionindex)][tostring(byteidx)]
+				local value = player_checklist.sheolabc[tostring(optionindex)][tostring(byteidx)]
 				log:add((value or 0)..'/'..entry.goal..' '..entry.name, value ~= nil and value >= entry.goal)
 			end
 		end
@@ -368,16 +368,16 @@ menus_util.handle_vorseals_npc = function(parseddata)
 	local nibble_table = util.fourbits_to_table(parseddata['Menu Parameters'])
 	if (parseddata['Menu ID'] == 9701) then -- initial interaction with NPC, no Option Index
 		for nibble, vorseal in pairs(menumaps.vorseals) do
-			if (playertracker.vorseals[tostring(nibble)] == nil) then
+			if (player_checklist.vorseals[tostring(nibble)] == nil) then
 				util.addon_log('Vorseal added: ['..nibble_table[nibble]..'/'..vorseal.goal..'] '..vorseal.name)
-			elseif (nibble_table[nibble] > playertracker.vorseals[tostring(nibble)]) then
+			elseif (nibble_table[nibble] > player_checklist.vorseals[tostring(nibble)]) then
 				util.addon_log('Vorseal updated: ['..nibble_table[nibble]..'/'..vorseal.goal..'] '..vorseal.name)
 			end
-			playertracker.vorseals[tostring(nibble)] = nibble_table[nibble]
+			player_checklist.vorseals[tostring(nibble)] = nibble_table[nibble]
 		end
 	end
 	menus_util.mark_talked('vorseals')
-	playertracker:save()
+	player_checklist:save()
 end
 
 menus_util.log_vorseals = function()
@@ -385,7 +385,7 @@ menus_util.log_vorseals = function()
 	log:start()
 	-- counts are vorseal points, not rows
 	for nibble, vorseal in pairs(menumaps.vorseals) do
-		local points = playertracker.vorseals[tostring(nibble)] or 0
+		local points = player_checklist.vorseals[tostring(nibble)] or 0
 		log:add_points(points..'/'..vorseal.goal..' '..vorseal.name, points, vorseal.goal)
 	end
 	log:save_counts()
@@ -400,7 +400,7 @@ menus_util.handle_rienne = function(parseddata)
 		end
 	end
 	menus_util.mark_talked('ergonlocus')
-	playertracker:save()
+	player_checklist:save()
 end
 
 menus_util.log_ergonlocus = function()
@@ -420,7 +420,7 @@ menus_util.handle_emporox = function(parseddata)
 		end
 	end
 	menus_util.mark_talked('emporox')
-	playertracker:save()
+	player_checklist:save()
 end
 
 menus_util.log_emporox = function()
@@ -436,13 +436,13 @@ menus_util.handle_abyssea_conflux = function(parseddata)
 	if parseddata._id ~= 52 then return end
 	local zoneid = windower.ffxi.get_info().zone
 	for bit_index, conflux in pairs(menumaps.abysseaconflux_unlocks[zoneid]) do
-		if util.has_bit(parseddata['Menu Parameters'], bit_index) and not playertracker.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] then
-			playertracker.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] = true
+		if util.has_bit(parseddata['Menu Parameters'], bit_index) and not player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] then
+			player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] = true
 			util.addon_log(conflux..' Unlocked')
 		end
 	end
 	menus_util.mark_talked('veridicalconflux_'..zoneid)
-	playertracker:save()
+	player_checklist:save()
 end
 
 menus_util.log_abyssea_conflux = function()
@@ -451,15 +451,15 @@ menus_util.log_abyssea_conflux = function()
 	for zoneid, tbl in pairs(menumaps.abysseaconflux_unlocks) do
 		log:add_header(res.zones[zoneid][addon_lang])
 		for bit_index, conflux in pairs(tbl) do
-			log:add(conflux, playertracker.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] == true)
+			log:add(conflux, player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] == true)
 		end
 	end
 	log:save_counts()
 end
 
 menus_util.mark_talked = function(key)
-	playertracker.talk_to_npc[key] = true
-	playertracker.talk_to_npc_time[key] = os.time()
+	player_checklist.talk_to_npc[key] = true
+	player_checklist.talk_to_npc_time[key] = os.time()
 end
 
 menus_util.log_checkins = function()

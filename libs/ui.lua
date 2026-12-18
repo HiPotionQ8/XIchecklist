@@ -327,7 +327,7 @@ end
 
 append_maintab = function(text, ...)
 	if type(tab_logs[text]) == 'table' then
-		local completed, total = playertracker[text..'_completed'], playertracker[text..'_total']
+		local completed, total = player_checklist[text..'_completed'], player_checklist[text..'_total']
 		local menulinecolor = (completed >= total) and '(0,255,0)' or '(255,255,0)'
 		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
 		for _, help in ipairs(addonhelptext[text] or {}) do
