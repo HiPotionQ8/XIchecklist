@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.25.0'
+_addon.version  = '0.25.1'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -10,21 +10,21 @@ res = require('resources')
 require('chat')
 
 -- Defaults
-trackermenusettings = {}
-trackermenusettings.ui_scale = 1
-trackermenusettings.pos = {}
-trackermenusettings.pos.x = 50
-trackermenusettings.pos.y = 80
-trackermenusettings.visibility = true
-trackermenusettings.showcompleted = false -- true = display completed items listed in green
-trackermenusettings.showexcluded = false -- true = display excluded Titles and Crafting shield KIs
-trackermenusettings.checkins_days = 0 -- 0 = talking to an NPC once is enough; N = NPC is due again after N days
-trackermenusettings.debug = false -- true = log update errors in chat
---trackermenusettings.language = "en" -- "en" or "ja"
+addon_settings = {}
+addon_settings.ui_scale = 1
+addon_settings.pos = {}
+addon_settings.pos.x = 50
+addon_settings.pos.y = 80
+addon_settings.visibility = true
+addon_settings.showcompleted = false -- true = display completed items listed in green
+addon_settings.showexcluded = false -- true = display excluded Titles and Crafting shield KIs
+addon_settings.checkins_days = 0 -- 0 = talking to an NPC once is enough; N = NPC is due again after N days
+addon_settings.debug = false -- true = log update errors in chat
+--addon_settings.language = "en" -- "en" or "ja"
 
 
-trackermenusettings = config.load(trackermenusettings)
---addon_lang = trackermenusettings.language == "ja" and "ja" or "en"
+addon_settings = config.load(addon_settings)
+--addon_lang = addon_settings.language == "ja" and "ja" or "en"
 addon_lang = "en"
 
 defaultplayertracker = {
@@ -559,6 +559,7 @@ addonhelptext = {
 
 require('util/ui')
 util = require('util/util')
+local TabLog = require('util/tab_log')
 require('util/packets_handlers')
 menus_util = require('util/menus_handlers')
 
@@ -586,13 +587,13 @@ addon_setup = function()
 	
 	titleids = L(res.titles:filter(function(title)
 		local exclusions = titlesexclusions
-		if trackermenusettings.showexcluded then
+		if addon_settings.showexcluded then
 			exclusions = S{}
 		end
 		return not exclusions:contains(title.id)
 	end):keyset()):sort()
 	res_keyitems = res.key_items:filter(function(keyitem)
-		local hidden = trackermenusettings.showexcluded and S{} or keyitem_exclusions.hidden
+		local hidden = addon_settings.showexcluded and S{} or keyitem_exclusions.hidden
 		return not keyitem_exclusions.excluded:contains(keyitem.id) and not hidden:contains(keyitem.id)
 	end)
 	corsairrollsids = L(res.job_abilities:filter(function(job_ability)
@@ -910,7 +911,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 		-- do Alter Ego Points
 		--local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
 		for id in pairs(res.alter_ego_points) do
-			playertracker.alter_ego_points[id] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
+			playertracker.alter_ego_points[tostring(id)] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
 		end
 		log_alteregopoints()
 	elseif id == 0x08F then
@@ -934,11 +935,11 @@ throttled_update = function()
 	local ok, err = pcall(function ()
 		update_maintab()
 		xichecklist_updatetabs()
-		if trackermenusettings.visibility then
+		if addon_settings.visibility then
 			draw()
 		end
 	end)
-	if not ok and trackermenusettings.debug then
+	if not ok and addon_settings.debug then
 		util.addon_log('Update error: '..tostring(err))
 	end
 	THROTTLED = false
@@ -1007,61 +1008,31 @@ xichecklist_updatetabs = function()
 end
 
 log_keyitems = function(category, playerkeyitems)
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs[util.cleanspaces(category)]
+	log:start()
 	for id in pairs(res_keyitems) do
 		if res.key_items[id].category == category then
-			total = total + 1
-			local completion = false
-			if playerkeyitems[id] then
-				-- key item obtained
-				complete = complete + 1
-				completion = true
-			end
-			table.insert(output_list, util.list_item(nil, res.key_items[id][addon_lang], completion))
+			log:add(res.key_items[id][addon_lang], playerkeyitems[id] == true)
 		end
 	end
-	playertracker[util.cleanspaces(category)..'_completed'] = complete
-	playertracker[util.cleanspaces(category)..'_total'] = total
-	tab_logs[util.cleanspaces(category)] = {
-		name = tab_logs[util.cleanspaces(category)].name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_spells = function(spelltype, playerspells)
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs[spelltype]
+	log:start()
 	for id in spellids:it() do
-		local completion = false
 		if res.spells[id].type == spelltype then
-			total = total + 1
-			if (playerspells[id] == true) then
-				-- spell learned
-				complete = complete + 1
-				completion = true
-			end
-			table.insert(output_list, util.list_item(nil, res.spells[id][addon_lang], completion))
+			log:add(res.spells[id][addon_lang], playerspells[id] == true)
 		end
 	end
-	playertracker[spelltype..'_completed'] = complete
-	playertracker[spelltype..'_total'] = total
-	tab_logs[spelltype] = {
-		name = tab_logs[spelltype].name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_exp = function()
-	local jp_output_list = {}
-	local ml_output_list = {}
+	local jobpoints = tab_logs.jobpoints
+	local masterlevels = tab_logs.masterlevels
 	local total_merit_upgrades = 0
-	local jp_maxed = 0
-	local total_master_levels = 0
 	local highest_master_level = 0
 	local playerinfo = windower.ffxi.get_player()
 	-- merits points
@@ -1072,122 +1043,70 @@ log_exp = function()
 	end
 	playertracker.meritpoints_completed = total_merit_upgrades
 	-- job points
+	jobpoints:start()
 	if (type(playerinfo.job_points) == 'table') then
 		for job, jp in pairs(playerinfo.job_points) do
-			local completion = false
-			if jp.jp_spent >= 2100 then
-				completion = true
-				jp_maxed = jp_maxed + 1
-			end
-			table.insert(jp_output_list, util.list_item(nil, job..' '..jp.jp_spent..'/2100', completion))
+			jobpoints:add(job..' '..jp.jp_spent..'/2100', jp.jp_spent >= 2100)
 		end
 	end
-	playertracker.jobpoints_completed = jp_maxed
-	playertracker.jobpoints_total = 22
-	-- master levels
+	jobpoints.total = 22
+	jobpoints:save_counts()
+	-- master levels (completed = sum of all master levels)
+	masterlevels:start()
 	if (type(playerinfo.master_levels) == 'table') then
 		for job, level in pairs(playerinfo.master_levels) do
-			local completion = level == 50
-			total_master_levels = total_master_levels + level
-			table.insert(ml_output_list, util.list_item(nil, job..' '..level..'/50', completion))
+			masterlevels:add_points(job..' '..level..'/50', level, 50)
 			highest_master_level = math.max(highest_master_level, level)
 		end
 	end
-	playertracker.masterlevels_completed = total_master_levels
+	masterlevels.total = 1100
+	playertracker.masterlevels_completed = masterlevels.completed
 	playertracker.masterlevels_highest = highest_master_level
-	tab_logs.jobpoints = {
-		name = tab_logs.jobpoints.name,
-		completed = jp_maxed,
-		total = 22,
-		items = jp_output_list
-	}
-	tab_logs.masterlevels = {
-		name = tab_logs.masterlevels.name,
-		completed = total_master_levels,
-		total = 1100,
-		items = ml_output_list
-	}
 end
 
 log_corsairrolls = function(playerjobabilities)
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.CorsairRoll
+	log:start()
 	for id in corsairrollsids:it() do
-		local completion = false
-		total = total + 1
 		if playerjobabilities[id] == true then
+			-- roll learned, remember it for when the player is not on COR
 			menus_util.mark_talked('corsairrolls')
-		end
-		if (playerjobabilities[id] == true) or (playertracker.corsairrolls[tostring(id)] == true) then
-			-- roll learned
-			complete = complete + 1
 			playertracker.corsairrolls[tostring(id)] = true
-			completion = true
 		end
-		table.insert(output_list, util.list_item(nil, res.job_abilities[id][addon_lang], completion))
+		log:add(res.job_abilities[id][addon_lang], playertracker.corsairrolls[tostring(id)] == true)
 	end
-	playertracker.CorsairRoll_total = total
-	if complete > playertracker.CorsairRoll_completed then -- to avoid spam save()
-		playertracker.CorsairRoll_completed = complete
+	playertracker.CorsairRoll_total = log.total
+	if log.completed > playertracker.CorsairRoll_completed then -- to avoid spam save()
+		playertracker.CorsairRoll_completed = log.completed
 		playertracker:save()
 	end
-	tab_logs.CorsairRoll = {
-		name = tab_logs.CorsairRoll.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
 end
 
 log_combat_skills = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.combatskills
 	local detailtotal, detailcomplete = 0, 0
+	log:start()
 	for _, skill in pairs(res_combatskills) do
-		local xml_name_completed = util.cleanspaces(skill.en) .. '_completed'
-		local xml_name_total = util.cleanspaces(skill.en) .. '_total'
-		detailcomplete = detailcomplete + playertracker.combat_skills[xml_name_completed]
-		detailtotal = detailtotal + playertracker.combat_skills[xml_name_total]
-		total = total + 1
-		local completion = false
-		if playertracker.combat_skills[xml_name_completed] == playertracker.combat_skills[xml_name_total] then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.combat_skills[xml_name_completed], playertracker.combat_skills[xml_name_total]) .. skill[addon_lang], completion))
+		local skill_completed = playertracker.combat_skills[util.cleanspaces(skill.en) .. '_completed']
+		local skill_total = playertracker.combat_skills[util.cleanspaces(skill.en) .. '_total']
+		detailcomplete = detailcomplete + skill_completed
+		detailtotal = detailtotal + skill_total
+		log:add('[%d/%d] ':format(skill_completed, skill_total) .. skill[addon_lang], skill_completed == skill_total)
 	end
 	playertracker.combatskills_detailcompleted = detailcomplete
 	playertracker.combatskills_detailstotal = detailtotal
-	playertracker.combatskills_completed = complete
-	playertracker.combatskills_total = total
-	tab_logs.combatskills = {
-		name = tab_logs.combatskills.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_alteregopoints = function()
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.alter_ego_points
+	log:start()
+	-- counts are points, not rows
 	for id, alter_ego_point in pairs(res.alter_ego_points) do
-		local completion = false
-		total = total + alter_ego_point.max_level
-		complete = complete + playertracker.alter_ego_points[id]
-		if playertracker.alter_ego_points[id] == alter_ego_point.max_level then
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, '[%d/%d] ':format(playertracker.alter_ego_points[id], alter_ego_point.max_level) .. alter_ego_point[addon_lang], completion))
+		local points = playertracker.alter_ego_points[tostring(id)] or 0
+		log:add_points('[%d/%d] ':format(points, alter_ego_point.max_level) .. alter_ego_point[addon_lang], points, alter_ego_point.max_level)
 	end
-	playertracker.alter_ego_points_completed = complete
-	playertracker.alter_ego_points_total = total
-	tab_logs.alter_ego_points = {
-		name = tab_logs.alter_ego_points.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 is_naked = function()
@@ -1287,56 +1206,56 @@ windower.register_event('addon command', function(...)
 		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Ergon Locus', 261)..'-> Rienne in Western Adoulin')
 		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Emporox Goodness', 261)..'-> Emporox in Reisenjima')
 	elseif cmds.show:contains(arg[1]) then
-		trackermenusettings.visibility = true
+		addon_settings.visibility = true
 		subtabs_drawn = false
-		trackermenusettings:save()
+		addon_settings:save()
 		draw()
 		ui.menu:show()
 	elseif cmds.hide:contains(arg[1]) then
-		trackermenusettings.visibility = false
+		addon_settings.visibility = false
 		subtabs_drawn = false
-		trackermenusettings:save()
+		addon_settings:save()
 		ui.menu:hide()
 	elseif cmds.showcompleted:contains(arg[1]) then
-		trackermenusettings.showcompleted = not trackermenusettings.showcompleted
-		util.addon_log('showcompleted: '..tostring(trackermenusettings.showcompleted))
-		trackermenusettings:save()
+		addon_settings.showcompleted = not addon_settings.showcompleted
+		util.addon_log('showcompleted: '..tostring(addon_settings.showcompleted))
+		addon_settings:save()
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.showexcluded:contains(arg[1]) then
-		trackermenusettings.showexcluded = not trackermenusettings.showexcluded
+		addon_settings.showexcluded = not addon_settings.showexcluded
 		addon_setup()
-		util.addon_log('showexcluded: '..tostring(trackermenusettings.showexcluded))
-		trackermenusettings:save()
+		util.addon_log('showexcluded: '..tostring(addon_settings.showexcluded))
+		addon_settings:save()
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.checkindays:contains(arg[1]) then
-		trackermenusettings.checkins_days = math.max(0, tonumber(arg[2]) or 0)
-		trackermenusettings:save()
-		util.addon_log('checkins_days: '..trackermenusettings.checkins_days)
+		addon_settings.checkins_days = math.max(0, tonumber(arg[2]) or 0)
+		addon_settings:save()
+		util.addon_log('checkins_days: '..addon_settings.checkins_days)
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.save:contains(arg[1]) then
 		if playertracker.save then
 			playertracker:save()
 		end
-		trackermenusettings:save()
+		addon_settings:save()
 		util.addon_log('Saved')
 	elseif cmds.debug:contains(arg[1]) then
-		trackermenusettings.debug = not trackermenusettings.debug
-		util.addon_log('debug: '..tostring(trackermenusettings.debug))
-		trackermenusettings:save()
+		addon_settings.debug = not addon_settings.debug
+		util.addon_log('debug: '..tostring(addon_settings.debug))
+		addon_settings:save()
 	elseif cmds.copy:contains(arg[1]) then
-		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, trackermenusettings.showcompleted))
+		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, addon_settings.showcompleted))
 		windower.add_to_chat(100, 'Copy to clipboard')
 	elseif cmds.scale:contains(arg[1]) then
 		UI_SCALE 	= tonumber(arg[2]) or 1
 		subtabs_drawn = false
 		ui.menu:size(FONT_SIZE())
 		ui.menu:pad(PADDING())
-		trackermenusettings.ui_scale = UI_SCALE
-		trackermenusettings:save()
-		util.addon_log('UI Scale: '..trackermenusettings.ui_scale)
+		addon_settings.ui_scale = UI_SCALE
+		addon_settings:save()
+		util.addon_log('UI Scale: '..addon_settings.ui_scale)
 	elseif cmds.log:contains(arg[1]) then
 		local category = arg[2] and arg[2]:lower()
 		if category == 'main' or category == 'summary' then
@@ -1387,7 +1306,10 @@ end)
 addon_clear = function()
 	playertracker = table.copy(defaultplayertracker)
 	packetslog = table.copy(defaultpacketslog)
-	tab_logs = table.copy(defaulttab_logs)
+	tab_logs = {}
+	for key, log in pairs(defaulttab_logs) do
+		tab_logs[key] = TabLog.new(key, log.name, log.total)
+	end
 	player = nil
 	menus_util.reset_current_menu()
 	ui.menu:hide()
@@ -1433,7 +1355,7 @@ addon_init = function()
 	playertracker = config.load('data/'.. windower.ffxi.get_player().name .. '.xml', playertracker)
 	migrate_playertracker()
 	xichecklist_updatemenulogs()
-	if (trackermenusettings.visibility and player) then
+	if (addon_settings.visibility and player) then
 		ui.menu:show()
 	end
 end

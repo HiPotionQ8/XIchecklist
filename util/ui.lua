@@ -1,6 +1,6 @@
 texts = require('util/texts')
 -- UI CONSTANTS
-UI_SCALE				= tonumber(trackermenusettings.ui_scale) or 1
+UI_SCALE				= tonumber(addon_settings.ui_scale) or 1
 FONT_SIZE				= function() return 12 * UI_SCALE end
 SUBTAB_FONT_SIZE 		= function() return 0.8 * FONT_SIZE() end
 LINE_HEIGHT				= function() return 16 * UI_SCALE end
@@ -100,7 +100,7 @@ subtabs = T{}
 -- UI TEXT OBJECT
 ui = {}
 ui.menu = texts.new('', {
-    pos = { x = trackermenusettings.pos.x, y = trackermenusettings.pos.y },
+    pos = { x = addon_settings.pos.x, y = addon_settings.pos.y },
     text = {
         font = 'Arial',
         size = FONT_SIZE(),
@@ -133,11 +133,11 @@ ui.showcompleted = texts.new('', {
 		})
 ui.showcompleted:text('Show Completed')
 ui.showcompleted:register_event('left_click', function()
-	trackermenusettings.showcompleted = not trackermenusettings.showcompleted
-	util.addon_log('showcompleted: '..tostring(trackermenusettings.showcompleted))
-	trackermenusettings:save()
+	addon_settings.showcompleted = not addon_settings.showcompleted
+	util.addon_log('showcompleted: '..tostring(addon_settings.showcompleted))
+	addon_settings:save()
 	xichecklist_updatemenulogs()
-	if trackermenusettings.showcompleted then
+	if addon_settings.showcompleted then
 		ui.showcompleted:bg_color(UI_SUBTABBG_SELECTED.red, UI_SUBTABBG_SELECTED.green, UI_SUBTABBG_SELECTED.blue)
 		ui.showcompleted:bg_alpha(UI_SUBTABBG_SELECTED.alpha)
 	else
@@ -255,7 +255,7 @@ draw_subtabs = function()
 		for i, tab in pairs(tabs[active_tab].subtabs) do
 			tabs[active_tab].subtabs[i].button:pos(ui.menu:pos_x()+total_xextent, ui.menu:pos_y()+total_yextent)
 			local tabname = tabs[active_tab].subtabs[i].tab
-			tabs[active_tab].subtabs[i].button:text(defaulttab_logs[tabname].name .. ' (%d/%d)':format(tab_logs[tabname].completed, tab_logs[tabname].total))
+			tabs[active_tab].subtabs[i].button:text(tostring(tab_logs[tabname]))
 			tabs[active_tab].subtabs[i].button:visible(ui.menu:visible())
 			tabs[active_tab].subtabs[i].button:size(SUBTAB_FONT_SIZE())
 			tabs[active_tab].subtabs[i].button:pad(SUBTAB_PADDING())
@@ -284,7 +284,7 @@ draw_subtabs = function()
 	subtabs_height = (lines > 0 ) and total_yextent or 0
 	local menuexextent, menuyextent = ui.menu:extents()
 	local showcompletedxextent, showcompletedextent = ui.showcompleted:extents()
-	ui.showcompleted:pos(trackermenusettings.pos.x + menuexextent - showcompletedxextent, trackermenusettings.pos.y + menuyextent - showcompletedextent)
+	ui.showcompleted:pos(addon_settings.pos.x + menuexextent - showcompletedxextent, addon_settings.pos.y + menuyextent - showcompletedextent)
 	ui.showcompleted:visible(ui.menu:visible())
 end
 
@@ -351,7 +351,7 @@ append_header = function(tabindex, text, ...)
 end
 
 append_addonhelp = function(tabindex, text, condition)
-	if not (condition and trackermenusettings.showcompleted) then
+	if not (condition and addon_settings.showcompleted) then
 		append_items(tabs[tabindex].items, {util.list_item('Addon Help', '\\cs(235,0,0)'..text..'\\cr', condition)})
 	end
 end
@@ -382,7 +382,7 @@ end
 
 visible_items = function()
 	local items = tabs[active_tab].items
-	if not trackermenusettings.showcompleted then
+	if not addon_settings.showcompleted then
 		items = items:filter(function(item)
 			return item.completed == false
 		end)
@@ -417,10 +417,10 @@ draw = function()
 		end
 	end
 	ui.menu:text(text)
-	ui.menu:pos(trackermenusettings.pos.x, trackermenusettings.pos.y)
+	ui.menu:pos(addon_settings.pos.x, addon_settings.pos.y)
 	local menuexextent, menuyextent = ui.menu:extents()
 	local showcompletedxextent, showcompletedextent = ui.showcompleted:extents()
-	ui.showcompleted:pos(trackermenusettings.pos.x + menuexextent - showcompletedxextent, trackermenusettings.pos.y + menuyextent - showcompletedextent)
+	ui.showcompleted:pos(addon_settings.pos.x + menuexextent - showcompletedxextent, addon_settings.pos.y + menuyextent - showcompletedextent)
 	--ui.showcompleted:show()
 end
 
@@ -448,10 +448,10 @@ windower.register_event('mouse', function(type, x, y, delta, blocked)
 	local px, py = ui.menu:pos()
 	local count = math.max(1, visible_items():length())
 	-- save new UI pos if changed
-	if (px ~= trackermenusettings.pos.x) or (py ~= trackermenusettings.pos.y) then
-		trackermenusettings.pos.x = px
-		trackermenusettings.pos.y = py
-		trackermenusettings:save()
+	if (px ~= addon_settings.pos.x) or (py ~= addon_settings.pos.y) then
+		addon_settings.pos.x = px
+		addon_settings.pos.y = py
+		addon_settings:save()
 	end
 	-- mouse scroll up down
 	if delta and delta ~= 0 then

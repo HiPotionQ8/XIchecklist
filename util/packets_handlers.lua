@@ -54,41 +54,30 @@ log_quests = function(quest_type)
 		if not packetslog.quests.completed.campaign2 then return false end
 		packetslog.quests.completed[quest_type] = packetslog.quests.completed.campaign1 .. packetslog.quests.completed.campaign2
 	end
-    local complete,total = 0, 0
-	local output_list = {}
+	local log = tab_logs[quest_type]
+	local completed_bits = packetslog.quests.completed[quest_type]
+	local mutual_quests = quests_mutual_exclusive[quest_type]
+	log:start()
 	local ids = L(maps_story[quest_type]:keyset()):sort()
 	for id in ids:it() do
-		local mutualcompleted = false
-		local completion = false
-		if maps_story[quest_type][id] then
-			total = total + 1
-            if util.has_bit(packetslog.quests.completed[quest_type], id) then
-                complete = complete + 1
-				completion = true
-			else
-				if (quests_mutual_exclusive[quest_type] and quests_mutual_exclusive[quest_type][id]) then -- check if mutual quests involved
-					--total = total - quests_mutual_exclusive[quest_type]:length() + 1 -- avoid multiple counts
-					for alternative in pairs(quests_mutual_exclusive[quest_type]) do
-						if util.has_bit(packetslog.quests.completed[quest_type], alternative) then
-							total = total - 1 --reduce total if alternative mutually exclusive quest is completed
-							mutualcompleted = true
-						end
+		local quest = maps_story[quest_type][id]
+		if quest then
+			local completion = util.has_bit(completed_bits, id)
+			local alternative_completed = false
+			if not completion and mutual_quests and mutual_quests[id] then
+				for alternative in pairs(mutual_quests) do
+					if util.has_bit(completed_bits, alternative) then
+						alternative_completed = true
 					end
 				end
-            end
-			if (not mutualcompleted) then
-				table.insert(output_list, util.list_item(nil, maps_story[quest_type][id].name, completion, maps_story[quest_type][id].extra))
 			end
-        end
+			-- a mutually exclusive quest is not listed or counted when one of its alternatives is completed
+			if not alternative_completed then
+				log:add(quest.name, completion, quest.extra)
+			end
+		end
 	end
-	playertracker[quest_type..'_completed'] = complete
-	playertracker[quest_type..'_total'] = total
-	tab_logs[quest_type] = {
-		name = tab_logs[quest_type].name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_missions = function(mission_type, current_mission_id)
@@ -99,132 +88,64 @@ log_missions = function(mission_type, current_mission_id)
 	if current_mission_id < 0 then
 		current_mission_id = current_mission_id + 2147483648
 	end
-	local complete,total = 0, 0
-	local output_list = {}
+	local log = tab_logs[mission_type]
+	log:start()
 	local keys = L(maps_story[mission_type]:keyset()):sort()
 	for key in keys:it() do
-		total = total + 1
-		local completion = false
-		if (current_mission_id > maps_story[mission_type][key].id) then
-			completion = true
-			complete = complete + 1
-		end
-		table.insert(output_list, util.list_item(nil, maps_story[mission_type][key].name, completion))
+		local mission = maps_story[mission_type][key]
+		log:add(mission.name, current_mission_id > mission.id)
 	end
-	playertracker[mission_type..'_completed'] = complete
-	playertracker[mission_type..'_total'] = total
-	tab_logs[mission_type] = {
-		name = tab_logs[mission_type].name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_warps = function(warptype)
 	if not packetslog.warps_data then return end
 	local subdata = packetslog.warps_data:sub(unpack(warps_bytes[warptype]))
-	local total, complete = 0, 0
-	local output_list = {}
-	-- check for obtained warp
+	local log = tab_logs[warptype]
+	log:start()
 	for index, name in pairs(maps_warps[warptype]) do
-		total = total + 1
-		local completion = false
-		if util.has_bit(subdata, index) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(warptype, name, completion))
+		log:add(name, util.has_bit(subdata, index), nil, warptype)
 	end
-	playertracker[warptype..'_completed'] = complete
-	playertracker[warptype..'_total'] = total
-	tab_logs[warptype] = {
-		name = tab_logs[warptype].name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_visitedzones = function(data)
 	local subdata = data:sub(5, 52)
-	local total, complete = 0, 0
 	local zones_exclusion = S{0, 131} -- unknown and jail
-	local output_list = {}
+	local log = tab_logs.zones
+	log:start()
 	for _, zone in pairs(res.zones) do
-		total = total + 1
-		local completion = false
-		local name = zone.en
-		if zones_exclusion:contains(zone.id) then
-			total = total - 1
-		end
-		if util.has_bit(subdata, zone.id) and not zones_exclusion:contains(zone.id) then
-			complete = complete + 1
-			completion = true
-		end
 		if not zones_exclusion:contains(zone.id) then
+			local name = zone.en
 			if zone.id == 227 or zone.id == 228 then
 				name = zone.en .. ' (Pirates)'
 			end
-			table.insert(output_list, util.list_item(nil, name, completion))
+			log:add(name, util.has_bit(subdata, zone.id))
 		end
 	end
-	playertracker.zones_completed = complete
-	playertracker.zones_total = total
-	tab_logs.zones = {
-		name = tab_logs.zones.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
-log_unknownwarps = function(warptype) -- copy of log_warps, but avoiding counting this category in total checklist progress, until we figure out what they mean
+log_unknownwarps = function(warptype) -- like log_warps, but saved under other names so it's not counted in total checklist progress, until we figure out what they mean
 	if not packetslog.warps_data then return end
 	local subdata = packetslog.warps_data:sub(unpack(warps_bytes[warptype]))
-	local total, complete = 0, 0
-	local output_list = {}
-	-- check for obtained warp
+	local log = tab_logs[warptype]
+	log:start()
 	for index, name in pairs(maps_warps[warptype]) do
-		total = total + 1
-		local completion = false
-		if util.has_bit(subdata, index) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(warptype, name, completion))
+		log:add(name, util.has_bit(subdata, index), nil, warptype)
 	end
-	playertracker.unknownwarps_unlocked = complete
-	playertracker.unknownwarps_unlockable = total
-	tab_logs[warptype] = {
-		name = tab_logs[warptype].name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	playertracker.unknownwarps_unlocked = log.completed
+	playertracker.unknownwarps_unlockable = log.total
 end
 
 log_racejobinstincts = function(racejobinstincts)
 	if not racejobinstincts then return end
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.racejobinstincts
+	log:start()
 	for id in racejobinstinctsids:it() do
-		total = total + 1
-		local completion = false
-		if util.has_bit(racejobinstincts, id - 30474) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
+		log:add(res.items[id][addon_lang], util.has_bit(racejobinstincts, id - 30474))
 	end
-	playertracker.racejobinstincts_completed = complete
-	playertracker.racejobinstincts_total = total
-	tab_logs.racejobinstincts = {
-		name = tab_logs.racejobinstincts.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_monsterlevels = function()
@@ -235,160 +156,80 @@ log_monsterlevels = function()
 		monsterlevels = util.bytes_to_table(packetslog.monstrosity_levels[1] .. packetslog.monstrosity_levels[2])
 	end
 	if not monsterlevels then return end
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.monsterlevels
+	log:start()
 	for id in monstrosity_speciesids:it() do
-		total = total + 1
-		local completion = false
-		complete = complete + math.floor(monsterlevels[id] / 99)
-		completion = monsterlevels[id] == 99
-		table.insert(output_list, util.list_item(nil, 'Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id][addon_lang], completion)) -- add monster
+		log:add('Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id][addon_lang], monsterlevels[id] == 99)
 	end
-	playertracker.monsterlevels_completed = complete
-	playertracker.monsterlevels_total = total
-	tab_logs.monsterlevels = {
-		name = tab_logs.monsterlevels.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_variants = function(variants_bitfield)
 	if not variants_bitfield then return end
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.monstervariants
+	log:start()
 	for id in monstrosity_variantsids:it() do
-		total = total + 1
-		local completion = false
-		if util.has_bit(variants_bitfield, (id - 256)) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.monstrosity[id][addon_lang], completion))
+		log:add(res.monstrosity[id][addon_lang], util.has_bit(variants_bitfield, (id - 256)))
 	end
-	playertracker.monstervariants_completed = complete
-	playertracker.monstervariants_total = total
-	tab_logs.monstervariants = {
-		name = tab_logs.monstervariants.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_monsterinstincts = function(monsterinstincts)
 	if not monsterinstincts then return end
-	local output_list = {}
-	--local instincts_unlocks = util.twobits_to_table(monsterinstincts)
-	local total, complete = 0, 0
+	local log = tab_logs.monsterinstincts
+	log:start()
 	for id in monstrosity_speciesids:it() do
-		total = total + 3
 		for instinct_index = 1, 3 do -- loop 1 to 3 for 3 tiers
-			local completion = false
-			if (monsterinstincts[id + 1] >= instinct_index) then -- +1 because the table starts with monster index 0
-				complete = complete + 1
-				completion = true
-			end
-			table.insert(output_list, util.list_item(nil, res.items[(id * 3) + 0x7400 + instinct_index - 1][addon_lang], completion))
+			-- +1 because the table starts with monster index 0
+			log:add(res.items[(id * 3) + 0x7400 + instinct_index - 1][addon_lang], monsterinstincts[id + 1] >= instinct_index)
 		end
 	end
-	playertracker.monsterinstincts_completed = complete
-	playertracker.monsterinstincts_total = total
-	tab_logs.monsterinstincts = {
-		name = tab_logs.monsterinstincts.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_roe = function(roe_data)
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.roe
 	local roe_shields = {
 		["Guild Master's Request 1"] = {2168, 2172, 2176, 2180, 2184, 2188, 2192, 2196},
 		["Guild Master's Request 2"] = {2169, 2173, 2177, 2181, 2185, 2189, 2193, 2197},
 		["Guild Master's Request 3"] = {2170, 2174, 2178, 2182, 2186, 2190, 2194, 2198},
 		["Guild Master's Request 4"] = {2171, 2175, 2179, 2183, 2187, 2191, 2195, 2199},
 	}
+	log:start()
 	for id in roeids:it() do
-		total = total + 1
-		local completion = false
-		if util.has_bit(roe_data, id) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.roe_objectives[id][addon_lang], completion))
+		log:add(res.roe_objectives[id][addon_lang], util.has_bit(roe_data, id))
 	end
-	-- do only crafting shields
+	-- do only crafting shields: a tier is completed when any of its objectives is
 	for guildmaster_request_tier, roelist in pairs(roe_shields) do
-		total = total + 1
-		local tiercomplete = 0
 		local completion = false
 		for _, id in pairs(roelist) do
 			if util.has_bit(roe_data, id) then
-				tiercomplete = 1
 				completion = true
 			end
 		end
-		complete = complete + tiercomplete
-		table.insert(output_list, util.list_item(nil, guildmaster_request_tier, completion))
+		log:add(guildmaster_request_tier, completion)
 	end
-	playertracker.roe_completed = complete
-	playertracker.roe_total = total
-	tab_logs.roe = {
-		name = tab_logs.roe.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_mmmvouchers = function(bitfield)
 	if not bitfield then return end
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.mmmvouchers
+	log:start()
 	for id in mmmvouchersids:it() do
-		total = total + 1
-		local completion = false
-		if util.has_bit(bitfield, id - 28736) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
+		log:add(res.items[id][addon_lang], util.has_bit(bitfield, id - 28736))
 	end
-	playertracker.mmmvouchers_completed = complete
-	playertracker.mmmvouchers_total = total
-	tab_logs.mmmvouchers = {
-		name = tab_logs.mmmvouchers.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 log_mmmrunes = function(bitfield)
 	if not bitfield then return end
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.mmmrunes
+	log:start()
 	for id in mmmrunesids:it() do
-		total = total + 1
-		local completion = false
-		if util.has_bit(bitfield, id - 28800) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
+		log:add(res.items[id][addon_lang], util.has_bit(bitfield, id - 28800))
 	end
-	playertracker.mmmrunes_completed = complete
-	playertracker.mmmrunes_total = total
-	tab_logs.mmmrunes = {
-		name = tab_logs.mmmrunes.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
 
 update_pupattachments = function(data)
@@ -410,43 +251,18 @@ update_pupattachments = function(data)
 end
 
 log_pupattachments = function()
-	local output_list = {}
-	local total, obtained = 0, 0
+	local log = tab_logs.pupattachments
+	log:start()
 	for id in pupattachmentsids:it() do
-		local completion = false
-		total = total + 1
-		if playertracker.pup_attachments[tostring(id)] == true then
-			obtained = obtained + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
+		log:add(res.items[id][addon_lang], playertracker.pup_attachments[tostring(id)] == true)
 	end
-	tab_logs.pupattachments = {
-		name = tab_logs.pupattachments.name,
-		completed = obtained,
-		total = total,
-		items = output_list
-	}
 end
 
 log_celestite = function(bitfield)
-	local output_list = {}
-	local total, complete = 0, 0
+	local log = tab_logs.celestite
+	log:start()
 	for id in celestiteids:it() do
-		total = total + 1
-		local completion = false
-		if util.has_bit(bitfield, id - 29424) then
-			complete = complete + 1
-			completion = true
-		end
-		table.insert(output_list, util.list_item(nil, res.items[id][addon_lang], completion))
+		log:add(res.items[id][addon_lang], util.has_bit(bitfield, id - 29424))
 	end
-	playertracker.celestite_completed = complete
-	playertracker.celestite_total = total
-	tab_logs.celestite = {
-		name = tab_logs.celestite.name,
-		completed = complete,
-		total = total,
-		items = output_list
-	}
+	log:save_counts()
 end
