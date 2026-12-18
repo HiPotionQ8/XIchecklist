@@ -1,25 +1,25 @@
 -- titles npcs & menus credited to kaytekat @ github
 return {
 	outposts = {
-		[0] = 'The Ronfaure Region',
-		[1] = 'The Zulkheim Region',
-		[2] = 'The Norvallen Region',
-		[3] = 'The Gustaberg Region',
-		[4] = 'The Derfland Region',
-		[5] = 'The Sarutabaruta Region',
-		[6] = 'The Kolshushu Region',
-		[7] = 'The Aragoneu Region',
-		[8] = 'The Fauregandi Region',
-		[9] = 'The Valdeaunia Region',
-		[10] = 'Qufim Island',
-		[11] = "The Li'Telor Region",
-		[12] = 'The Kuzotz Region',
-		[13] = 'The Vollbow Region',
-		[14] = 'The Elshimo Lowlands Region',
-		[15] = 'The Elshimo Uplands Region',
-		--[16] = "Tu'Lia",
-		--[17] = 'Movapolos',
-		[18] = 'The Tavnazian Archipelago',
+		[0] = 4, -- The Ronfaure Region
+		[1] = 5, -- The Zulkheim Region
+		[2] = 6, -- The Norvallen Region
+		[3] = 7, -- The Gustaberg Region
+		[4] = 8, -- The Derfland Region
+		[5] = 9, -- The Sarutabaruta Region
+		[6] = 10, -- The Kolshushu Region
+		[7] = 11, -- The Aragoneu Region
+		[8] = 12, -- The Fauregandi Region
+		[9] = 13, -- The Valdeaunia Region
+		[10] = 14, -- Qufim Island
+		[11] = 15, -- The Li'Telor Region
+		[12] = 16, -- The Kuzotz Region
+		[13] = 17, -- The Vollbow Region
+		[14] = 18, -- The Elshimo Lowlands Region
+		[15] = 19, -- The Elshimo Uplands Region
+		--[16] = 20, -- Tu'Lia
+		--[17] = 22, -- Movalpolos
+		[18] = 24, -- The Tavnazian Archipelago
 	},
 	protowaypoints = {
 		[0] = 243, -- Ru'Lude Gardens

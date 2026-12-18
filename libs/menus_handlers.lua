@@ -6,7 +6,7 @@ local titles_howtoobtain = require('../maps/titles_howtoobtain')
 local Unlocks = require('libs/unlocks')
 
 local unlocks = {
-	outposts = Unlocks.new('outposts', function(id) return menumaps.outposts[id] end, 'outposts_unlocks'),
+	outposts = Unlocks.new('outposts', function(id) return res.regions[menumaps.outposts[id]][addon_lang] end, 'outposts_unlocks'),
 	protowaypoints = Unlocks.new('protowaypoints', function(id) return res.zones[menumaps.protowaypoints[id]][addon_lang] end, 'protowaypoints_unlocks'),
 	fishes = Unlocks.new('fishes', function(id) return res.items[id][addon_lang] end, 'fishes_caught'),
 	titles = Unlocks.new('titles', function(id) return res.titles[id][addon_lang] end, 'titles'),
@@ -89,8 +89,8 @@ end
 menus_util.log_outposts = function()
 	local log = tab_logs.outposts
 	log:start()
-	for key, name in pairs(menumaps.outposts) do
-		log:add(name, unlocks.outposts:has(key))
+	for key, region_id in pairs(menumaps.outposts) do
+		log:add(res.regions[region_id][addon_lang], unlocks.outposts:has(key))
 	end
 	log:save_counts()
 end
