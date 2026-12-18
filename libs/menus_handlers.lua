@@ -201,12 +201,13 @@ menus_util.handle_atmacitenpc = function(parseddata)
 	local atmacite_levels = util.fourbits_to_table(parseddata['Menu Parameters'])
 	local playerkeyitems = windower.ffxi.get_key_items()
 	if (menu_current._unknown1 == 0 and menu_current['Option Index'] == 2) then
-		for key, atmacite in pairs(menumaps.atmacite) do
-			if (table.find(playerkeyitems, atmacite.id)) then
+		for key, keyitem_id in pairs(menumaps.atmacite) do
+			if (table.find(playerkeyitems, keyitem_id)) then
+				local name = res.key_items[keyitem_id][addon_lang]
 				if (playertracker.atmacite_levels[tostring(key)] == nil) then
-					util.addon_log('Atmacite added: Lv'..atmacite_levels[key].. ' ' .. atmacite.en)
+					util.addon_log('Atmacite added: Lv'..atmacite_levels[key].. ' ' .. name)
 				elseif (atmacite_levels[key] > playertracker.atmacite_levels[tostring(key)]) then
-					util.addon_log('Atmacite Updated: Lv'..atmacite_levels[key].. ' ' .. atmacite.en)
+					util.addon_log('Atmacite Updated: Lv'..atmacite_levels[key].. ' ' .. name)
 				end
 				playertracker.atmacite_levels[tostring(key)] = atmacite_levels[key]
 			end
@@ -220,9 +221,9 @@ menus_util.log_atmacitelevels = function()
 	local log = tab_logs.atmacite
 	log:start()
 	-- completed = sum of all atmacite levels
-	for key, atmacite in pairs(menumaps.atmacite) do
+	for key, keyitem_id in pairs(menumaps.atmacite) do
 		local level = playertracker.atmacite_levels[tostring(key)] or 0
-		log:add_points('Lv. ('..level..'/15) ' .. atmacite.en, level, 15)
+		log:add_points('Lv. ('..level..'/15) ' .. res.key_items[keyitem_id][addon_lang], level, 15)
 	end
 	log.total = 600
 	playertracker.atmacite_completed = log.completed

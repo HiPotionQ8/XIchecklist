@@ -145,46 +145,46 @@ return {
 		},
 	},
 	atmacite = {
-		[1] = {id=1806, en="Atmacite of Devotion"},
-		[2] = {id=1807, en="Atmacite of Persistence"},
-		[3] = {id=1808, en="Atmacite of Eminence"},
-		[4] = {id=1809, en="Atmacite of Onslaught"},
-		[5] = {id=1810, en="Atmacite of Incursion"},
-		[6] = {id=1811, en="Atmacite of Enticement"},
-		[7] = {id=1812, en="Atmacite of Destruction"},
-		[8] = {id=1813, en="Atmacite of Temperance"},
-		[9] = {id=1814, en="Atmacite of Discipline"},
-		[10] = {id=1815, en="Atmacite of Coercion"},
-		[11] = {id=1816, en="Atmacite of Finesse"},
-		[12] = {id=1817, en="Atmacite of Latitude"},
-		[13] = {id=1818, en="Atmacite of Mysticism"},
-		[14] = {id=1819, en="Atmacite of Rapidity"},
-		[15] = {id=1820, en="Atmacite of Preparedness"},
-		[16] = {id=1821, en="Atmacite of Deluges"},
-		[17] = {id=1822, en="Atmacite of Unity"},
-		[18] = {id=1823, en="Atmacite of Exhortation"},
-		[19] = {id=1824, en="Atmacite of Skyblaze"},
-		[20] = {id=1825, en="Atmacite of the Slayer"},
-		[21] = {id=1826, en="Atmacite of the Adamant"},
-		[22] = {id=1827, en="Atmacite of the Valiant"},
-		[23] = {id=1828, en="Atmacite of the Shrewd"},
-		[24] = {id=1829, en="Atmacite of the Vanguard"},
-		[25] = {id=1830, en="Atmacite of Assailment"},
-		[26] = {id=1831, en="Atmacite of Cataphract"},
-		[27] = {id=1832, en="Atmacite of the Parapet"},
-		[28] = {id=1833, en="Atmacite of Imperium"},
-		[29] = {id=1834, en="Atmacite of the Solipsist"},
-		[30] = {id=1835, en="Atmacite of Provenance"},
-		[31] = {id=1836, en="Atmacite of Dark Designs"},
-		[32] = {id=1837, en="Atmacite of the Forager"},
-		[33] = {id=1838, en="Atmacite of Glaciers"},
-		[34] = {id=1839, en="Atmacite of Affinity"},
-		[35] = {id=1840, en="Atmacite of the Depths"},
-		[36] = {id=1841, en="Atmacite of the Assassin"},
-		[37] = {id=1842, en="Atmacite of Aplomb"},
-		[38] = {id=1843, en="Atmacite of the Tropics"},
-		[39] = {id=1844, en="Atmacite of Curses"},
-		[40] = {id=1845, en="Atmacite of Preservation"},
+		[1] = 1806, -- Atmacite of Devotion
+		[2] = 1807, -- Atmacite of Persistence
+		[3] = 1808, -- Atmacite of Eminence
+		[4] = 1809, -- Atmacite of Onslaught
+		[5] = 1810, -- Atmacite of Incursion
+		[6] = 1811, -- Atmacite of Enticement
+		[7] = 1812, -- Atmacite of Destruction
+		[8] = 1813, -- Atmacite of Temperance
+		[9] = 1814, -- Atmacite of Discipline
+		[10] = 1815, -- Atmacite of Coercion
+		[11] = 1816, -- Atmacite of Finesse
+		[12] = 1817, -- Atmacite of Latitude
+		[13] = 1818, -- Atmacite of Mysticism
+		[14] = 1819, -- Atmacite of Rapidity
+		[15] = 1820, -- Atmacite of Preparedness
+		[16] = 1821, -- Atmacite of Deluges
+		[17] = 1822, -- Atmacite of Unity
+		[18] = 1823, -- Atmacite of Exhortation
+		[19] = 1824, -- Atmacite of Skyblaze
+		[20] = 1825, -- Atmacite of the Slayer
+		[21] = 1826, -- Atmacite of the Adamant
+		[22] = 1827, -- Atmacite of the Valiant
+		[23] = 1828, -- Atmacite of the Shrewd
+		[24] = 1829, -- Atmacite of the Vanguard
+		[25] = 1830, -- Atmacite of Assailment
+		[26] = 1831, -- Atmacite of Cataphract
+		[27] = 1832, -- Atmacite of the Parapet
+		[28] = 1833, -- Atmacite of Imperium
+		[29] = 1834, -- Atmacite of the Solipsist
+		[30] = 1835, -- Atmacite of Provenance
+		[31] = 1836, -- Atmacite of Dark Designs
+		[32] = 1837, -- Atmacite of the Forager
+		[33] = 1838, -- Atmacite of Glaciers
+		[34] = 1839, -- Atmacite of Affinity
+		[35] = 1840, -- Atmacite of the Depths
+		[36] = 1841, -- Atmacite of the Assassin
+		[37] = 1842, -- Atmacite of Aplomb
+		[38] = 1843, -- Atmacite of the Tropics
+		[39] = 1844, -- Atmacite of Curses
+		[40] = 1845, -- Atmacite of Preservation
 	},
 	titlesnpc_menu = {
 		["Moozo-Koozo"] = {
