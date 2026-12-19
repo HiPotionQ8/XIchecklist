@@ -35,7 +35,7 @@ tabs = {
         name = 'Story',
         items = L{},
 		button = {},
-		tabs = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'assaults', 'ahturhganmissions', 'campaign', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions', 'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abyssea', 'adoulin', 'coalition'},
+		tabs = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'assaults', 'ahturhganmissions', 'campaign', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions', 'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abysseaquests', 'adoulin', 'coalition'},
     },
 	{
         name = 'Other Content',
@@ -91,7 +91,7 @@ tabs = {
         name = 'Check-ins',
         items = L{},
 		button = {},
-		tabs = {'checkins'},
+		tabs = {'checkins', 'timeline'},
     },
 }
 

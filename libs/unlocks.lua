@@ -1,7 +1,8 @@
 -- One group of saved unlocks, like outposts, fishes or titles: player_checklist[key][tostring(id)] = true
--- Create with Unlocks.new(), then use unlocks:add(id) when a menu shows it and unlocks:has(id) when listing
+-- Create with Unlocks.new(), then use unlocks:add(id) when a menu shows it, unlocks:remove(id) when a menu shows it's gone,
+-- and unlocks:has(id) when listing
 
-local util = require('libs/util')
+local timeline = require('libs/timeline')
 
 local Unlocks = {}
 Unlocks.__index = Unlocks
@@ -37,7 +38,18 @@ Unlocks.add = function(self, id)
 		return false
 	end
 	self:saved()[tostring(id)] = true
-	util.addon_log(defaulttab_logs[self.tab].name .. ': ' .. self.name_of(id) .. ' added')
+	timeline.new_item(defaulttab_logs[self.tab].name, self.name_of(id), 'added')
+	return true
+end
+
+-- un-save the unlock and log it in chat, returns true when it was saved
+Unlocks.remove = function(self, id)
+	if not self:has(id) then
+		return false
+	end
+	-- false and not nil: the config lib keeps a key it has saved, a nil would be true again on the next load
+	self:saved()[tostring(id)] = false
+	timeline.new_item(defaulttab_logs[self.tab].name, self.name_of(id), 'removed')
 	return true
 end
 

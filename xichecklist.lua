@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.25.2'
+_addon.version  = '0.26.0'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -20,6 +20,9 @@ addon_settings.showcompleted = false -- true = display completed items listed in
 addon_settings.showexcluded = false -- true = display excluded Titles and Crafting shield KIs
 addon_settings.checkins_days = 0 -- 0 = talking to an NPC once is enough; N = NPC is due again after N days
 addon_settings.debug = false -- true = log update errors in chat
+addon_settings.announce_new_items = true -- true = chat line when an item is newly completed, added or removed, or a level goes up
+addon_settings.enable_timeline = true -- true = save newly completed, added or removed items with their time, for the Timeline tab
+addon_settings.timeline_master_level_step = 5 -- a master level goes in the timeline every 5 levels and at 50, 0 = only at 50
 --addon_settings.language = "en" -- "en" or "ja"
 
 
@@ -79,8 +82,8 @@ default_player_checklist = {
 	outlands_total = 0,
 	other_completed = 0,
 	other_total = 0,
-	abyssea_completed = 0,
-	abyssea_total = 0,
+	abysseaquests_completed = 0,
+	abysseaquests_total = 0,
 	adoulin_completed = 0,
 	adoulin_total = 0,
 	coalition_completed = 0,
@@ -329,7 +332,9 @@ default_player_checklist = {
 	--
 	corsairrolls = {},
 	pup_attachments = {},
+	master_levels = {}, -- {job = master level}, to tell which job went up
 	talk_to_npc_time = {}, -- {npc key = os.time() of last visit}
+	packets = {}, -- {packet key = whole zone-in packet as hex text}, sent again on load so nothing waits for a zone change
 	talk_to_npc = {
 		outpostnpc = false,
 		chatnachoq = false,
@@ -376,17 +381,6 @@ default_player_checklist = {
 	},
 }
 
-defaultpacketslog = {
-	monstrosity_levels = {
-		[1] = nil,
-		[2] = nil,
-	},
-	--monstrosity_prestige = nil,
-	ROE_DATA = nil,
-	warps_data = nil,
-	quests = {completed = {}, current = {}},
-}
-
 defaulttab_logs = {
 	sandoriamissions = {name = 'San d\'Oria Missions', completed = 0, total = 0, items = {}},
 	bastokmissions = {name = 'Bastok Missions', completed = 0, total = 0, items = {}},
@@ -411,7 +405,7 @@ defaulttab_logs = {
 	crystalwar = {name = 'Crystal War Quests', completed = 0, total = 0, items = {}},
 	outlands = {name = 'Outlands Quests', completed = 0, total = 0, items = {}},
 	other = {name = 'Other Quests', completed = 0, total = 0, items = {}},
-	abyssea = {name = 'Abyssea Quests', completed = 0, total = 0, items = {}},
+	abysseaquests = {name = 'Abyssea Quests', completed = 0, total = 0, items = {}},
 	adoulin = {name = 'Adoulin Quests', completed = 0, total = 0, items = {}},
 	coalition = {name = 'Coalition Assignments', completed = 0, total = 0, items = {}},
 	atmacite = {name = 'Atmacite Levels', completed = 0, total = 600, items = {}},
@@ -472,6 +466,7 @@ defaulttab_logs = {
 	alter_ego_points = {name = 'Alter Ego Points', completed = 0, total = 0, items = {}},
 	wingskill = {name = 'Wing Skill', completed = 0, total = 100, items = {}},
 	checkins = {name = 'Check-ins', completed = 0, total = 0, items = {}},
+	timeline = {name = 'Timeline', completed = 0, total = 0, items = {}},
 }
 
 addonhelptext = {
@@ -555,12 +550,17 @@ addonhelptext = {
 	CorsairRoll = {
 		{'Change to \\cs(255,255,255)Corsair\\cr (main or sub job) once to register your rolls', 'corsairrolls'},
 	},
+	timeline = {
+		{'Enable timeline by \\cs(255,255,255)//xic timeline\\cr', nil, function() return addon_settings.enable_timeline == true end},
+	},
 }
 
 require('libs/ui')
 util = require('libs/util')
 local TabLog = require('libs/tab_log')
 local HelpLine = require('libs/help_line')
+local IncomingPacket = require('libs/incoming_packet')
+local timeline = require('libs/timeline')
 help_lines = HelpLine.convert_all(addonhelptext) -- every help line, for the Check-ins tab
 require('libs/packets_handlers')
 menus_util = require('libs/menus_handlers')
@@ -578,6 +578,7 @@ local cmds = {
 	checkindays = S{'checkindays'},
 	save = S{'save'},
 	debug = S{'debug'},
+	timeline = S{'timeline'},
 }
 
 addon_setup = function()
@@ -655,7 +656,7 @@ update_maintab = function()
 	append_maintab('zones')
 	append_maintab('Titles %d/%d', player_checklist.titles_completed, player_checklist.titles_total)
 	append_maintab('Missions %d/%d', (player_checklist.sandoriamissions_completed+player_checklist.bastokmissions_completed+player_checklist.windurstmissions_completed+player_checklist.zilartmissions_completed+player_checklist.copmissions_completed+player_checklist.ahturhganmissions_completed+player_checklist.assaults_completed+player_checklist.wotgmissions_completed+player_checklist.acpmissions_completed+player_checklist.mkdmissions_completed+player_checklist.asamissions_completed+player_checklist.soamissions_completed+player_checklist.rovmissions_completed+player_checklist.tvrmissions_completed+player_checklist.campaign_completed), (player_checklist.sandoriamissions_total+player_checklist.bastokmissions_total+player_checklist.windurstmissions_total+player_checklist.zilartmissions_total+player_checklist.copmissions_total+player_checklist.ahturhganmissions_total+player_checklist.assaults_total+player_checklist.wotgmissions_total+player_checklist.acpmissions_total+player_checklist.mkdmissions_total+player_checklist.asamissions_total+player_checklist.soamissions_total+player_checklist.rovmissions_total+player_checklist.tvrmissions_total+player_checklist.campaign_total))
-	append_maintab('Quests %d/%d', (player_checklist.bastok_completed+player_checklist.sandoria_completed+player_checklist.windurst_completed+player_checklist.jeuno_completed+player_checklist.ahturhgan_completed+player_checklist.crystalwar_completed+player_checklist.outlands_completed+player_checklist.other_completed+player_checklist.abyssea_completed+player_checklist.adoulin_completed+player_checklist.coalition_completed), (player_checklist.bastok_total+player_checklist.sandoria_total+player_checklist.windurst_total+player_checklist.jeuno_total+player_checklist.ahturhgan_total+player_checklist.crystalwar_total+player_checklist.outlands_total+player_checklist.other_total+player_checklist.abyssea_total+player_checklist.adoulin_total+player_checklist.coalition_total))
+	append_maintab('Quests %d/%d', (player_checklist.bastok_completed+player_checklist.sandoria_completed+player_checklist.windurst_completed+player_checklist.jeuno_completed+player_checklist.ahturhgan_completed+player_checklist.crystalwar_completed+player_checklist.outlands_completed+player_checklist.other_completed+player_checklist.abysseaquests_completed+player_checklist.adoulin_completed+player_checklist.coalition_completed), (player_checklist.bastok_total+player_checklist.sandoria_total+player_checklist.windurst_total+player_checklist.jeuno_total+player_checklist.ahturhgan_total+player_checklist.crystalwar_total+player_checklist.outlands_total+player_checklist.other_total+player_checklist.abysseaquests_total+player_checklist.adoulin_total+player_checklist.coalition_total))
 	append_maintab('Magic %d/%d', (player_checklist.WhiteMagic_completed+player_checklist.BlackMagic_completed+player_checklist.SummonerPact_completed+player_checklist.Ninjutsu_completed+player_checklist.BardSong_completed+player_checklist.BlueMagic_completed+player_checklist.Geomancy_completed+player_checklist.Trust_completed), (player_checklist.WhiteMagic_total+player_checklist.BlackMagic_total+player_checklist.SummonerPact_total+player_checklist.Ninjutsu_total+player_checklist.BardSong_total+player_checklist.BlueMagic_total+player_checklist.Geomancy_total+player_checklist.Trust_total))
 	append_maintab('Warps %d/%d', (player_checklist.homepoints_completed+player_checklist.survivalguides_completed+player_checklist.waypoints_completed+player_checklist.telepoints_completed+player_checklist.cavernousmaws_completed+player_checklist.lycopodium_completed+player_checklist.eschanportals_completed+player_checklist.outposts_completed+player_checklist.protowaypoints_completed+player_checklist.abysseaconflux_completed), (player_checklist.homepoints_total+player_checklist.survivalguides_total+player_checklist.waypoints_total+player_checklist.telepoints_total+player_checklist.cavernousmaws_total+player_checklist.lycopodium_total+player_checklist.eschanportals_total+player_checklist.outposts_total+player_checklist.protowaypoints_total+player_checklist.abysseaconflux_total))
 	
@@ -683,7 +684,7 @@ update_maintab = function()
 	append_maintab('outlands')
 	append_maintab('ahturhgan')
 	append_maintab('crystalwar')
-	append_maintab('abyssea')
+	append_maintab('abysseaquests')
 	append_maintab('adoulin')
 	append_maintab('coalition')
 	
@@ -761,77 +762,94 @@ update_maintab = function()
 	append_items(tabs[1].items, tab_logs.titles_by_content.items)
 end
 
-windower.register_event('incoming chunk', function(id, data, modified, injected, blocked)
-	if injected then return end
-	
-	if (id == 0x008) then
-		-- do visited zones
+local incoming_packets = {}
+
+-- visited zones
+incoming_packets[0x008] = IncomingPacket.new({
+	last_incoming = true,
+	handle = function(self, data)
+		self:remember('p008', data)
 		log_visitedzones(data)
-	elseif id == 0x00A then
+	end,
+})
+
+-- playtime
+incoming_packets[0x00A] = IncomingPacket.new({
+	handle = function(self, data)
 		local parseddata = packets.parse('incoming', data)
 		player_checklist.playtime = math.floor(parseddata['Abyssea Timestamp']/86400)
-	elseif id == 0x01B then
-		-- check current mastery rank
+	end,
+})
+
+-- mastery rank
+incoming_packets[0x01B] = IncomingPacket.new({
+	handle = function(self, data)
 		local parseddata = packets.parse('incoming', data)
-		if (parseddata['Mastery Rank'] > player_checklist.mastery_rank) then
-			if (player_checklist.mastery_rank > 0) then
-				util.addon_log('Mastery Rank increase: '..parseddata['Mastery Rank'])
+		local rank = parseddata['Mastery Rank']
+		if rank ~= player_checklist.mastery_rank then
+			-- the first rank seen is only saved
+			if player_checklist.mastery_rank > 0 then
+				timeline.changed('Mastery Rank', nil, player_checklist.mastery_rank, rank)
 			end
-			player_checklist.mastery_rank = parseddata['Mastery Rank']
-			player_checklist:save()
-		elseif (parseddata['Mastery Rank'] < player_checklist.mastery_rank) then
-			util.addon_log('Mastery Rank decrease: '..parseddata['Mastery Rank'])
-			player_checklist.mastery_rank = parseddata['Mastery Rank']
+			player_checklist.mastery_rank = rank
 			player_checklist:save()
 		end
 		player_checklist.mentor_rank_completed = parseddata['Mentor Icon']
-	elseif id == 0x044 then
-		-- PUP attachments
+	end,
+})
+
+-- PUP attachments
+incoming_packets[0x044] = IncomingPacket.new({
+	handle = function(self, data)
 		local parseddata = packets.parse('incoming', data)
 		if parseddata.Job == 18 and not parseddata.Subjob then -- if PUP main
 			update_pupattachments(data)
 		end
-	elseif id == 0x056 then
-		-- do quests
+	end,
+})
+
+-- quests and missions
+incoming_packets[0x056] = IncomingPacket.new({
+	handle = function(self, data)
 		local p = packets.parse('incoming', data)
 		local log = quest_logs[p.Type]
-		if log then
-			if (p.Type == 0x0080) then -- if Aht Urhgan Current Quests
-				packetslog.quests[log.type][log.area] = p['Current TOAU Quests']
-			elseif (p.Type == 0x00C0) then -- if Aht Urhgan Completed Quests / Assaults
-				packetslog.quests[log.type][log.area] = p['Completed TOAU Quests']
-				packetslog.quests.completed.assaults = p['Completed Assaults']
-				log_quests(log.area)
-				log_quests('assaults')
-			elseif (p.Type == 0x00D0) then -- if Nation, Zilart Completed Missions
-				packetslog.quests.completed.sandoriamissions = p['Completed San d\'Oria Missions']
-				packetslog.quests.completed.bastokmissions = p['Completed Bastok Missions']
-				packetslog.quests.completed.windurstmissions = p['Completed Windurst Missions']
-				packetslog.quests.completed.zilartmissions = p['Completed Zilart Missions']
-				log_quests('sandoriamissions')
-				log_quests('bastokmissions')
-				log_quests('windurstmissions')
-				log_quests('zilartmissions')
-			elseif (p.Type == 0x00D8) then -- if TOAU, WOTG Completed Missions
-				packetslog.quests.completed.ahturhganmissions = p['Completed TOAU Missions']
-				packetslog.quests.completed.wotgmissions = p['Completed WOTG Missions']
-				log_quests('ahturhganmissions')
-				log_quests('wotgmissions')
-			elseif (p.Type == 0xFFFE) then -- if TVR Current Missions
-				log_missions('tvrmissions', p['Current TVR Mission'])
-			elseif (p.Type == 0xFFFF) then -- if Other Current Missions
-				log_missions('copmissions', p['Current COP Mission'])
-				log_missions('acpmissions', p['Current ACP Mission'])
-				log_missions('mkdmissions', p['Current MKD Mission'])
-				log_missions('asamissions', p['Current ASA Mission'])
-				log_missions('soamissions', p['Current SOA Mission'])
-				log_missions('rovmissions', p['Current ROV Mission'])
-			else
-				packetslog.quests[log.type][log.area] = p['Quest Flags']
-				log_quests(log.area)
+		if not log then return end
+		self:remember(('p056_%04x'):format(p.Type), data)
+		if (p.Type == 0x00C0) then -- if Aht Urhgan Completed Quests / Assaults
+			log_quests(log.area, p['Completed TOAU Quests'])
+			log_quests('assaults', p['Completed Assaults'])
+		elseif (p.Type == 0x00D0) then -- if Nation, Zilart Completed Missions
+			log_quests('sandoriamissions', p['Completed San d\'Oria Missions'])
+			log_quests('bastokmissions', p['Completed Bastok Missions'])
+			log_quests('windurstmissions', p['Completed Windurst Missions'])
+			log_quests('zilartmissions', p['Completed Zilart Missions'])
+		elseif (p.Type == 0x00D8) then -- if TOAU, WOTG Completed Missions
+			log_quests('ahturhganmissions', p['Completed TOAU Missions'])
+			log_quests('wotgmissions', p['Completed WOTG Missions'])
+		elseif (p.Type == 0xFFFE) then -- if TVR Current Missions
+			log_missions('tvrmissions', p['Current TVR Mission'])
+		elseif (p.Type == 0xFFFF) then -- if Other Current Missions
+			log_missions('copmissions', p['Current COP Mission'])
+			log_missions('acpmissions', p['Current ACP Mission'])
+			log_missions('mkdmissions', p['Current MKD Mission'])
+			log_missions('asamissions', p['Current ASA Mission'])
+			log_missions('soamissions', p['Current SOA Mission'])
+			log_missions('rovmissions', p['Current ROV Mission'])
+		elseif (log.area == 'campaign1' or log.area == 'campaign2') then
+			-- Campaign Ops come in two packets, gather both first
+			self.state[log.area] = p['Quest Flags']
+			if self.state.campaign1 and self.state.campaign2 then
+				log_quests('campaign', self.state.campaign1 .. self.state.campaign2)
 			end
+		else
+			log_quests(log.area, p['Quest Flags'])
 		end
-    elseif id == 0x062 then
+	end,
+})
+
+-- crafting and combat skills
+incoming_packets[0x062] = IncomingPacket.new({
+	handle = function(self, data)
 		-- crafting skills
 		local p = packets.parse('incoming', data)
 		player_checklist.craftingskills_completed = p['Fishing Level']+p['Woodworking Level']+p['Smithing Level']+p['Goldsmithing Level']+p['Clothcraft Level']
@@ -842,89 +860,137 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 				local packet_name = skill.en .. ' Level'
 				local xml_name = util.cleanspaces(skill.en) .. '_completed'
 				if p[packet_name] > player_checklist.combat_skills[xml_name] then
-					util.addon_log(skill[addon_lang]..' Updated')
+					timeline.changed(defaulttab_logs.combatskills.name, skill[addon_lang], player_checklist.combat_skills[xml_name], p[packet_name])
 					player_checklist.combat_skills[xml_name] = p[packet_name]
 				end
 			end
 		end
-	elseif id == 0x063 then
+	end,
+})
+
+-- warps and monstrosity
+incoming_packets[0x063] = IncomingPacket.new({
+	handle = function(self, data)
 		local parseddata = packets.parse('incoming', data)
 		-- do warps
 		if (parseddata.Order == 6) then
-			packetslog.warps_data = data
-			log_warps('homepoints')
-			log_warps('survivalguides')
-			log_warps('waypoints')
-			log_warps('telepoints')
-			log_warps('cavernousmaws')
-			log_unknownwarps('unknownwarps')
-			log_warps('lycopodium')
-			log_warps('eschanportals')
+			self:remember('p063_6', data)
+			log_warps('homepoints', data)
+			log_warps('survivalguides', data)
+			log_warps('waypoints', data)
+			log_warps('telepoints', data)
+			log_warps('cavernousmaws', data)
+			log_unknownwarps('unknownwarps', data)
+			log_warps('lycopodium', data)
+			log_warps('eschanportals', data)
 		end
-		-- do monstrosity
+		-- do monstrosity, the levels come in two packets
 		if (parseddata.Order == 3) then
-			packetslog.monstrosity_levels[1] = parseddata['Monster Level Char field']
+			self:remember('p063_3', data)
+			self.state.levels1 = parseddata['Monster Level Char field']
 			local monsterinstincts = util.twobits_to_table(parseddata['Instinct Bitfield 1'])
-			--packetslog.monstrosity_prestige = parseddata['Prestige']
-			log_monsterlevels()
+			log_monsterlevels(self.state.levels1, self.state.levels2)
 			log_monsterinstincts(monsterinstincts)
 		end
 		if (parseddata.Order == 4) then
-			packetslog.monstrosity_levels[2] = data:sub(0x08+1, 0x87+1)
-			log_monsterlevels()
+			self:remember('p063_4', data)
+			self.state.levels2 = data:sub(0x08+1, 0x87+1)
+			log_monsterlevels(self.state.levels1, self.state.levels2)
 			log_variants(parseddata['Variants Bitfield'])
 			log_racejobinstincts(parseddata['Instinct Bitfield 3'])
 		end
-	elseif (id == 0x033) or (id == 0x034) then
-		-- handle npc menu
+	end,
+})
+
+-- npc menu
+incoming_packets[0x033] = IncomingPacket.new({
+	handle = function(self, data)
 		menus_util.handle_npc_menu(data)
 		xichecklist_updatemenulogs()
-	elseif id == 0x061 then
-		-- check player info (updated when opening menu)
+	end,
+})
+incoming_packets[0x034] = incoming_packets[0x033]
+
+-- player info (updated when opening menu)
+incoming_packets[0x061] = IncomingPacket.new({
+	handle = function(self, data)
 		local parseddata = packets.parse('incoming', data)
 		menus_util.add_title(parseddata.Title)
 		xichecklist_updatemenulogs()
-	elseif id == 0x05C then
+	end,
+})
+
+-- npc submenu
+incoming_packets[0x05C] = IncomingPacket.new({
+	handle = function(self, data)
 		if menu_current.npcindex then
 			menus_util.handle_npc_submenu(data)
 		end
 		xichecklist_updatemenulogs()
-	elseif id == 0x112 then
-		-- do RoE
-		packetslog.ROE_DATA = packetslog.ROE_DATA or {}
+	end,
+})
+
+-- RoE
+incoming_packets[0x112] = IncomingPacket.new({
+	handle = function(self, data)
+		self.state.parts = self.state.parts or {}
 		local parseddata = packets.parse('incoming', data)
+		self:remember('p112_' .. parseddata.Order, data)
 		-- the packet will be repeated four times, gather the data first
-		packetslog.ROE_DATA[parseddata.Order + 1] = parseddata['RoE Quest Bitfield']
-		if #packetslog.ROE_DATA == 4 then
-			local roe_data = ''
-			for _, roe_datum in ipairs(packetslog.ROE_DATA) do
-				roe_data = roe_data .. roe_datum
-			end
-			log_roe(roe_data)
+		self.state.parts[parseddata.Order + 1] = parseddata['RoE Quest Bitfield']
+		if #self.state.parts == 4 then
+			log_roe(table.concat(self.state.parts))
 		end
-	elseif id == 0x0AD then
-		-- do MMM
+	end,
+})
+
+-- MMM
+incoming_packets[0x0AD] = IncomingPacket.new({
+	last_incoming = true,
+	handle = function(self, data)
+		self:remember('p0ad', data)
 		log_mmmvouchers(data:sub(0x04+1, 0x0B+1))
 		log_mmmrunes(data:sub(0x0C+1, 0x4B+1))
-	elseif id == 0x052 then
-		-- clear npc menu
+	end,
+})
+
+-- clear npc menu
+incoming_packets[0x052] = IncomingPacket.new({
+	handle = function(self, data)
 		menus_util.reset_current_menu()
-	elseif id == 0x08E then
-		-- do Alter Ego Points
+	end,
+})
+
+-- Alter Ego Points
+incoming_packets[0x08E] = IncomingPacket.new({
+	last_incoming = true,
+	handle = function(self, data)
+		self:remember('p08e', data)
 		--local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
 		for id in pairs(res.alter_ego_points) do
 			player_checklist.alter_ego_points[tostring(id)] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
 		end
 		log_alteregopoints()
-	elseif id == 0x08F then
-		-- do Trust Celestite
+	end,
+})
+
+-- Trust Celestite
+incoming_packets[0x08F] = IncomingPacket.new({
+	last_incoming = true,
+	handle = function(self, data)
+		self:remember('p08f', data)
 		--local parseddata = packets.parse('incoming', data)
 		--log_celestite(parseddata['Owned']) -- commented until Rubenator PR
 		local owned = data:sub(5, 8)
 		log_celestite(owned)
-	else
-		return
-	end
+	end,
+})
+
+windower.register_event('incoming chunk', function(id, data, modified, injected, blocked)
+	if injected then return end
+	local packet = incoming_packets[id]
+	if not packet then return end
+	packet:receive(data)
 	throttled_update()
 end)
 
@@ -1003,6 +1069,8 @@ xichecklist_updatetabs = function()
 	log_pupattachments()
 	log_exp()
 	log_combat_skills()
+	timeline.log()
+	timeline.save()
 	
 	tab_logs.mmm_mazecount.completed = player_checklist.mmm_mazecount_completed
 	tab_logs.wingskill.completed = player_checklist.wingskill_completed
@@ -1056,9 +1124,22 @@ log_exp = function()
 	-- master levels (completed = sum of all master levels)
 	masterlevels:start()
 	if (type(playerinfo.master_levels) == 'table') then
+		local need_save = false
 		for job, level in pairs(playerinfo.master_levels) do
 			masterlevels:add_points(job..' '..level..'/50', level, 50)
 			highest_master_level = math.max(highest_master_level, level)
+			-- the first level seen for a job is only saved, after that every level up is announced
+			local saved_level = player_checklist.master_levels[tostring(job):lower()] or 0
+			if level > saved_level then
+				if saved_level > 0 then
+					timeline.changed(defaulttab_logs.masterlevels.name, job, saved_level, level, timeline.passed_step(saved_level, level, addon_settings.timeline_master_level_step, 50))
+				end
+				player_checklist.master_levels[tostring(job):lower()] = level
+				need_save = true
+			end
+		end
+		if need_save then
+			player_checklist:save()
 		end
 	end
 	masterlevels.total = 1100
@@ -1109,6 +1190,7 @@ log_alteregopoints = function()
 		log:add_points('[%d/%d] ':format(points, alter_ego_point.max_level) .. alter_ego_point[addon_lang], points, alter_ego_point.max_level)
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 is_naked = function()
@@ -1128,7 +1210,7 @@ end
 draw()
 
 -- //xic find
-local SKIP_FIND = S{'titles_by_content', 'titles_by_content_detailed'} -- duplicates of 'titles'
+local SKIP_FIND = S{'titles_by_content', 'titles_by_content_detailed', 'checkins', 'timeline'} -- duplicates of other tabs
 local FIND_MAX_RESULTS = 30
 
 local strip_colors = function(text)
@@ -1166,7 +1248,7 @@ local log_groups = {
 	fish = {'fishes'},
 	warps = {'homepoints', 'survivalguides', 'waypoints', 'outposts', 'protowaypoints', 'cavernousmaws', 'lycopodium', 'eschanportals'},
 	missions = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'ahturhganmissions', 'assaults', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions'},
-	quests = {'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abyssea', 'adoulin', 'coalition', 'campaign'},
+	quests = {'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abysseaquests', 'adoulin', 'coalition', 'campaign'},
 	sheol = {'sheola', 'sheolb', 'sheolc', 'sheolgaol'},
 }
 log_groups.odyssey = log_groups.sheol
@@ -1190,6 +1272,7 @@ windower.register_event('addon command', function(...)
 		windower.add_to_chat(161,'//xic log <category> to log in chat')
 		windower.add_to_chat(161,'//xic find <text> to search all categories')
 		windower.add_to_chat(161, '//xic checkindays <days> to remind rechecking NPCs after <days> days (0 = off)')
+		windower.add_to_chat(161, '//xic timeline to toggle saving new items to the Timeline tab on-off')
 		windower.add_to_chat(161, '//xic save to save your data now')
 		windower.add_to_chat(161,'==== ==== ==== ====')
 		windower.add_to_chat(161,'Require zoning to update Quests / Warps / Monstrosity / MMM')
@@ -1247,6 +1330,18 @@ windower.register_event('addon command', function(...)
 		addon_settings.debug = not addon_settings.debug
 		util.addon_log('debug: '..tostring(addon_settings.debug))
 		addon_settings:save()
+	elseif cmds.timeline:contains(arg[1]) then
+		if arg[2] == 'clear' then
+			timeline.clear()
+			util.addon_log('Timeline cleared')
+		else
+			addon_settings.enable_timeline = not addon_settings.enable_timeline
+			util.addon_log('enable_timeline: '..tostring(addon_settings.enable_timeline))
+			addon_settings:save()
+		end
+		xichecklist_updatemenulogs()
+		timeline.log()
+		draw()
 	elseif cmds.copy:contains(arg[1]) then
 		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, addon_settings.showcompleted))
 		windower.add_to_chat(100, 'Copy to clipboard')
@@ -1278,7 +1373,7 @@ windower.register_event('addon command', function(...)
 			windower.add_to_chat(160, 'Available categories: main summary titles titles_by_content roe monstrosity mmm meeble zones warps fish odyssey missions quests')
 			windower.add_to_chat(160, 'homepoints survivalguides waypoints telepoints cavernousmaws lycopodium eschanportals outposts protowaypoints atmacite vorseals ergonlocus emporox')
 			windower.add_to_chat(160, 'monsterlevels monstervariants racejobinstincts monsterinstincts mmmvouchers mmmrunes sheola sheolb sheolc sheolgaol')
-			windower.add_to_chat(160, 'sandoria bastok windurst jeuno ahturhgan crystalwar outlands other abyssea adoulin coalition campaign')
+			windower.add_to_chat(160, 'sandoria bastok windurst jeuno ahturhgan crystalwar outlands other abysseaquests adoulin coalition campaign')
 			windower.add_to_chat(160, 'sandoriamissions bastokmissions windurstmissions zilartmissions ahturhganmissions wotgmissions copmissions acpmissions mkdmissions asamissions soamissions rovmissions tvrmissions')
 		end
 	elseif cmds.find:contains(arg[1]) then
@@ -1307,7 +1402,11 @@ end)
 -- Init & Cleanup
 addon_clear = function()
 	player_checklist = table.copy(default_player_checklist)
-	packetslog = table.copy(defaultpacketslog)
+	for _, packet in pairs(incoming_packets) do
+		packet:reset()
+	end
+	IncomingPacket.changed = false
+	timeline.close()
 	tab_logs = {}
 	for key, log in pairs(defaulttab_logs) do
 		tab_logs[key] = TabLog.new(key, log.name, log.total)
@@ -1350,20 +1449,35 @@ migrate_player_checklist = function()
 	end
 end
 
-addon_init = function()
+-- on_load: true on addon (re)load, false on login
+addon_init = function(on_load)
 	addon_clear() -- clear on (re)load
 	player = windower.ffxi.get_player()
 	if not player then return end
 	player_checklist = config.load('data/'.. windower.ffxi.get_player().name .. '.xml', player_checklist)
 	migrate_player_checklist()
+	timeline.load(player.name)
+	-- no need to zone: send the saved zone-in packets again, then the newer ones Windower still has
+	IncomingPacket.replay(incoming_packets)
+	if on_load then
+		IncomingPacket.load_last(incoming_packets)
+	end
 	xichecklist_updatemenulogs()
 	if (addon_settings.visibility and player) then
 		ui.menu:show()
 	end
+	throttled_update()
 end
 
-windower.register_event('load', 'login', addon_init)
+windower.register_event('load', function()
+	addon_init(true)
+end)
+windower.register_event('login', function()
+	addon_init(false)
+end)
 windower.register_event('logout', addon_clear)
 windower.register_event('unload', function()
 	ui.menu:destroy()
+	IncomingPacket.save_changed()
+	timeline.close()
 end)
