@@ -5,6 +5,7 @@ local titlesexclusions = require('../maps/titles_exclusions')
 local titles_howtoobtain = require('../maps/titles_howtoobtain')
 local Unlocks = require('libs/unlocks')
 local MenuState = require('libs/menu_state')
+local timeline = require('libs/timeline')
 
 local unlocks = {
 	outposts = Unlocks.new('outposts', function(id) return res.regions[menumaps.outposts[id]][addon_lang] end, 'outposts_unlocks'),
@@ -60,6 +61,8 @@ menus_util.handle_op_warps = function(parseddata)
 	for key in pairs(menumaps.outposts) do
 		if (not util.has_bit(subdata, key + 5)) then -- +5 because mapping starts from 6th byte
 			unlocks.outposts:add(key)
+		else
+			unlocks.outposts:remove(key)
 		end
 	end
 	menus_util.mark_talked('outpostnpc')
@@ -78,10 +81,12 @@ end
 menus_util.handle_chatnachoq = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	local mazes = menu:unpack('I', 13)
-	player_checklist.mmm_mazecount_completed = mazes
+	if mazes ~= player_checklist.mmm_mazecount_completed then
+		timeline.changed(defaulttab_logs.mmm_mazecount.name, nil, player_checklist.mmm_mazecount_completed, mazes)
+		player_checklist.mmm_mazecount_completed = mazes
+	end
 	menus_util.mark_talked('chatnachoq')
 	player_checklist:save()
-	util.addon_log('Maze count: ' .. mazes)
 end
 
 menus_util.handle_protowaypoint = function(parseddata)
@@ -89,6 +94,8 @@ menus_util.handle_protowaypoint = function(parseddata)
 	for key in pairs(menumaps.protowaypoints) do
 		if (util.has_bit(menu, key)) then
 			unlocks.protowaypoints:add(key)
+		else
+			unlocks.protowaypoints:remove(key)
 		end
 	end
 	menus_util.mark_talked('protowaypoint')
@@ -126,6 +133,8 @@ menus_util.handle_sauromugueburrowsmenu = function(map_name, menu_parameters)
 	for id in pairs(burrowmap) do
 		if util.has_bit(menu_parameters, id) then
 			unlocks.meeble[map_name]:add(id)
+		else
+			unlocks.meeble[map_name]:remove(id)
 		end
 	end
 end
@@ -136,6 +145,8 @@ menus_util.handle_batalliaburrowsmenu = function(map_name, menu_parameters)
 	for id in pairs(burrowmap) do
 		if batallia_unlocks[id] == 3 then
 			unlocks.meeble[map_name]:add(id)
+		else
+			unlocks.meeble[map_name]:remove(id)
 		end
 	end
 end
@@ -144,8 +155,9 @@ menus_util.log_meeble_burrows = function()
 	local log = tab_logs.meebleburrows
 	log:start()
 	for zone, burrows in pairs(menumaps.meeble_burrows) do
+		local zone_name = zone:gsub('_', ' ')
 		for id, name in pairs(burrows) do
-			log:add(name, unlocks.meeble[zone]:has(id), nil, zone)
+			log:add(name, unlocks.meeble[zone]:has(id), zone_name, true)
 		end
 	end
 	log:save_counts()
@@ -157,6 +169,8 @@ menus_util.handle_katsunaga = function(parseddata)
 			if (id ~= false) then
 				if util.has_bit(parseddata['Menu Parameters'], flag) then
 					unlocks.fishes:add(id)
+				else
+					unlocks.fishes:remove(id)
 				end
 			end
 		end
@@ -185,9 +199,9 @@ menus_util.handle_atmacitenpc = function(parseddata)
 			if (table.find(playerkeyitems, keyitem_id)) then
 				local name = res.key_items[keyitem_id][addon_lang]
 				if (player_checklist.atmacite_levels[tostring(key)] == nil) then
-					util.addon_log('Atmacite added: Lv'..atmacite_levels[key].. ' ' .. name)
+					timeline.changed(defaulttab_logs.atmacite.name, name, nil, 'Lv'..atmacite_levels[key])
 				elseif (atmacite_levels[key] > player_checklist.atmacite_levels[tostring(key)]) then
-					util.addon_log('Atmacite Updated: Lv'..atmacite_levels[key].. ' ' .. name)
+					timeline.changed(defaulttab_logs.atmacite.name, name, 'Lv'..player_checklist.atmacite_levels[tostring(key)], 'Lv'..atmacite_levels[key])
 				end
 				player_checklist.atmacite_levels[tostring(key)] = atmacite_levels[key]
 			end
@@ -214,8 +228,8 @@ menus_util.handle_chocobostablenpc = function(parseddata)
 		local winglevel = string.byte(parseddata['Menu Parameters'], 5)
 		menus_util.mark_talked('chocobokid')
 		if (winglevel > player_checklist.wingskill_completed) then
+			timeline.changed(defaulttab_logs.wingskill.name, nil, player_checklist.wingskill_completed, winglevel)
 			player_checklist.wingskill_completed = winglevel
-			util.addon_log('Wing Skill updated: '..winglevel)
 		end
 		player_checklist:save()
 	end
@@ -231,6 +245,8 @@ menus_util.handle_titles_npc = function(parseddata, data)
 		for flag, id in ipairs(ids) do
 			if bit.band(category, bit.lshift(1, flag)) == 0 then
 				menus_util.add_title(id, true)
+			else
+				unlocks.titles:remove(id)
 			end
 		end
 	end
@@ -249,7 +265,7 @@ menus_util.log_titles = function()
 	log:start()
 	for id in titleids:it() do
 		local obtainmethod = titles_howtoobtain[res.titles[id].en] or ''
-		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), obtainmethod, 'Titles')
+		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), obtainmethod, true)
 	end
 	log:save_counts()
 end
@@ -317,9 +333,9 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 		for byteidx, name in pairs(menumaps.odyssey.gaol[menu_current['Option Index']]) do
 			local venglevel = bit.band(string.byte(parseddata['Menu Parameters'], byteidx), 0x1F) -- 5 bits are the veng level
 			if (not player_checklist.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)]) then
-				util.addon_log(name..' V'..venglevel..' Added')
+				timeline.changed(defaulttab_logs.sheolgaol.name, name, nil, 'V'..venglevel, venglevel > 0)
 			elseif (venglevel > player_checklist.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)]) then
-				util.addon_log(name..' V'..venglevel..' Updated')
+				timeline.changed(defaulttab_logs.sheolgaol.name, name, 'V'..player_checklist.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)], 'V'..venglevel)
 			end 
 			player_checklist.sheolgaol[tostring(menu_current['Option Index'])][tostring(byteidx)] = venglevel
 		end
@@ -369,9 +385,9 @@ menus_util.handle_vorseals_npc = function(parseddata)
 	if (parseddata['Menu ID'] == 9701) then -- initial interaction with NPC, no Option Index
 		for nibble, vorseal in pairs(menumaps.vorseals) do
 			if (player_checklist.vorseals[tostring(nibble)] == nil) then
-				util.addon_log('Vorseal added: ['..nibble_table[nibble]..'/'..vorseal.goal..'] '..vorseal.name)
+				timeline.changed(defaulttab_logs.vorseals.name, vorseal.name, nil, nibble_table[nibble]..'/'..vorseal.goal, nibble_table[nibble] > 0)
 			elseif (nibble_table[nibble] > player_checklist.vorseals[tostring(nibble)]) then
-				util.addon_log('Vorseal updated: ['..nibble_table[nibble]..'/'..vorseal.goal..'] '..vorseal.name)
+				timeline.changed(defaulttab_logs.vorseals.name, vorseal.name, player_checklist.vorseals[tostring(nibble)]..'/'..vorseal.goal, nibble_table[nibble]..'/'..vorseal.goal)
 			end
 			player_checklist.vorseals[tostring(nibble)] = nibble_table[nibble]
 		end
@@ -397,6 +413,8 @@ menus_util.handle_rienne = function(parseddata)
 	for idx in pairs(menumaps.ergonlocus) do
 		if util.has_bit(subdata, idx) then
 			unlocks.ergonlocus:add(idx)
+		else
+			unlocks.ergonlocus:remove(idx)
 		end
 	end
 	menus_util.mark_talked('ergonlocus')
@@ -417,6 +435,8 @@ menus_util.handle_emporox = function(parseddata)
 	for key in pairs(menumaps.emporox) do
 		if (util.has_bit(parseddata['Menu Parameters'], key)) then
 			unlocks.emporox:add(key)
+		else
+			unlocks.emporox:remove(key)
 		end
 	end
 	menus_util.mark_talked('emporox')
@@ -438,7 +458,7 @@ menus_util.handle_abyssea_conflux = function(parseddata)
 	for bit_index, conflux in pairs(menumaps.abysseaconflux_unlocks[zoneid]) do
 		if util.has_bit(parseddata['Menu Parameters'], bit_index) and not player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] then
 			player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] = true
-			util.addon_log(conflux..' Unlocked')
+			timeline.new_item(defaulttab_logs.abysseaconflux.name, res.zones[zoneid][addon_lang] .. ' ' .. conflux, 'added')
 		end
 	end
 	menus_util.mark_talked('veridicalconflux_'..zoneid)

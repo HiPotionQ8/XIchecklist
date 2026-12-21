@@ -5,12 +5,13 @@
 | `//xic help` | print help in chatlog |
 | `//xic hide` | hide the UI |
 | `//xic show` | show the UI |
-| `//xic scale <number>` | changes the scale of UI `defailt: 1`, eg: `//xic scale 0.75` |
+| `//xic scale <number>` | changes the scale of UI `default: 1`, eg: `//xic scale 0.75` |
 | `//xic showcompleted` | toggle show-completed-items on/off `Default:false` |
 | `//xic checkindays <days>` | in the Check-ins tab, mark NPCs as due again after `<days>` days since your last visit `Default:0` (off), eg: `//xic checkindays 30` |
+| `//xic timeline` | toggle the timeline on/off `Default:true`. When on, newly added or removed items are saved with their date and listed in the Timeline tab |
 | `//xic showexcluded` | toggle show hidden Titles and Crafting Shield KI on/off `Default:false` |
 | `//xic copy` | copy current tab to clipboard |
-| `//xic log <category>` | print <category> in chat log.<br>Example: `//xic log summary`<br>Available categories `main` `summary` `titles` `titles_by_content` `roe` `monstrosity` (`monsterlevels` `monstervariants` `racejobinstincts` `monsterinstincts`) `mmm` (`mmmvouchers` `mmmrunes`) `meeble` `zones` `warps` (`homepoints` `survivalguides` `waypoints` `telepoints` `cavernousmaws` `lycopodium` `eschanportals` `outposts` `protowaypoints`) `atmacite` `vorseals` `ergonlocus` `emporox` `fish` `odyssey` (`sheola` `sheolb` `sheolc` `sheolgaol`) `missions` `quests` (`sandoria` `bastok` `windurst` `jeuno` `ahturhgan` `assaults` `crystalwar` `outlands` `other` `abyssea` `adoulin` `coalition` `campaign` `sandoriamissions` `bastokmissions` `windurstmissions` `zilartmissions` `ahturhganmissions` `wotgmissions` `copmissions` `acpmissions` `mkdmissions` `asamissions` `soamissions` `rovmissions` `tvrmissions`)   |
+| `//xic log <category>` | print <category> in chat log.<br>Example: `//xic log summary`<br>Available categories `main` `summary` `titles` `titles_by_content` `roe` `monstrosity` (`monsterlevels` `monstervariants` `racejobinstincts` `monsterinstincts`) `mmm` (`mmmvouchers` `mmmrunes`) `meeble` `zones` `warps` (`homepoints` `survivalguides` `waypoints` `telepoints` `cavernousmaws` `lycopodium` `eschanportals` `outposts` `protowaypoints`) `atmacite` `vorseals` `ergonlocus` `emporox` `fish` `odyssey` (`sheola` `sheolb` `sheolc` `sheolgaol`) `missions` `quests` (`sandoria` `bastok` `windurst` `jeuno` `ahturhgan` `assaults` `crystalwar` `outlands` `other` `abysseaquests` `adoulin` `coalition` `campaign` `sandoriamissions` `bastokmissions` `windurstmissions` `zilartmissions` `ahturhganmissions` `wotgmissions` `copmissions` `acpmissions` `mkdmissions` `asamissions` `soamissions` `rovmissions` `tvrmissions`)   |
 | `//xic find <text>` | search every category, e.g. `//xic find cait sith` (alias: `search`) |
 
 The following are updated by talking to NPCs (some require opening certain menus)  
@@ -51,7 +52,7 @@ will be saved in config so only need to do it once (or when need to update)
 - Campaign Ops
 - Missions `(San d'Oria / Bastok / Windurst / Zilart / CoP / TOAU / Assaults / WOTG / ACP / MKD / ASA / SoA / RoV / TVR)`
 - Quests `(San d'Oria / Bastok / Windurst / Jeuno / Aht Urhgan / Crystal War / Outlands / Other / Abyssea / Adoulin / Coalition)`
-- Key items `(Permenant / Maps / Mounts / Claim Slips / Job KIs / Active Effects / Atmacite levels)`
+- Key items `(Permanent / Maps / Mounts / Claim Slips / Job KIs / Active Effects / Atmacite levels)`
 - Magic Spells `(White Magic / Black Magic / Summoner Pacts / Ninjutsu / Bard Songs / Blue Magic / Trusts)`
 - leveling related `(Merit / Job points / Master levels / Fishing Skill / Crafting Skill / Wing Skill / Alter Ego Points)`
 - Ergon Locus
@@ -61,7 +62,7 @@ will be saved in config so only need to do it once (or when need to update)
 
 ![screenshot](https://i.imgur.com/ckMMXEe.jpeg)
 
-the menu will only show missing items like quests,key items, spells, home points, suvivsal guides , waypoint etc
+the menu will only show missing items like quests,key items, spells, home points, survival guides , waypoint etc
 
 ![screenshot2](https://i.imgur.com/2UsoS9N.png)
 

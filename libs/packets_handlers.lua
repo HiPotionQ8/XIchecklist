@@ -16,8 +16,8 @@ local warps_bytes = {
 _G.quest_logs = {
     --[0x0070] = {type='current', area='other'},
     [0x00B0] = {type='completed', area='other'},
-    --[0x00E0] = {type='current', area='abyssea'},
-    [0x00E8] = {type='completed', area='abyssea'},
+    --[0x00E0] = {type='current', area='abysseaquests'},
+    [0x00E8] = {type='completed', area='abysseaquests'},
     --[0x00F0] = {type='current', area='adoulin'},
     [0x00F8] = {type='completed', area='adoulin'},
     --[0x0100] = {type='current', area='coalition'},
@@ -44,18 +44,9 @@ _G.quest_logs = {
 	[0xFFFF] = {type='current', area='currentothermissions'},
 }
 
-log_quests = function(quest_type)
-    if not packetslog.quests.completed[quest_type] then return false end
-	if (quest_type == 'campaign1' or quest_type == 'campaign2') then
-		quest_type = 'campaign'
-	end
-	if (quest_type == 'campaign') then
-		if not packetslog.quests.completed.campaign1 then return false end
-		if not packetslog.quests.completed.campaign2 then return false end
-		packetslog.quests.completed[quest_type] = packetslog.quests.completed.campaign1 .. packetslog.quests.completed.campaign2
-	end
+log_quests = function(quest_type, completed_bits)
+	if not completed_bits then return false end
 	local log = tab_logs[quest_type]
-	local completed_bits = packetslog.quests.completed[quest_type]
 	local mutual_quests = quests_mutual_exclusive[quest_type]
 	log:start()
 	local ids = L(maps_story[quest_type]:keyset()):sort()
@@ -78,6 +69,7 @@ log_quests = function(quest_type)
 		end
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 log_missions = function(mission_type, current_mission_id)
@@ -96,17 +88,19 @@ log_missions = function(mission_type, current_mission_id)
 		log:add(mission.name, current_mission_id > mission.id)
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
-log_warps = function(warptype)
-	if not packetslog.warps_data then return end
-	local subdata = packetslog.warps_data:sub(unpack(warps_bytes[warptype]))
+log_warps = function(warptype, warps_data)
+	if not warps_data then return end
+	local subdata = warps_data:sub(unpack(warps_bytes[warptype]))
 	local log = tab_logs[warptype]
 	log:start()
 	for index, name in pairs(maps_warps[warptype]) do
-		log:add(name, util.has_bit(subdata, index), nil, warptype)
+		log:add(name, util.has_bit(subdata, index))
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 log_visitedzones = function(data)
@@ -124,18 +118,20 @@ log_visitedzones = function(data)
 		end
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
-log_unknownwarps = function(warptype) -- like log_warps, but saved under other names so it's not counted in total checklist progress, until we figure out what they mean
-	if not packetslog.warps_data then return end
-	local subdata = packetslog.warps_data:sub(unpack(warps_bytes[warptype]))
+log_unknownwarps = function(warptype, warps_data) -- like log_warps, but saved under other names so it's not counted in total checklist progress, until we figure out what they mean
+	if not warps_data then return end
+	local subdata = warps_data:sub(unpack(warps_bytes[warptype]))
 	local log = tab_logs[warptype]
 	log:start()
 	for index, name in pairs(maps_warps[warptype]) do
-		log:add(name, util.has_bit(subdata, index), nil, warptype)
+		log:add(name, util.has_bit(subdata, index))
 	end
 	player_checklist.unknownwarps_unlocked = log.completed
 	player_checklist.unknownwarps_unlockable = log.total
+	log:announce_changes()
 end
 
 log_racejobinstincts = function(racejobinstincts)
@@ -146,22 +142,19 @@ log_racejobinstincts = function(racejobinstincts)
 		log:add(res.items[id][addon_lang], util.has_bit(racejobinstincts, id - 30474))
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
-log_monsterlevels = function()
-	local monsterlevels = nil
-	if not packetslog.monstrosity_levels[1] or not packetslog.monstrosity_levels[2] then 
-		return
-	else 
-		monsterlevels = util.bytes_to_table(packetslog.monstrosity_levels[1] .. packetslog.monstrosity_levels[2])
-	end
-	if not monsterlevels then return end
+log_monsterlevels = function(levels1, levels2)
+	if not levels1 or not levels2 then return end
+	local monsterlevels = util.bytes_to_table(levels1 .. levels2)
 	local log = tab_logs.monsterlevels
 	log:start()
 	for id in monstrosity_speciesids:it() do
 		log:add('Lv. ' .. monsterlevels[id] .. ' ' .. res.monstrosity[id][addon_lang], monsterlevels[id] == 99)
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 log_variants = function(variants_bitfield)
@@ -172,6 +165,7 @@ log_variants = function(variants_bitfield)
 		log:add(res.monstrosity[id][addon_lang], util.has_bit(variants_bitfield, (id - 256)))
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 log_monsterinstincts = function(monsterinstincts)
@@ -185,6 +179,7 @@ log_monsterinstincts = function(monsterinstincts)
 		end
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 log_roe = function(roe_data)
@@ -210,6 +205,7 @@ log_roe = function(roe_data)
 		log:add(guildmaster_request_tier, completion)
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 log_mmmvouchers = function(bitfield)
@@ -220,6 +216,7 @@ log_mmmvouchers = function(bitfield)
 		log:add(res.items[id][addon_lang], util.has_bit(bitfield, id - 28736))
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 log_mmmrunes = function(bitfield)
@@ -230,6 +227,7 @@ log_mmmrunes = function(bitfield)
 		log:add(res.items[id][addon_lang], util.has_bit(bitfield, id - 28800))
 	end
 	log:save_counts()
+	log:announce_changes()
 end
 
 update_pupattachments = function(data)
@@ -265,4 +263,5 @@ log_celestite = function(bitfield)
 		log:add(res.items[id][addon_lang], util.has_bit(bitfield, id - 29424))
 	end
 	log:save_counts()
+	log:announce_changes()
 end

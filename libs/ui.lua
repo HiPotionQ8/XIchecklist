@@ -35,7 +35,7 @@ tabs = {
         name = 'Story',
         items = L{},
 		button = {},
-		tabs = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'assaults', 'ahturhganmissions', 'campaign', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions', 'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abyssea', 'adoulin', 'coalition'},
+		tabs = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'assaults', 'ahturhganmissions', 'campaign', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions', 'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abysseaquests', 'adoulin', 'coalition'},
     },
 	{
         name = 'Other Content',
@@ -91,7 +91,7 @@ tabs = {
         name = 'Check-ins',
         items = L{},
 		button = {},
-		tabs = {'checkins'},
+		tabs = {'checkins', 'timeline'},
     },
 }
 
@@ -314,7 +314,7 @@ format_item = function(item)
 	local menucolor = item.completed and '(0,255,0)' or '(255,255,0)'
 	if item.obtainmethod ~= nil then
 		local obtainmethod = '\\cs(255,255,255)[' .. item.obtainmethod .. ']\\cr\\cs'..menucolor
-		if item.category == 'Titles' then
+		if item.obtainmethod_first then
 			text = obtainmethod..' '..text
 		else
 			text = text..' '..obtainmethod
@@ -329,30 +329,30 @@ append_maintab = function(text, ...)
 	if type(tab_logs[text]) == 'table' then
 		local completed, total = player_checklist[text..'_completed'], player_checklist[text..'_total']
 		local menulinecolor = (completed >= total) and '(0,255,0)' or '(255,255,0)'
-		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
+		tabs[1].items:append(util.list_item('\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
 		for _, help in ipairs(addonhelptext[text] or {}) do
 			append_addonhelp(1, help.text, help:is_done())
 		end
 	else
 		local args = {...}
 		local menulinecolor = (args[2] and args[1] >= args[2]) and '(0,255,0)' or '(255,255,0)'
-		tabs[1].items:append(util.list_item(nil, '\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
+		tabs[1].items:append(util.list_item('\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
 	end
 end
 
 append_header = function(tabindex, text, ...)
 	local args = {...}
-	local menulinecolor = (args[1]>=(args[2] or 0)) and '(0,255,0)' or '(255,255,255)'
+	local menulinecolor = (args[1] and args[1] >= (args[2] or 0)) and '(0,255,0)' or '(255,255,255)'
 	text = '==== '..text..' ===='
-	tabs[tabindex].items:append(util.list_item(nil, '\\cs'..menulinecolor..text:format(...)..'\\cr'))
+	tabs[tabindex].items:append(util.list_item('\\cs'..menulinecolor..text:format(...)..'\\cr'))
 	if args[2] == 0 then
-		tabs[tabindex].items:append(util.list_item(nil, '\\cs(235,0,0)You must zone to update.\\cr'))
+		tabs[tabindex].items:append(util.list_item('\\cs(235,0,0)You must zone to update.\\cr'))
 	end
 end
 
 append_addonhelp = function(tabindex, text, condition)
 	if not (condition and addon_settings.showcompleted) then
-		append_items(tabs[tabindex].items, {util.list_item('Addon Help', '\\cs(235,0,0)'..text..'\\cr', condition)})
+		append_items(tabs[tabindex].items, {util.list_item('\\cs(235,0,0)'..text..'\\cr', condition)})
 	end
 end
 
@@ -384,7 +384,7 @@ visible_items = function()
 	local items = tabs[active_tab].items
 	if not addon_settings.showcompleted then
 		items = items:filter(function(item)
-			return item.completed == false
+			return not item.completed
 		end)
 	end
 	return items
@@ -406,7 +406,7 @@ draw = function()
 	if count == 0 then
 		-- add active_tab helper text here
 		--items = {'\\cs(128,128,128)Change zones to update Quests / Campaigns / Warps / Monstrosity \\cr', '\\cs(128,128,128)Check the README or "//xic help" to register NPC-related data \\cr'}
-		items = {util.list_item(nil, '\\cs(128,128,128)Change zones to update Quests / Campaigns / Warps / Monstrosity \\cr \n \\cs(128,128,128)Check the README or "//xic help" to register NPC-related data \\cr')}
+		items = {util.list_item('\\cs(128,128,128)Change zones to update Quests / Campaigns / Warps / Monstrosity \\cr \n \\cs(128,128,128)Check the README or "//xic help" to register NPC-related data \\cr')}
 		count = 1
 	end
 	clamp_scroll(count)

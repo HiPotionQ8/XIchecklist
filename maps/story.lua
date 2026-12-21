@@ -1579,7 +1579,7 @@ return {
 		--[510] = {name = 'カンパニエミッション'},
 		--[511] = {name = 'カンパニエミッション'},
 	},
-	abyssea = T{
+	abysseaquests = T{
 		[0] = {name = 'Catering Capers'},
 		[1] = {name = 'Gift of Light'},
 		[2] = {name = 'Fear of the Dark III'},

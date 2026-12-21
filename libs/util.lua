@@ -51,18 +51,14 @@ util.cleanspaces = function(str)
     return (str:gsub(" ", "_"))
 end
 
-util.list_item = function(category, text, completed, obtainmethod)
-	if completed ~= true then
-		completed = false
-	end
-	if (text == nil) then return end
-	local item = {
-		category = category,
+-- obtainmethod is shown in [ ] after the text, or before it when obtainmethod_first
+util.list_item = function(text, completed, obtainmethod, obtainmethod_first)
+	return {
 		text = text,
-		completed = completed,
+		completed = completed == true,
 		obtainmethod = obtainmethod,
+		obtainmethod_first = obtainmethod_first,
 	}
-	return item
 end
 
 util.totalpoints = function()
@@ -97,7 +93,7 @@ util.log_tablog = function(tbl, striplastbracket)
 		local text = item.text
 		text = text:gsub("\\cs%(%d+,%d+,%d+%)", "")
 		text = text:gsub("\\cr", "")
-		if (item.completed == false) then
+		if not item.completed then
 			windower.add_to_chat(160, text)
 		end
 	end
