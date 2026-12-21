@@ -199,9 +199,9 @@ local draw_tabs = function()
 end
 
 local hide_subtabs = function()
-	for i, tab in ipairs(tabs) do
+	for _, tab in ipairs(tabs) do
 		if tab.subtabs then
-			for ti, subtab in pairs(tab.subtabs) do
+			for _, subtab in pairs(tab.subtabs) do
 				subtab.button:hide()
 			end
 		end
@@ -220,14 +220,13 @@ local draw_subtabs = function()
 		lines = 1
 		for i, subtab in pairs(tabs[active_tab].subtabs) do
 			subtab.button:pos(ui.menu:pos_x()+total_xextent, ui.menu:pos_y()+total_yextent)
-			local tabname = subtab.tab
-			subtab.button:text(tostring(tab_logs[tabname]))
+			local log = tab_logs[subtab.tab]
+			subtab.button:text(tostring(log))
 			subtab.button:visible(ui.menu:visible())
 			subtab.button:size(SUBTAB_FONT_SIZE())
 			subtab.button:pad(SUBTAB_PADDING())
 			xextent, yextent = subtab.button:extents()
 			total_xextent = total_xextent + xextent + 7
-			local log = tab_logs[tabname]
 			if active_subtab == i then
 				set_bg(subtab.button, UI_SUBTABBG_SELECTED)
 			elseif log.total > 0 and log.completed >= log.total then
@@ -399,7 +398,7 @@ ui.menu:register_event('drag', function()
 end)
 
 windower.register_event('mouse', function(type, x, y, delta, blocked)
-	if (ui.menu:visible() == false) then return end
+	if not ui.menu:visible() then return end
 	local px, py = ui.menu:pos()
 	-- save new UI pos if changed
 	if (px ~= addon_settings.pos.x) or (py ~= addon_settings.pos.y) then
