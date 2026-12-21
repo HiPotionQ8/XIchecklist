@@ -155,8 +155,9 @@ menus_util.log_meeble_burrows = function()
 	local log = tab_logs.meebleburrows
 	log:start()
 	for zone, burrows in pairs(menumaps.meeble_burrows) do
+		local zone_name = zone:gsub('_', ' ')
 		for id, name in pairs(burrows) do
-			log:add(name, unlocks.meeble[zone]:has(id), nil, zone)
+			log:add(name, unlocks.meeble[zone]:has(id), zone_name, true)
 		end
 	end
 	log:save_counts()
@@ -264,7 +265,7 @@ menus_util.log_titles = function()
 	log:start()
 	for id in titleids:it() do
 		local obtainmethod = titles_howtoobtain[res.titles[id].en] or ''
-		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), obtainmethod, 'Titles')
+		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), obtainmethod, true)
 	end
 	log:save_counts()
 end

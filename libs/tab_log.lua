@@ -34,18 +34,18 @@ TabLog.start = function(self)
 end
 
 -- add a row and count it: total + 1, and completed + 1 when completed
-TabLog.add = function(self, text, completed, obtainmethod, item_category)
+TabLog.add = function(self, text, completed, obtainmethod, obtainmethod_first)
 	self.total = self.total + 1
 	if completed then
 		self.completed = self.completed + 1
 	end
-	self:add_row(text, completed, obtainmethod, item_category)
+	self:add_row(text, completed, obtainmethod, obtainmethod_first)
 end
 
 -- add a row without counting it (lists that count levels or points instead of rows)
 -- rows after add_header() are counted in that header
-TabLog.add_row = function(self, text, completed, obtainmethod, item_category)
-	table.insert(self.items, util.list_item(item_category, text, completed, obtainmethod))
+TabLog.add_row = function(self, text, completed, obtainmethod, obtainmethod_first)
+	table.insert(self.items, util.list_item(text, completed, obtainmethod, obtainmethod_first))
 	local header = self.header
 	if header then
 		header.total = header.total + 1
@@ -60,7 +60,7 @@ end
 -- add a section header row, it shows (completed/total) of the rows after it and is completed when they all are
 -- the header itself is not counted in the category
 TabLog.add_header = function(self, text)
-	local item = util.list_item(nil, '==== ' .. text .. ' ====', false)
+	local item = util.list_item('==== ' .. text .. ' ====', false)
 	item.header = true
 	table.insert(self.items, item)
 	self.header = {item = item, text = text, completed = 0, total = 0}

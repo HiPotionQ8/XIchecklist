@@ -97,7 +97,7 @@ log_warps = function(warptype, warps_data)
 	local log = tab_logs[warptype]
 	log:start()
 	for index, name in pairs(maps_warps[warptype]) do
-		log:add(name, util.has_bit(subdata, index), nil, warptype)
+		log:add(name, util.has_bit(subdata, index))
 	end
 	log:save_counts()
 	log:announce_changes()
@@ -127,7 +127,7 @@ log_unknownwarps = function(warptype, warps_data) -- like log_warps, but saved u
 	local log = tab_logs[warptype]
 	log:start()
 	for index, name in pairs(maps_warps[warptype]) do
-		log:add(name, util.has_bit(subdata, index), nil, warptype)
+		log:add(name, util.has_bit(subdata, index))
 	end
 	player_checklist.unknownwarps_unlocked = log.completed
 	player_checklist.unknownwarps_unlockable = log.total
