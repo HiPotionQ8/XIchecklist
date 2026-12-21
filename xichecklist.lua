@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.26.0'
+_addon.version  = '0.26.1'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -1003,6 +1003,7 @@ throttled_update = function()
 	local ok, err = pcall(function ()
 		update_maintab()
 		xichecklist_updatetabs()
+		build_tab_items()
 		if addon_settings.visibility then
 			draw()
 		end
@@ -1038,6 +1039,7 @@ xichecklist_updatemenulogs = function()
 	menus_util.log_emporox()
 	menus_util.log_abyssea_conflux()
 	menus_util.log_checkins()
+	build_tab_items()
 end
 
 xichecklist_updatetabs = function()
@@ -1341,6 +1343,7 @@ windower.register_event('addon command', function(...)
 		end
 		xichecklist_updatemenulogs()
 		timeline.log()
+		build_tab_items()
 		draw()
 	elseif cmds.copy:contains(arg[1]) then
 		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, addon_settings.showcompleted))
@@ -1350,6 +1353,8 @@ windower.register_event('addon command', function(...)
 		subtabs_drawn = false
 		ui.menu:size(FONT_SIZE())
 		ui.menu:pad(PADDING())
+		ui.showcompleted:size(FONT_SIZE())
+		ui.showcompleted:pad(PADDING())
 		addon_settings.ui_scale = UI_SCALE
 		addon_settings:save()
 		util.addon_log('UI Scale: '..addon_settings.ui_scale)
@@ -1414,6 +1419,7 @@ addon_clear = function()
 	player = nil
 	menus_util.reset_current_menu()
 	ui.menu:hide()
+	subtabs_drawn = false
 end
 
 -- one-time rename of keys from versions before 0.25.0
@@ -1465,6 +1471,7 @@ addon_init = function(on_load)
 	xichecklist_updatemenulogs()
 	if (addon_settings.visibility and player) then
 		ui.menu:show()
+		subtabs_drawn = false
 	end
 	throttled_update()
 end
