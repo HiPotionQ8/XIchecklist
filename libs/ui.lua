@@ -274,7 +274,7 @@ end
 
 local append_addonhelp = function(tabindex, text, condition)
 	if not condition then
-		append_items(tabs[tabindex].items, {util.list_item('\\cs(235,0,0)'..text..'\\cr')})
+		tabs[tabindex].items:append(util.list_item('\\cs(235,0,0)'..text..'\\cr'))
 	end
 end
 
