@@ -264,8 +264,8 @@ menus_util.log_titles = function()
 	local log = tab_logs.titles
 	log:start()
 	for id in titleids:it() do
-		local obtainmethod = titles_howtoobtain[res.titles[id].en] or ''
-		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), obtainmethod, true)
+		local note = titles_howtoobtain[res.titles[id].en] or ''
+		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), note, true)
 	end
 	log:save_counts()
 end

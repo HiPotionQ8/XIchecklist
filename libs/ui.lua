@@ -259,12 +259,12 @@ end
 local format_item = function(item)
 	local text = item.text
 	local menucolor = item.completed and '(0,255,0)' or '(255,255,0)'
-	if item.obtainmethod ~= nil then
-		local obtainmethod = '\\cs(255,255,255)[' .. item.obtainmethod .. ']\\cr\\cs'..menucolor
-		if item.obtainmethod_first then
-			text = obtainmethod..' '..text
+	if item.note ~= nil then
+		local note = '\\cs(255,255,255)[' .. item.note .. ']\\cr\\cs'..menucolor
+		if item.note_first then
+			text = note..' '..text
 		else
-			text = text..' '..obtainmethod
+			text = text..' '..note
 		end
 	end
 	text = '\\cs'..menucolor..text..'\\cr'

@@ -34,18 +34,18 @@ TabLog.start = function(self)
 end
 
 -- add a row and count it: total + 1, and completed + 1 when completed
-TabLog.add = function(self, text, completed, obtainmethod, obtainmethod_first)
+TabLog.add = function(self, text, completed, note, note_first)
 	self.total = self.total + 1
 	if completed then
 		self.completed = self.completed + 1
 	end
-	self:add_row(text, completed, obtainmethod, obtainmethod_first)
+	self:add_row(text, completed, note, note_first)
 end
 
 -- add a row without counting it (lists that count levels or points instead of rows)
 -- rows after add_header() are counted in that header
-TabLog.add_row = function(self, text, completed, obtainmethod, obtainmethod_first)
-	table.insert(self.items, util.list_item(text, completed, obtainmethod, obtainmethod_first))
+TabLog.add_row = function(self, text, completed, note, note_first)
+	table.insert(self.items, util.list_item(text, completed, note, note_first))
 	local header = self.header
 	if header then
 		header.total = header.total + 1

@@ -1230,7 +1230,7 @@ local find_items = function(query)
 						category = log.name,
 						text = text,
 						completed = item.completed,
-						how = item.obtainmethod,
+						how = item.note,
 					}
 				end
 			end

@@ -51,13 +51,13 @@ util.cleanspaces = function(str)
     return (str:gsub(" ", "_"))
 end
 
--- obtainmethod is shown in [ ] after the text, or before it when obtainmethod_first
-util.list_item = function(text, completed, obtainmethod, obtainmethod_first)
+-- note is shown in [ ] after the text, or before it when note_first
+util.list_item = function(text, completed, note, note_first)
 	return {
 		text = text,
 		completed = completed == true,
-		obtainmethod = obtainmethod,
-		obtainmethod_first = obtainmethod_first,
+		note = note,
+		note_first = note_first,
 	}
 end
 
