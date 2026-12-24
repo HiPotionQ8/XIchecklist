@@ -264,7 +264,7 @@ menus_util.log_titles = function()
 	local log = tab_logs.titles
 	log:start()
 	for id in titleids:it() do
-		local note = titles_howtoobtain[res.titles[id].en] or ''
+		local note = titles_howtoobtain[id] or ''
 		log:add(res.titles[id][addon_lang], unlocks.titles:has(id), note, true)
 	end
 	log:save_counts()
@@ -300,7 +300,7 @@ menus_util.list_titles_bycontent_detailed = function()
 	for content, titles in pairs(titlescontent) do
 		log:add_header(content)
 		for _, titleid in pairs(titles) do
-			log:add_row(res.titles[titleid][addon_lang], unlocks.titles:has(titleid), titles_howtoobtain[res.titles[titleid].en])
+			log:add_row(res.titles[titleid][addon_lang], unlocks.titles:has(titleid), titles_howtoobtain[titleid])
 		end
 	end
 	log.completed = tab_logs.titles.completed
