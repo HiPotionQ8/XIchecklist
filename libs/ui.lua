@@ -247,15 +247,6 @@ local draw_subtabs = function()
 	ui.showcompleted:visible(ui.menu:visible())
 end
 
-append_items = function(dst, src)
-	if type(dst) ~= 'table' or type(src) ~= 'table' then
-		return
-	end
-	for _, item in ipairs(src) do
-		dst:append(item)
-	end
-end
-
 local format_item = function(item)
 	local text = item.text
 	local menucolor = item.completed and '(0,255,0)' or '(255,255,0)'
@@ -309,7 +300,7 @@ local append_category = function(tabindex, tab)
 	for _, help in ipairs(addonhelptext[tab] or {}) do
 		append_addonhelp(tabindex, help.text, help:is_done())
 	end
-	append_items(tabs[tabindex].items, log.items)
+	tabs[tabindex].items:extend(log.items)
 end
 
 -- rebuild the rows of the active tab from tab_logs, so the open tab follows every update

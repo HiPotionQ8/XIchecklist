@@ -759,7 +759,7 @@ update_maintab = function()
 	
 	append_header(1, 'Titles')
 	append_maintab('titles')
-	append_items(tabs[1].items, tab_logs.titles_by_content.items)
+	tabs[1].items:extend(tab_logs.titles_by_content.items)
 end
 
 local incoming_packets = {}
