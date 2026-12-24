@@ -20,7 +20,7 @@ TabLog.new = function(key, name, total)
 	self.name = name
 	self.completed = 0
 	self.total = total or 0
-	self.items = {}
+	self.items = L{}
 	return self
 end
 
@@ -29,23 +29,23 @@ TabLog.start = function(self)
 	self.previous_items = self.items
 	self.completed = 0
 	self.total = 0
-	self.items = {}
+	self.items = L{}
 	self.header = nil
 end
 
 -- add a row and count it: total + 1, and completed + 1 when completed
-TabLog.add = function(self, text, completed, obtainmethod, obtainmethod_first)
+TabLog.add = function(self, text, completed, note, note_first)
 	self.total = self.total + 1
 	if completed then
 		self.completed = self.completed + 1
 	end
-	self:add_row(text, completed, obtainmethod, obtainmethod_first)
+	self:add_row(text, completed, note, note_first)
 end
 
 -- add a row without counting it (lists that count levels or points instead of rows)
 -- rows after add_header() are counted in that header
-TabLog.add_row = function(self, text, completed, obtainmethod, obtainmethod_first)
-	table.insert(self.items, util.list_item(text, completed, obtainmethod, obtainmethod_first))
+TabLog.add_row = function(self, text, completed, note, note_first)
+	self.items:append(util.list_item(text, completed, note, note_first))
 	local header = self.header
 	if header then
 		header.total = header.total + 1
@@ -62,7 +62,7 @@ end
 TabLog.add_header = function(self, text)
 	local item = util.list_item('==== ' .. text .. ' ====', false)
 	item.header = true
-	table.insert(self.items, item)
+	self.items:append(item)
 	self.header = {item = item, text = text, completed = 0, total = 0}
 end
 

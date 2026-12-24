@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.26.0'
+_addon.version  = '0.26.1'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -382,91 +382,91 @@ default_player_checklist = {
 }
 
 defaulttab_logs = {
-	sandoriamissions = {name = 'San d\'Oria Missions', completed = 0, total = 0, items = {}},
-	bastokmissions = {name = 'Bastok Missions', completed = 0, total = 0, items = {}},
-	windurstmissions = {name = 'Windurst Missions', completed = 0, total = 0, items = {}},
-	zilartmissions = {name = 'RotZ Missions', completed = 0, total = 0, items = {}},
-	copmissions = {name = 'CoP Missions', completed = 0, total = 0, items = {}},
-	assaults = {name = 'Assault Missions', completed = 0, total = 0, items = {}},
-	ahturhganmissions = {name = 'ToAU Missions', completed = 0, total = 0, items = {}},
-	campaign = {name = 'Campaign Ops', completed = 0, total = 0, items = {}},
-	wotgmissions = {name = 'WotG Missions', completed = 0, total = 0, items = {}},
-	acpmissions = {name = 'ACP Missions', completed = 0, total = 0, items = {}},
-	mkdmissions = {name = 'MKD Missions', completed = 0, total = 0, items = {}},
-	asamissions = {name = 'ASA Missions', completed = 0, total = 0, items = {}},
-	soamissions = {name = 'SoA Missions', completed = 0, total = 0, items = {}},
-	rovmissions = {name = 'RoV Missions', completed = 0, total = 0, items = {}},
-	tvrmissions = {name = 'TVR Missions', completed = 0, total = 0, items = {}},
-	sandoria = {name = 'San d\'Oria Quests', completed = 0, total = 0, items = {}},
-	bastok = {name = 'Bastok Quests', completed = 0, total = 0, items = {}},
-	windurst = {name = 'Windurst Quests', completed = 0, total = 0, items = {}},
-	jeuno = {name = 'Jeuno Quests', completed = 0, total = 0, items = {}},
-	ahturhgan = {name = 'Aht Urhgan Quests', completed = 0, total = 0, items = {}},
-	crystalwar = {name = 'Crystal War Quests', completed = 0, total = 0, items = {}},
-	outlands = {name = 'Outlands Quests', completed = 0, total = 0, items = {}},
-	other = {name = 'Other Quests', completed = 0, total = 0, items = {}},
-	abysseaquests = {name = 'Abyssea Quests', completed = 0, total = 0, items = {}},
-	adoulin = {name = 'Adoulin Quests', completed = 0, total = 0, items = {}},
-	coalition = {name = 'Coalition Assignments', completed = 0, total = 0, items = {}},
-	atmacite = {name = 'Atmacite Levels', completed = 0, total = 600, items = {}},
-	zones = {name = 'Zones Visited', completed = 0, total = 0, items = {}},
-	homepoints = {name = 'Home Points', completed = 0, total = 0, items = {}},
-	survivalguides = {name = 'Survival Guides', completed = 0, total = 0, items = {}},
-	waypoints = {name = 'Adoulin Waypoint', completed = 0, total = 0, items = {}},
-	telepoints = {name = 'Telepoints', completed = 0, total = 0, items = {}},
-	cavernousmaws = {name = 'Cavernous Maws', completed = 0, total = 0, items = {}},
-	unknownwarps = {name = 'Unknown Warps/Map-related', completed = 0, total = 0, items = {}},
-	lycopodium = {name = 'Lycopodium', completed = 0, total = 0, items = {}},
-	eschanportals = {name = 'Eschan Portals', completed = 0, total = 0, items = {}},
-	outposts = {name = 'Outpost Warps', completed = 0, total = 0, items = {}},
-	protowaypoints = {name = 'Proto-Waypoints', completed = 0, total = 0, items = {}},
-	titles = {name = 'Titles', completed = 0, total = 0, items = {}},
-	titles_by_content = {name = 'Titles by content (Sum)', completed = 0, total = 0, items = {}},
-	titles_by_content_detailed = {name = 'Titles by content', completed = 0, total = 0, items = {}},
-	fishes = {name = 'Types of Fishes Caught', completed = 0, total = 164, items = {}},
-	monsterlevels = {name = 'Species Levels', completed = 0, total = 0, items = {}},
-	monstervariants = {name = 'Monster Variants', completed = 0, total = 0, items = {}},
-	racejobinstincts = {name = 'Race / Job Instincts', completed = 0, total = 0, items = {}},
-	monsterinstincts = {name = 'Monster Instincts', completed = 0, total = 0, items = {}},
-	roe = {name = 'RoE', completed = 0, total = 0, items = {}},
-	mmm_mazecount = {name = 'MMM Maze count', completed = 0, total = 1000, items = {}},
-	mmmvouchers = {name = 'MMM Vouchers Unlocked', completed = 0, total = 0, items = {}},
-	mmmrunes = {name = 'MMM Runes Unlocked', completed = 0, total = 0, items = {}},
-	meebleburrows = {name = 'Meeble Burrows', completed = 0, total = 0, items = {}},
-	sheola = {name = 'Sheol A', completed = 0, total = 0, items = {}},
-	sheolb = {name = 'Sheol B', completed = 0, total = 0, items = {}},
-	sheolc = {name = 'Sheol C', completed = 0, total = 0, items = {}},
-	sheolgaol = {name = 'Sheol Gaol Vengeance', completed = 0, total = 425, items = {}},
-	vorseals = {name = 'Eschan Vorseals', completed = 0, total = 0, items = {}},
-	ergonlocus = {name = 'Ergon Locus', completed = 0, total = 0, items = {}},
-	emporox = {name = 'Emporox Goodness', completed = 0, total = 0, items = {}},
-	WhiteMagic = {name = 'White Magic', completed = 0, total = 0, items = {}},
-	BlackMagic = {name = 'Black Magic', completed = 0, total = 0, items = {}},
-	SummonerPact = {name = 'Summoner Pacts', completed = 0, total = 0, items = {}},
-	Ninjutsu = {name = 'Ninjutsu', completed = 0, total = 0, items = {}},
-	BardSong = {name = 'Bard Songs', completed = 0, total = 0, items = {}},
-	BlueMagic = {name = 'Blue Magic', completed = 0, total = 0, items = {}},
-	Geomancy = {name = 'Geomancy', completed = 0, total = 0, items = {}},
-	Trust = {name = 'Trust Magic', completed = 0, total = 0, items = {}},
-	CorsairRoll = {name = 'Corsair Rolls', completed = 0, total = 31, items = {}},
-	pupattachments = {name = 'PUP Attachments', completed = 0, total = 127, items = {}},
-	Permanent_Key_Items = {name = 'Permanent Key Items', completed = 0, total = 0, items = {}},
-	Magical_Maps = {name = 'Magical Maps', completed = 0, total = 0, items = {}},
-	Mounts = {name = 'Mounts', completed = 0, total = 0, items = {}},
-	Active_Effects = {name = 'Active Effects', completed = 0, total = 0, items = {}},
-	Voidwatch = {name = 'Voidwatch', completed = 0, total = 0, items = {}},
-	Abyssea = {name = 'Abyssea', completed = 0, total = 0, items = {}},
-	Mog_Garden = {name = 'Mog Garden', completed = 0, total = 0, items = {}},
-	Claim_Slips = {name = 'Claim Slips', completed = 0, total = 0, items = {}},
-	jobpoints = {name = 'Job Points', completed = 0, total = 22, items = {}},
-	masterlevels = {name = 'Master Levels', completed = 0, total = 1100, items = {}},
-	abysseaconflux = {name = 'Abyssea Conflux', completed = 0, total = 75, items = {}},
-	combatskills = {name = 'Combat Skills', completed = 0, total = 0, items = {}},
-	celestite = {name = 'Celestite', completed = 0, total = 0, items = {}},
-	alter_ego_points = {name = 'Alter Ego Points', completed = 0, total = 0, items = {}},
-	wingskill = {name = 'Wing Skill', completed = 0, total = 100, items = {}},
-	checkins = {name = 'Check-ins', completed = 0, total = 0, items = {}},
-	timeline = {name = 'Timeline', completed = 0, total = 0, items = {}},
+	sandoriamissions = {name = 'San d\'Oria Missions', completed = 0, total = 0},
+	bastokmissions = {name = 'Bastok Missions', completed = 0, total = 0},
+	windurstmissions = {name = 'Windurst Missions', completed = 0, total = 0},
+	zilartmissions = {name = 'RotZ Missions', completed = 0, total = 0},
+	copmissions = {name = 'CoP Missions', completed = 0, total = 0},
+	assaults = {name = 'Assault Missions', completed = 0, total = 0},
+	ahturhganmissions = {name = 'ToAU Missions', completed = 0, total = 0},
+	campaign = {name = 'Campaign Ops', completed = 0, total = 0},
+	wotgmissions = {name = 'WotG Missions', completed = 0, total = 0},
+	acpmissions = {name = 'ACP Missions', completed = 0, total = 0},
+	mkdmissions = {name = 'MKD Missions', completed = 0, total = 0},
+	asamissions = {name = 'ASA Missions', completed = 0, total = 0},
+	soamissions = {name = 'SoA Missions', completed = 0, total = 0},
+	rovmissions = {name = 'RoV Missions', completed = 0, total = 0},
+	tvrmissions = {name = 'TVR Missions', completed = 0, total = 0},
+	sandoria = {name = 'San d\'Oria Quests', completed = 0, total = 0},
+	bastok = {name = 'Bastok Quests', completed = 0, total = 0},
+	windurst = {name = 'Windurst Quests', completed = 0, total = 0},
+	jeuno = {name = 'Jeuno Quests', completed = 0, total = 0},
+	ahturhgan = {name = 'Aht Urhgan Quests', completed = 0, total = 0},
+	crystalwar = {name = 'Crystal War Quests', completed = 0, total = 0},
+	outlands = {name = 'Outlands Quests', completed = 0, total = 0},
+	other = {name = 'Other Quests', completed = 0, total = 0},
+	abysseaquests = {name = 'Abyssea Quests', completed = 0, total = 0},
+	adoulin = {name = 'Adoulin Quests', completed = 0, total = 0},
+	coalition = {name = 'Coalition Assignments', completed = 0, total = 0},
+	atmacite = {name = 'Atmacite Levels', completed = 0, total = 600},
+	zones = {name = 'Zones Visited', completed = 0, total = 0},
+	homepoints = {name = 'Home Points', completed = 0, total = 0},
+	survivalguides = {name = 'Survival Guides', completed = 0, total = 0},
+	waypoints = {name = 'Adoulin Waypoint', completed = 0, total = 0},
+	telepoints = {name = 'Telepoints', completed = 0, total = 0},
+	cavernousmaws = {name = 'Cavernous Maws', completed = 0, total = 0},
+	unknownwarps = {name = 'Unknown Warps/Map-related', completed = 0, total = 0},
+	lycopodium = {name = 'Lycopodium', completed = 0, total = 0},
+	eschanportals = {name = 'Eschan Portals', completed = 0, total = 0},
+	outposts = {name = 'Outpost Warps', completed = 0, total = 0},
+	protowaypoints = {name = 'Proto-Waypoints', completed = 0, total = 0},
+	titles = {name = 'Titles', completed = 0, total = 0},
+	titles_by_content = {name = 'Titles by content (Sum)', completed = 0, total = 0},
+	titles_by_content_detailed = {name = 'Titles by content', completed = 0, total = 0},
+	fishes = {name = 'Types of Fishes Caught', completed = 0, total = 164},
+	monsterlevels = {name = 'Species Levels', completed = 0, total = 0},
+	monstervariants = {name = 'Monster Variants', completed = 0, total = 0},
+	racejobinstincts = {name = 'Race / Job Instincts', completed = 0, total = 0},
+	monsterinstincts = {name = 'Monster Instincts', completed = 0, total = 0},
+	roe = {name = 'RoE', completed = 0, total = 0},
+	mmm_mazecount = {name = 'MMM Maze count', completed = 0, total = 1000},
+	mmmvouchers = {name = 'MMM Vouchers Unlocked', completed = 0, total = 0},
+	mmmrunes = {name = 'MMM Runes Unlocked', completed = 0, total = 0},
+	meebleburrows = {name = 'Meeble Burrows', completed = 0, total = 0},
+	sheola = {name = 'Sheol A', completed = 0, total = 0},
+	sheolb = {name = 'Sheol B', completed = 0, total = 0},
+	sheolc = {name = 'Sheol C', completed = 0, total = 0},
+	sheolgaol = {name = 'Sheol Gaol Vengeance', completed = 0, total = 425},
+	vorseals = {name = 'Eschan Vorseals', completed = 0, total = 0},
+	ergonlocus = {name = 'Ergon Locus', completed = 0, total = 0},
+	emporox = {name = 'Emporox Goodness', completed = 0, total = 0},
+	WhiteMagic = {name = 'White Magic', completed = 0, total = 0},
+	BlackMagic = {name = 'Black Magic', completed = 0, total = 0},
+	SummonerPact = {name = 'Summoner Pacts', completed = 0, total = 0},
+	Ninjutsu = {name = 'Ninjutsu', completed = 0, total = 0},
+	BardSong = {name = 'Bard Songs', completed = 0, total = 0},
+	BlueMagic = {name = 'Blue Magic', completed = 0, total = 0},
+	Geomancy = {name = 'Geomancy', completed = 0, total = 0},
+	Trust = {name = 'Trust Magic', completed = 0, total = 0},
+	CorsairRoll = {name = 'Corsair Rolls', completed = 0, total = 31},
+	pupattachments = {name = 'PUP Attachments', completed = 0, total = 127},
+	Permanent_Key_Items = {name = 'Permanent Key Items', completed = 0, total = 0},
+	Magical_Maps = {name = 'Magical Maps', completed = 0, total = 0},
+	Mounts = {name = 'Mounts', completed = 0, total = 0},
+	Active_Effects = {name = 'Active Effects', completed = 0, total = 0},
+	Voidwatch = {name = 'Voidwatch', completed = 0, total = 0},
+	Abyssea = {name = 'Abyssea', completed = 0, total = 0},
+	Mog_Garden = {name = 'Mog Garden', completed = 0, total = 0},
+	Claim_Slips = {name = 'Claim Slips', completed = 0, total = 0},
+	jobpoints = {name = 'Job Points', completed = 0, total = 22},
+	masterlevels = {name = 'Master Levels', completed = 0, total = 1100},
+	abysseaconflux = {name = 'Abyssea Conflux', completed = 0, total = 75},
+	combatskills = {name = 'Combat Skills', completed = 0, total = 0},
+	celestite = {name = 'Celestite', completed = 0, total = 0},
+	alter_ego_points = {name = 'Alter Ego Points', completed = 0, total = 0},
+	wingskill = {name = 'Wing Skill', completed = 0, total = 100},
+	checkins = {name = 'Check-ins', completed = 0, total = 0},
+	timeline = {name = 'Timeline', completed = 0, total = 0},
 }
 
 addonhelptext = {
@@ -759,7 +759,7 @@ update_maintab = function()
 	
 	append_header(1, 'Titles')
 	append_maintab('titles')
-	append_items(tabs[1].items, tab_logs.titles_by_content.items)
+	tabs[1].items:extend(tab_logs.titles_by_content.items)
 end
 
 local incoming_packets = {}
@@ -1003,6 +1003,7 @@ throttled_update = function()
 	local ok, err = pcall(function ()
 		update_maintab()
 		xichecklist_updatetabs()
+		build_tab_items()
 		if addon_settings.visibility then
 			draw()
 		end
@@ -1038,6 +1039,7 @@ xichecklist_updatemenulogs = function()
 	menus_util.log_emporox()
 	menus_util.log_abyssea_conflux()
 	menus_util.log_checkins()
+	build_tab_items()
 end
 
 xichecklist_updatetabs = function()
@@ -1228,7 +1230,7 @@ local find_items = function(query)
 						category = log.name,
 						text = text,
 						completed = item.completed,
-						how = item.obtainmethod,
+						how = item.note,
 					}
 				end
 			end
@@ -1341,6 +1343,7 @@ windower.register_event('addon command', function(...)
 		end
 		xichecklist_updatemenulogs()
 		timeline.log()
+		build_tab_items()
 		draw()
 	elseif cmds.copy:contains(arg[1]) then
 		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, addon_settings.showcompleted))
@@ -1350,6 +1353,8 @@ windower.register_event('addon command', function(...)
 		subtabs_drawn = false
 		ui.menu:size(FONT_SIZE())
 		ui.menu:pad(PADDING())
+		ui.showcompleted:size(FONT_SIZE())
+		ui.showcompleted:pad(PADDING())
 		addon_settings.ui_scale = UI_SCALE
 		addon_settings:save()
 		util.addon_log('UI Scale: '..addon_settings.ui_scale)
@@ -1414,6 +1419,7 @@ addon_clear = function()
 	player = nil
 	menus_util.reset_current_menu()
 	ui.menu:hide()
+	subtabs_drawn = false
 end
 
 -- one-time rename of keys from versions before 0.25.0
@@ -1465,6 +1471,7 @@ addon_init = function(on_load)
 	xichecklist_updatemenulogs()
 	if (addon_settings.visibility and player) then
 		ui.menu:show()
+		subtabs_drawn = false
 	end
 	throttled_update()
 end
