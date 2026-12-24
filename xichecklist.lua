@@ -30,6 +30,7 @@ addon_settings = config.load(addon_settings)
 --addon_lang = addon_settings.language == "ja" and "ja" or "en"
 addon_lang = "en"
 
+---what is saved for a new character, addon_clear() copies it to player_checklist
 default_player_checklist = {
 	-- most initial values are zero, to be updated by addon
 	mastery_rank = 0,
@@ -381,6 +382,8 @@ default_player_checklist = {
 	},
 }
 
+---every category (subtab) by its key: the name shown and the total shown before the first update
+---@type table<string, {name: string, completed: integer, total: integer}>
 defaulttab_logs = {
 	sandoriamissions = {name = 'San d\'Oria Missions', completed = 0, total = 0},
 	bastokmissions = {name = 'Bastok Missions', completed = 0, total = 0},
@@ -470,6 +473,8 @@ defaulttab_logs = {
 	timeline = {name = 'Timeline', completed = 0, total = 0},
 }
 
+---the help lines of each category: {text, talk_to_npc key, condition function}, HelpLine.convert_all() turns them into HelpLine objects
+---@type table<string, table[]>
 addonhelptext = {
 	titles = {
 		{'You must talk to \\cs(255,255,255)Aligi-Kufongi\\cr @ \\cs(50,150,255)Tavnazian Safehold (H-9)\\cr', 'Aligi-Kufongi'},
@@ -566,6 +571,7 @@ help_lines = HelpLine.convert_all(addonhelptext) -- every help line, for the Che
 require('libs/packets_handlers')
 menus_util = require('libs/menus_handlers')
 
+---the words each //xic command answers to
 local cmds = {
 	help = S{'help','h'},
 	hide = S{'hide'},
@@ -582,6 +588,7 @@ local cmds = {
 	timeline = S{'timeline'},
 }
 
+---build the id lists the categories are listed from (titles, key items, spells, ...), on load and when //xic showexcluded changes
 addon_setup = function()
 	-- setup value instead of recalling/filtering them everytime
 	local keyitem_exclusions = require('maps/keyitems_exclusions')
@@ -644,6 +651,7 @@ addon_setup = function()
 end
 addon_setup()
 
+---rebuild the rows of the Main tab from the saved counts
 update_maintab = function()
 	
 	tabs[1].items = L{}
@@ -763,6 +771,8 @@ update_maintab = function()
 	tabs[1].items:extend(tab_logs.titles_by_content.items)
 end
 
+---the IncomingPacket of every packet id the addon reads
+---@type table<integer, IncomingPacket>
 local incoming_packets = {}
 
 -- visited zones
@@ -995,6 +1005,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 end)
 
 THROTTLED = false
+---rebuild the lists and redraw the menu after 0.1 second, calls that arrive while one is running are dropped
 throttled_update = function()
 	if THROTTLED then return end
 	THROTTLED = true
@@ -1021,6 +1032,7 @@ windower.register_event('outgoing chunk', function(id, data, modified, injected,
 	end
 end)
 
+---build every list that comes from NPC menus and saved unlocks, then the rows of the open tab
 xichecklist_updatemenulogs = function()
 	menus_util.log_outposts()
 	menus_util.log_protowaypoints()
@@ -1042,6 +1054,7 @@ xichecklist_updatemenulogs = function()
 	build_tab_items()
 end
 
+---build every list that is read from the game client: spells, key items, corsair rolls, PUP attachments, job points, master levels, combat skills, and the Timeline tab
 xichecklist_updatetabs = function()
 	if not player then return false end
 	--setup
@@ -1079,6 +1092,9 @@ xichecklist_updatetabs = function()
 	player_checklist.MedalOfAltana_completed = playerkeyitems:contains(943) and 1 or 0 -- Medal of Altana
 end
 
+---build the list of one key item category
+---@param category string category name as in res.key_items, the tab_logs key is the same with _ for spaces
+---@param playerkeyitems table an S{} set of the key item ids the player has
 log_keyitems = function(category, playerkeyitems)
 	local log = tab_logs[cleanspaces(category)]
 	log:start()
@@ -1090,6 +1106,9 @@ log_keyitems = function(category, playerkeyitems)
 	log:save_counts()
 end
 
+---build the list of one spell type
+---@param spelltype string spell type as in res.spells, also the tab_logs key
+---@param playerspells table from windower.ffxi.get_spells(), spell id = true when learned
 log_spells = function(spelltype, playerspells)
 	local log = tab_logs[spelltype]
 	log:start()
@@ -1101,6 +1120,7 @@ log_spells = function(spelltype, playerspells)
 	log:save_counts()
 end
 
+---build the Job Points and Master Levels lists and save the merit points count, a master level that went up is announced
 log_exp = function()
 	local jobpoints = tab_logs.jobpoints
 	local masterlevels = tab_logs.masterlevels
@@ -1149,6 +1169,8 @@ log_exp = function()
 	player_checklist.masterlevels_highest = highest_master_level
 end
 
+---build the Corsair Rolls list, a roll is saved when seen because the game only lists rolls while on COR
+---@param playerjobabilities table an S{} set of the job ability ids the player has now
 log_corsairrolls = function(playerjobabilities)
 	local log = tab_logs.CorsairRoll
 	log:start()
@@ -1167,6 +1189,7 @@ log_corsairrolls = function(playerjobabilities)
 	end
 end
 
+---build the Combat Skills list from the saved skill levels
 log_combat_skills = function()
 	local log = tab_logs.combatskills
 	local detailtotal, detailcomplete = 0, 0
@@ -1183,6 +1206,7 @@ log_combat_skills = function()
 	log:save_counts()
 end
 
+---build the Alter Ego Points list, counted in points
 log_alteregopoints = function()
 	local log = tab_logs.alter_ego_points
 	log:start()
@@ -1195,6 +1219,8 @@ log_alteregopoints = function()
 	log:announce_changes()
 end
 
+---true when the player has nothing equipped
+---@return boolean
 is_naked = function()
 	local equipment = windower.ffxi.get_items().equipment
 	local slots = {'main','sub','range','ammo','head','neck','left_ear','right_ear','body','hands','left_ring','right_ring','back','waist','legs','feet'}
@@ -1215,6 +1241,9 @@ draw()
 local SKIP_FIND = S{'titles_by_content', 'titles_by_content_detailed', 'checkins', 'timeline'} -- duplicates of other tabs
 local FIND_MAX_RESULTS = 30
 
+---every row whose text contains query, for //xic find, sorted by category then text
+---@param query string lowercase text to look for
+---@return {category: string, text: string, completed: boolean, how: string}[] results
 local find_items = function(query)
 	local results = {}
 	for key, log in pairs(tab_logs) do
@@ -1239,6 +1268,8 @@ local find_items = function(query)
 	return results
 end
 
+---words for //xic log that print several categories at once
+---@type table<string, string[]>
 local log_groups = {
 	monstrosity = {'monsterlevels', 'monstervariants', 'racejobinstincts', 'monsterinstincts'},
 	mmm = {'mmmvouchers', 'mmmrunes'},
@@ -1251,6 +1282,8 @@ local log_groups = {
 }
 log_groups.odyssey = log_groups.sheol
 
+---print one category in chat: a header with its count, then its rows
+---@param key string tab_logs key
 local log_category = function(key)
 	if key ~= 'titles_by_content' then
 		local completed = player_checklist[key..'_completed'] or tab_logs[key].completed
@@ -1399,6 +1432,7 @@ windower.register_event('addon command', function(...)
 end)
 
 -- Init & Cleanup
+---forget the character: player_checklist back to the defaults, new empty tab_logs, menu hidden. On logout and before every (re)load and login
 addon_clear = function()
 	player_checklist = table.copy(default_player_checklist)
 	for _, packet in pairs(incoming_packets) do
@@ -1416,7 +1450,8 @@ addon_clear = function()
 	subtabs_drawn = false
 end
 
--- one-time rename of keys from versions before 0.25.0
+---one-time rename of keys from versions before 0.25.0
+---@type table<string, string>
 local renamed_keys = {
 	mmm_mazecount = 'mmm_mazecount_completed',
 	Titles_completed = 'titles_completed',
@@ -1431,6 +1466,7 @@ local renamed_keys = {
 	alteregopoint_total = 'alter_ego_points_total',
 }
 
+---move the saved values of renamed_keys to their new keys, and save the file when something moved
 migrate_player_checklist = function()
 	local changed = false
 	for old, new in pairs(renamed_keys) do
@@ -1449,7 +1485,8 @@ migrate_player_checklist = function()
 	end
 end
 
--- on_load: true on addon (re)load, false on login
+---load the character: saved data, timeline and saved packets, then build the lists and show the menu
+---@param on_load boolean true on addon (re)load, false on login
 addon_init = function(on_load)
 	addon_clear() -- clear on (re)load
 	player = windower.ffxi.get_player()

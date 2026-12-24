@@ -23,7 +23,28 @@ local selected			= 1
 local maintabs_height	= 0
 local subtabs_height	= 0
 subtabs_drawn 			= false
+-- UI TYPES
+---@alias TextPrimitive table text box, made with texts.new in libs/texts.lua
+
+---@class Color background color of a text box
+---@field red number
+---@field green number
+---@field blue number
+---@field alpha number
+
+---@class Subtab
+---@field button TextPrimitive
+---@field tab string tab_logs key
+
+---@class Tab one entry of tabs
+---@field name string
+---@field items table the rows listed when the tab is open, an L{} list of Row
+---@field button TextPrimitive
+---@field tabs string[]? tab_logs keys, one subtab for each
+---@field subtabs Subtab[]?
+
 -- UI DATA
+---@type Tab[]
 tabs = {
 	{
 		name = 'Main',
@@ -95,7 +116,9 @@ tabs = {
 }
 
 -- UI BUTTON HELPERS
--- a clickable text box (tab, subtab or Show Completed) with the given background color
+---a clickable text box (tab, subtab or Show Completed) with the given background color
+---@param color Color
+---@return TextPrimitive
 local new_button = function(color)
 	return texts.new('', {
 		pos = {x = 0, y = 0},
@@ -106,12 +129,15 @@ local new_button = function(color)
 	})
 end
 
+---set the background color and alpha of a text box
+---@param button TextPrimitive
+---@param color Color
 local set_bg = function(button, color)
 	button:bg_color(color.red, color.green, color.blue)
 	button:bg_alpha(color.alpha)
 end
 
--- keep the Show Completed button in the bottom right corner of the menu
+---keep the Show Completed button in the bottom right corner of the menu
 local place_showcompleted = function()
 	local menu_width, menu_height = ui.menu:extents()
 	local button_width, button_height = ui.showcompleted:extents()
@@ -145,6 +171,9 @@ ui.showcompleted:register_event('left_click', function()
 end)
 ui.showcompleted:hide()
 
+---make the subtab buttons of one tab, a click lists only that subtab
+---@param activetab integer index of the tab in tabs
+---@param subtabslist string[] tab_logs keys, one subtab for each
 local initiate_subtabs = function(activetab, subtabslist)
 	tabs[activetab].subtabs = {}
 	for i, tab in ipairs(subtabslist) do
@@ -163,6 +192,7 @@ local initiate_subtabs = function(activetab, subtabslist)
 	end
 end
 
+---make the tab buttons and their subtabs, a click opens the tab with all its subtabs listed
 local initiate_tabs = function()
 	for i, tab in ipairs(tabs) do
 		tab.button = new_button(UI_TABBG)
@@ -182,6 +212,7 @@ local initiate_tabs = function()
 	end
 end
 
+---place and color the tab buttons in a row above the menu, their total width becomes ui.width
 local draw_tabs = function()
 	local total_xextent = 0
 	local xextent, yextent = 0, 0
@@ -198,6 +229,7 @@ local draw_tabs = function()
 	maintabs_height = yextent
 end
 
+---hide the subtab buttons of every tab and the Show Completed button
 local hide_subtabs = function()
 	for _, tab in ipairs(tabs) do
 		if tab.subtabs then
@@ -210,6 +242,7 @@ local hide_subtabs = function()
 	subtabs_height = 0
 end
 
+---place, label and color the subtab buttons of the active tab, only while subtabs_drawn is false
 local draw_subtabs = function()
 	if subtabs_drawn then return end
 	local total_xextent, total_yextent = 0, maintabs_height + PADDING()
@@ -247,6 +280,9 @@ local draw_subtabs = function()
 	ui.showcompleted:visible(ui.menu:visible())
 end
 
+---the text of a row with its colors: green when completed, yellow when not, the note in white brackets
+---@param item Row
+---@return string
 local format_item = function(item)
 	local text = item.text
 	local menucolor = item.completed and '(0,255,0)' or '(255,255,0)'
@@ -263,12 +299,19 @@ local format_item = function(item)
 	return text
 end
 
+---add a help line in red to a tab, unless it is done
+---@param tabindex integer index of the tab in tabs
+---@param text string
+---@param condition boolean true when the help line is done
 local append_addonhelp = function(tabindex, text, condition)
 	if not condition then
 		tabs[tabindex].items:append(list_item('\\cs(235,0,0)'..text..'\\cr'))
 	end
 end
 
+---add a line to the Main tab
+---@param text string a tab_logs key (its saved count and help lines are added), or a format string
+---@param ... number values for the format string, the line is green when the first is >= the second
 append_maintab = function(text, ...)
 	if type(tab_logs[text]) == 'table' then
 		local completed, total = player_checklist[text..'_completed'], player_checklist[text..'_total']
@@ -284,6 +327,10 @@ append_maintab = function(text, ...)
 	end
 end
 
+---add a ==== header ==== line to a tab, and "You must zone to update." under it when the total is 0
+---@param tabindex integer index of the tab in tabs
+---@param text string format string
+---@param ... number completed and total for the format string, the header is green when completed >= total
 append_header = function(tabindex, text, ...)
 	local args = {...}
 	local menulinecolor = (args[1] and args[1] >= (args[2] or 0)) and '(0,255,0)' or '(255,255,255)'
@@ -294,6 +341,9 @@ append_header = function(tabindex, text, ...)
 	end
 end
 
+---add one category to a tab: its header, its help lines and its rows
+---@param tabindex integer index of the tab in tabs
+---@param tab string tab_logs key
 local append_category = function(tabindex, tab)
 	local log = tab_logs[tab]
 	append_header(tabindex, log.name..' (%d/%d)', log.completed, log.total)
@@ -303,8 +353,8 @@ local append_category = function(tabindex, tab)
 	tabs[tabindex].items:extend(log.items)
 end
 
--- rebuild the rows of the active tab from tab_logs, so the open tab follows every update
--- the Main tab has no subtabs, update_maintab() builds it
+---rebuild the rows of the active tab from tab_logs, so the open tab follows every update
+---the Main tab has no subtabs, update_maintab() builds it
 build_tab_items = function()
 	local tab = tabs[active_tab]
 	if not tab.tabs then return end
@@ -321,6 +371,8 @@ build_tab_items = function()
 end
 
 -- UI HELPERS
+---keep the selected row inside the visible rows, and the scroll inside the list
+---@param count integer number of rows in the list
 local clamp_scroll = function(count)
 	if selected < scroll + 1 then
 		scroll = selected - 1
@@ -330,6 +382,8 @@ local clamp_scroll = function(count)
 	scroll = math.max(0, math.min(scroll, count - VISIBLE_ROWS))
 end
 
+---the rows of the active tab, without the completed ones when Show Completed is off
+---@return table rows an L{} list of Row
 local visible_items = function()
 	local items = tabs[active_tab].items
 	if not addon_settings.showcompleted then
@@ -340,6 +394,7 @@ local visible_items = function()
 	return items
 end
 
+---build the menu text from the visible rows of the active tab, and place the Show Completed button
 draw = function()
 	local text = ''
 	if ui.width then

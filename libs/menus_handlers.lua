@@ -1,3 +1,5 @@
+---NPC menus: the handle_ functions read the menu packet of an NPC and save what it shows,
+---the log_ and list_ functions build the lists from what is saved
 local menus_util = {}
 local bit = require('bit')
 local menumaps = require('../maps/maps_menus')
@@ -8,6 +10,7 @@ local Unlocks = require('libs/unlocks')
 local MenuState = require('libs/menu_state')
 local timeline = require('libs/timeline')
 
+---every group of saved unlocks, meeble holds one group for each burrow map
 local unlocks = {
 	outposts = Unlocks.new('outposts', function(id) return res.regions[menumaps.outposts[id]][addon_lang] end, 'outposts_unlocks'),
 	protowaypoints = Unlocks.new('protowaypoints', function(id) return res.zones[menumaps.protowaypoints[id]][addon_lang] end, 'protowaypoints_unlocks'),
@@ -21,8 +24,11 @@ for map_name, burrows in pairs(menumaps.meeble_burrows) do
 	unlocks.meeble[map_name] = Unlocks.new('meebleburrows', function(id) return burrows[id] end, 'meeble_completed', map_name)
 end
 
+---the NPC menu the player is in
 menu_current = MenuState.new()
 
+---an NPC menu opened (packet 0x033 or 0x034): when the NPC is in menu_npcs, with this zone and menu id, its menu_function reads the menu
+---@param data string the whole packet
 menus_util.handle_npc_menu = function(data)
 	local parseddata = packets.parse('incoming', data)
 	local index = parseddata['NPC Index']
@@ -36,6 +42,8 @@ menus_util.handle_npc_menu = function(data)
 	end
 end
 
+---an NPC menu changed page (packet 0x05C): the menu_function of the NPC the player is talking to reads it
+---@param data string the whole packet
 menus_util.handle_npc_submenu = function(data)
 	local parseddata = packets.parse('incoming', data)
 	local index = menu_current:in_zone() and menu_current.npcindex or parseddata['NPC Index']
@@ -49,14 +57,19 @@ menus_util.handle_npc_submenu = function(data)
 	end
 end
 
+---forget the menu the player was in
 menus_util.reset_current_menu = function()
 	menu_current:reset()
 end
 
+---remember the menu choice the player sent (outgoing packet 0x05B)
+---@param data string the whole packet
 menus_util.handle_menu_options = function(data)
 	menu_current:set_from(packets.parse('outgoing', data), data)
 end
 
+---outpost warp NPC: save the outposts the menu shows as unlocked, un-save the others
+---@param parseddata table the parsed menu packet
 menus_util.handle_op_warps = function(parseddata)
 	local subdata = parseddata['Menu Parameters']:sub(0x1C+1, 0x1E+1)
 	for key in pairs(menumaps.outposts) do
@@ -70,6 +83,7 @@ menus_util.handle_op_warps = function(parseddata)
 	player_checklist:save()
 end
 
+---build the Outpost Warps list
 menus_util.log_outposts = function()
 	local log = tab_logs.outposts
 	log:start()
@@ -79,6 +93,8 @@ menus_util.log_outposts = function()
 	log:save_counts()
 end
 
+---Chatnachoq: save the MMM maze count
+---@param parseddata table the parsed menu packet
 menus_util.handle_chatnachoq = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	local mazes = menu:unpack('I', 13)
@@ -90,6 +106,8 @@ menus_util.handle_chatnachoq = function(parseddata)
 	player_checklist:save()
 end
 
+---Proto-Waypoint: save the proto-waypoints the menu shows as unlocked, un-save the others
+---@param parseddata table the parsed menu packet
 menus_util.handle_protowaypoint = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	for key in pairs(menumaps.protowaypoints) do
@@ -103,6 +121,7 @@ menus_util.handle_protowaypoint = function(parseddata)
 	player_checklist:save()
 end
 
+---build the Proto-Waypoints list
 menus_util.log_protowaypoints = function()
 	local log = tab_logs.protowaypoints
 	log:start()
@@ -112,6 +131,8 @@ menus_util.log_protowaypoints = function()
 	log:save_counts()
 end
 
+---Burrow Investigator or Burrow Researcher: find which Meeble Burrows map the menu is for and save its goals
+---@param parseddata table the parsed menu packet
 menus_util.handle_burrowsnpc = function(parseddata)
 	local map_name = nil
 	if ((menu_current.zoneid == 244 and menu_current._unknown1 == 1) -- Upper Jeuno / Sauromugue Menu
@@ -129,6 +150,9 @@ menus_util.handle_burrowsnpc = function(parseddata)
 	end
 end
 
+---save the goals of the Sauromugue Champaign burrows, one bit for each goal
+---@param map_name string key in menumaps.meeble_burrows
+---@param menu_parameters string raw bytes, bit <goal id> is set when the goal is done
 menus_util.handle_sauromugueburrowsmenu = function(map_name, menu_parameters)
 	local burrowmap = menumaps.meeble_burrows[map_name]
 	for id in pairs(burrowmap) do
@@ -140,6 +164,9 @@ menus_util.handle_sauromugueburrowsmenu = function(map_name, menu_parameters)
 	end
 end
 
+---save the goals of the Batallia Downs burrows, 2 bits for each goal
+---@param map_name string key in menumaps.meeble_burrows
+---@param menu_parameters string raw bytes, the 2 bits of <goal id> are 3 when the goal is done
 menus_util.handle_batalliaburrowsmenu = function(map_name, menu_parameters)
 	local burrowmap = menumaps.meeble_burrows[map_name]
 	local batallia_unlocks = twobits_to_table(menu_parameters)
@@ -152,6 +179,7 @@ menus_util.handle_batalliaburrowsmenu = function(map_name, menu_parameters)
 	end
 end
 
+---build the Meeble Burrows list, the zone is the note in front of each goal
 menus_util.log_meeble_burrows = function()
 	local log = tab_logs.meebleburrows
 	log:start()
@@ -164,6 +192,8 @@ menus_util.log_meeble_burrows = function()
 	log:save_counts()
 end
 
+---Katsunaga: save the types of fish the menu shows as caught, un-save the others
+---@param parseddata table the parsed menu packet
 menus_util.handle_katsunaga = function(parseddata)
 	if menu_current._unknown1 == 0 then
 		for flag, id in ipairs(menumaps.fishes_menu) do
@@ -180,6 +210,7 @@ menus_util.handle_katsunaga = function(parseddata)
 	end
 end
 
+---build the Types of Fishes Caught list, the total is always 164
 menus_util.log_fishes = function()
 	local log = tab_logs.fishes
 	log:start()
@@ -192,6 +223,8 @@ menus_util.log_fishes = function()
 	player_checklist.fishes_completed = log.completed
 end
 
+---Atmacite Refiner: save the level of every atmacite the player owns, 4 bits for each
+---@param parseddata table the parsed menu packet
 menus_util.handle_atmacitenpc = function(parseddata)
 	local atmacite_levels = fourbits_to_table(parseddata['Menu Parameters'])
 	local playerkeyitems = windower.ffxi.get_key_items()
@@ -212,6 +245,7 @@ menus_util.handle_atmacitenpc = function(parseddata)
 	end
 end
 
+---build the Atmacite Levels list, counted in levels: 15 for each atmacite, the total is always 600
 menus_util.log_atmacitelevels = function()
 	local log = tab_logs.atmacite
 	log:start()
@@ -224,6 +258,8 @@ menus_util.log_atmacitelevels = function()
 	player_checklist.atmacite_completed = log.completed
 end
 
+---chocobo stable NPC: save the wing skill when it went up
+---@param parseddata table the parsed menu packet
 menus_util.handle_chocobostablenpc = function(parseddata)
 	if (parseddata['Menu Parameters'] ~= nil) then
 		local winglevel = string.byte(parseddata['Menu Parameters'], 5)
@@ -236,6 +272,9 @@ menus_util.handle_chocobostablenpc = function(parseddata)
 	end
 end
 
+---title changer NPC: save the titles the menu offers, un-save the others
+---@param parseddata table the parsed menu packet
+---@param data string the whole packet, the title flags are read from its bytes 81 to 104
 menus_util.handle_titles_npc = function(parseddata, data)
 	--local flags = parseddata['Menu Parameters']:sub(1, 24) -- commented until kayte PR 
 	local flags = data:sub(81, 104)
@@ -255,12 +294,16 @@ menus_util.handle_titles_npc = function(parseddata, data)
 	player_checklist:save()
 end
 
+---save a title and write the file when it is new
+---@param id integer title id
+---@param defer_save boolean? true when the caller writes the file itself
 menus_util.add_title = function(id, defer_save)
 	if unlocks.titles:add(id) and not defer_save then
 		player_checklist:save()
 	end
 end
 
+---build the Titles list, how to obtain a title is the note in front of it
 menus_util.log_titles = function()
 	local log = tab_logs.titles
 	log:start()
@@ -271,6 +314,7 @@ menus_util.log_titles = function()
 	log:save_counts()
 end
 
+---build the Titles by content (Sum) list: one row for each content with its own count
 menus_util.list_titles_bycontent = function()
 	local log = tab_logs.titles_by_content
 	log:start()
@@ -295,6 +339,7 @@ menus_util.list_titles_bycontent = function()
 	log.total = tab_logs.titles.total
 end
 
+---build the Titles by content list: a header for each content, then its titles
 menus_util.list_titles_bycontent_detailed = function()
 	local log = tab_logs.titles_by_content_detailed
 	log:start()
@@ -308,6 +353,8 @@ menus_util.list_titles_bycontent_detailed = function()
 	log.total = tab_logs.titles.total
 end
 
+---??? in Rabao (Odyssey): save the Sheol A, B or C progress, or the Sheol Gaol vengeance levels, by the option the player picked
+---@param parseddata table the parsed menu packet
 menus_util.handle_odyssey_questionmark = function(parseddata)
 	local need_save = false
 	if (menu_current['Option Index'] == 2 or menu_current['Option Index'] == 4 or menu_current['Option Index'] == 5 or menu_current['Option Index'] == 7) then 
@@ -348,6 +395,7 @@ menus_util.handle_odyssey_questionmark = function(parseddata)
 	end
 end
 
+---build the Sheol Gaol Vengeance list, counted in vengeance levels: 25 for each, the total is always 425
 menus_util.log_sheolgaol = function()
 	local log = tab_logs.sheolgaol
 	log:start()
@@ -362,6 +410,8 @@ menus_util.log_sheolgaol = function()
 	player_checklist.sheolgaol_completed = log.completed
 end
 
+---build the list of one Sheol
+---@param sheol 'sheola'|'sheolb'|'sheolc' tab_logs key
 menus_util.log_sheolabc = function(sheol)
 	local log = tab_logs[sheol]
 	local map_optionindex = 0
@@ -381,6 +431,8 @@ menus_util.log_sheolabc = function(sheol)
 	log:save_counts()
 end
 
+---Shiftrix: save the points of every vorseal, 4 bits for each
+---@param parseddata table the parsed menu packet
 menus_util.handle_vorseals_npc = function(parseddata)
 	local nibble_table = fourbits_to_table(parseddata['Menu Parameters'])
 	if (parseddata['Menu ID'] == 9701) then -- initial interaction with NPC, no Option Index
@@ -397,6 +449,7 @@ menus_util.handle_vorseals_npc = function(parseddata)
 	player_checklist:save()
 end
 
+---build the Eschan Vorseals list, counted in vorseal points
 menus_util.log_vorseals = function()
 	local log = tab_logs.vorseals
 	log:start()
@@ -408,6 +461,8 @@ menus_util.log_vorseals = function()
 	log:save_counts()
 end
 
+---Rienne: save the Ergon Locus the menu shows as found, un-save the others
+---@param parseddata table the parsed menu packet
 menus_util.handle_rienne = function(parseddata)
 	local subdata = parseddata['Menu Parameters']:sub(17, 20)
 	for idx in pairs(menumaps.ergonlocus) do
@@ -421,6 +476,7 @@ menus_util.handle_rienne = function(parseddata)
 	player_checklist:save()
 end
 
+---build the Ergon Locus list
 menus_util.log_ergonlocus = function()
 	local log = tab_logs.ergonlocus
 	log:start()
@@ -430,6 +486,8 @@ menus_util.log_ergonlocus = function()
 	log:save_counts()
 end
 
+---Emporox: save what the menu shows as unlocked, un-save the rest (packet 0x034 only)
+---@param parseddata table the parsed menu packet
 menus_util.handle_emporox = function(parseddata)
 	if parseddata._id ~= 52 then return end
 	for key in pairs(menumaps.emporox) do
@@ -443,6 +501,7 @@ menus_util.handle_emporox = function(parseddata)
 	player_checklist:save()
 end
 
+---build the Emporox Goodness list
 menus_util.log_emporox = function()
 	local log = tab_logs.emporox
 	log:start()
@@ -452,6 +511,8 @@ menus_util.log_emporox = function()
 	log:save_counts()
 end
 
+---Veridical Conflux: save the confluxes of this Abyssea zone the menu shows as unlocked (packet 0x034 only)
+---@param parseddata table the parsed menu packet
 menus_util.handle_abyssea_conflux = function(parseddata)
 	if parseddata._id ~= 52 then return end
 	local zoneid = windower.ffxi.get_info().zone
@@ -465,6 +526,7 @@ menus_util.handle_abyssea_conflux = function(parseddata)
 	player_checklist:save()
 end
 
+---build the Abyssea Conflux list, a header for each zone
 menus_util.log_abyssea_conflux = function()
 	local log = tab_logs.abysseaconflux
 	log:start()
@@ -477,11 +539,14 @@ menus_util.log_abyssea_conflux = function()
 	log:save_counts()
 end
 
+---mark a help line as done now, for the help lines in the tabs and the Check-ins tab
+---@param key string player_checklist.talk_to_npc key
 menus_util.mark_talked = function(key)
 	player_checklist.talk_to_npc[key] = true
 	player_checklist.talk_to_npc_time[key] = os.time()
 end
 
+---build the Check-ins list from every help line: never talked first, then the oldest visit
 menus_util.log_checkins = function()
 	local log = tab_logs.checkins
 	local now = os.time() -- read once, so the sort compares stable ages
@@ -502,6 +567,8 @@ menus_util.log_checkins = function()
 	end
 end
 
+---the NPCs whose menus are read, by name: the zones they are in and their menu ids (both S{} sets), and the function that reads the menu
+---@type table<string, {zoneid: table, menuid: table, menu_function: function}>
 menus_util.menu_npcs = {
 	-- Outpost Warp NPCs
 	['Conrad'] = {zoneid = S{234}, menuid = S{584, 581}, menu_function = menus_util.handle_op_warps},
