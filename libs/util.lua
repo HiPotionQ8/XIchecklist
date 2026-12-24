@@ -1,58 +1,60 @@
-local util = {}
-local bit = require('bit')
-
-util.addon_log = function(str)
-    windower.add_to_chat(161, '[Checklist] ' .. str)
+---print a line in the chat log with the [Checklist] prefix
+---@param str string the line to print
+addon_log = function(str)
+	windower.add_to_chat(161, '[Checklist] ' .. str)
 end
 
-util.has_bit = function(data, position)
-    return data:unpack('q', math.floor(position / 8) + 1, position % 8 + 1)
+---check one bit of packet data
+---@param data string raw bytes
+---@param position integer bit number, 0 is the lowest bit of the first byte
+---@return boolean is_set true when the bit is 1
+has_bit = function(data, position)
+	return data:unpack('q', math.floor(position / 8) + 1, position % 8 + 1)
 end
 
-util.bytes_to_table = function(str)
-    local t = {}
-    for i = 1, #str do
-        t[i - 1] = str:byte(i)
-    end
-    return t
+---cut data into values of 2 bits each, 4 for every byte, lowest bits first
+---@param data string raw bytes
+---@return integer[] values each from 0 to 3
+twobits_to_table = function(data)
+	return {data:unpack(('b2'):rep(#data * 4))}
 end
 
-util.twobits_to_table = function(data)
--- Extract 2-bit values into a table
-	local result = {}
-	for i = 1, #data do
-		local byte = data:byte(i)
-		-- Each byte contains 4 values (2 bits each)
-		for j = 0, 3 do
-			local shift = j * 2
-			local value = bit.band(bit.rshift(byte, shift), 0x03)
-			result[#result + 1] = value
-		end
-	end
-	return result
+---cut data into values of 4 bits each, 2 for every byte, lowest bits first
+---@param data string raw bytes
+---@return integer[] values each from 0 to 15
+fourbits_to_table = function(data)
+	return {data:unpack(('b4'):rep(#data * 2))}
 end
 
-util.fourbits_to_table = function(data)
-    local result = {}
-    for i = 1, #data do
-        local byte = data:byte(i)
-        -- lower 4 bits (bits 0–3)
-        local low  = bit.band(byte, 0x0F)
-        -- upper 4 bits (bits 4–7)
-        local high = bit.band(bit.rshift(byte, 4), 0x0F)
-        -- (LSB first)
-        result[#result + 1] = low
-        result[#result + 1] = high
-    end
-    return result
+---replace every space with an underscore, to turn a name into a key
+---@param str string the name
+---@return string key
+cleanspaces = function(str)
+	return (str:gsub(" ", "_"))
 end
 
-util.cleanspaces = function(str)
-    return (str:gsub(" ", "_"))
+---remove the \cs(r,g,b) and \cr color codes
+---@param text string text with color codes
+---@return string text
+strip_cs = function(text)
+	return (text:gsub('\\cs%(%d+,%d+,%d+%)', ''):gsub('\\cr', ''))
 end
 
--- note is shown in [ ] after the text, or before it when note_first
-util.list_item = function(text, completed, note, note_first)
+---one line of a checklist
+---@class Row
+---@field text string
+---@field completed boolean
+---@field note string
+---@field note_first boolean
+---@field header boolean set by TabLog.add_header on header rows
+
+---make a Row
+---@param text string the line shown in the menu
+---@param completed boolean? true when the item is done, anything else is not done
+---@param note string? shown in [ ] after the text
+---@param note_first boolean? true to show the note before the text instead
+---@return Row
+list_item = function(text, completed, note, note_first)
 	return {
 		text = text,
 		completed = completed == true,
@@ -61,8 +63,11 @@ util.list_item = function(text, completed, note, note_first)
 	}
 end
 
-util.totalpoints = function()
-	local completed, total = 0,0
+---add up every saved <key>_completed and <key>_total, without the MMM maze count
+---@return integer completed
+---@return integer total
+totalpoints = function()
+	local completed, total = 0, 0
 	for key, value in pairs(player_checklist) do
 		if (key:sub(-10) == "_completed" and type(value) == "number") then
 			completed = completed + value
@@ -75,28 +80,26 @@ util.totalpoints = function()
 	return completed, total
 end
 
-util.table_to_clipboard = function(tbl, showcompleted)
-	local result = ""
-    for i = 1, #tbl do
-		local text = tostring(tbl[i].text)
-		text = text:gsub("\\cs%(%d+,%d+,%d+%)", "")
-		text = text:gsub("\\cr", "")
-		if (tbl[i].completed and showcompleted) or (not tbl[i].completed) then
-			result = result .. text .. "\n"
+---join the rows into one text, one line for each row, without color codes
+---@param items table an L{} list of Row
+---@param showcompleted boolean false to leave out the completed rows
+---@return string text
+items_to_text = function(items, showcompleted)
+	local result = ''
+	for _, item in ipairs(items) do
+		if showcompleted or not item.completed then
+			result = result .. strip_cs(item.text) .. '\n'
 		end
-    end
-    return result
+	end
+	return result
 end
 
-util.log_tablog = function(tbl, striplastbracket)
+---print the rows that are not completed in the chat log
+---@param tbl table an L{} list of Row, the items of a TabLog
+log_tablog = function(tbl)
 	for _, item in ipairs(tbl) do
-		local text = item.text
-		text = text:gsub("\\cs%(%d+,%d+,%d+%)", "")
-		text = text:gsub("\\cr", "")
 		if not item.completed then
-			windower.add_to_chat(160, text)
+			windower.add_to_chat(160, strip_cs(item.text))
 		end
 	end
 end
-
-return util

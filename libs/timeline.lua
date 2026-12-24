@@ -3,7 +3,7 @@
 --   a<os.time()> Tab name: item             something added, completed or raised
 --   r<os.time()> Tab name: item removed     something removed or lowered, listed in red
 
-local util = require('libs/util')
+require('libs/util')
 
 local timeline = {}
 
@@ -86,7 +86,7 @@ end
 timeline.new_item = function(tab_name, text, verb)
 	local line = tab_name .. ': ' .. text
 	if addon_settings.announce_new_items then
-		util.addon_log(line .. ' ' .. verb)
+		addon_log(line .. ' ' .. verb)
 	end
 	if verb == 'removed' then
 		timeline.note(line .. ' removed', true)
@@ -106,7 +106,7 @@ timeline.changed = function(tab_name, text, old, new, save)
 		line = line .. old .. ' -> ' .. new
 	end
 	if addon_settings.announce_new_items then
-		util.addon_log(line)
+		addon_log(line)
 	end
 	if save ~= false then
 		-- a number that went down is listed in red

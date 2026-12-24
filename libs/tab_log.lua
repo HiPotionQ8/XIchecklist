@@ -3,7 +3,7 @@
 --   log:start(), log:add(...) for each row, log:save_counts() if the counts belong in the player's xml,
 --   log:announce_changes() if rows that became completed, or stopped being completed, get a chat line and a timeline entry
 
-local util = require('libs/util')
+require('libs/util')
 local timeline = require('libs/timeline')
 
 local TabLog = {}
@@ -45,7 +45,7 @@ end
 -- add a row without counting it (lists that count levels or points instead of rows)
 -- rows after add_header() are counted in that header
 TabLog.add_row = function(self, text, completed, note, note_first)
-	self.items:append(util.list_item(text, completed, note, note_first))
+	self.items:append(list_item(text, completed, note, note_first))
 	local header = self.header
 	if header then
 		header.total = header.total + 1
@@ -60,7 +60,7 @@ end
 -- add a section header row, it shows (completed/total) of the rows after it and is completed when they all are
 -- the header itself is not counted in the category
 TabLog.add_header = function(self, text)
-	local item = util.list_item('==== ' .. text .. ' ====', false)
+	local item = list_item('==== ' .. text .. ' ====', false)
 	item.header = true
 	self.items:append(item)
 	self.header = {item = item, text = text, completed = 0, total = 0}

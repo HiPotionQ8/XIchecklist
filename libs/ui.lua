@@ -138,7 +138,7 @@ ui.showcompleted = new_button(UI_SUBTABBG)
 ui.showcompleted:text('Show Completed')
 ui.showcompleted:register_event('left_click', function()
 	addon_settings.showcompleted = not addon_settings.showcompleted
-	util.addon_log('showcompleted: '..tostring(addon_settings.showcompleted))
+	addon_log('showcompleted: '..tostring(addon_settings.showcompleted))
 	addon_settings:save()
 	xichecklist_updatemenulogs()
 	set_bg(ui.showcompleted, addon_settings.showcompleted and UI_SUBTABBG_SELECTED or UI_SUBTABBG)
@@ -265,7 +265,7 @@ end
 
 local append_addonhelp = function(tabindex, text, condition)
 	if not condition then
-		tabs[tabindex].items:append(util.list_item('\\cs(235,0,0)'..text..'\\cr'))
+		tabs[tabindex].items:append(list_item('\\cs(235,0,0)'..text..'\\cr'))
 	end
 end
 
@@ -273,14 +273,14 @@ append_maintab = function(text, ...)
 	if type(tab_logs[text]) == 'table' then
 		local completed, total = player_checklist[text..'_completed'], player_checklist[text..'_total']
 		local menulinecolor = (completed >= total) and '(0,255,0)' or '(255,255,0)'
-		tabs[1].items:append(util.list_item('\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
+		tabs[1].items:append(list_item('\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
 		for _, help in ipairs(addonhelptext[text] or {}) do
 			append_addonhelp(1, help.text, help:is_done())
 		end
 	else
 		local args = {...}
 		local menulinecolor = (args[2] and args[1] >= args[2]) and '(0,255,0)' or '(255,255,0)'
-		tabs[1].items:append(util.list_item('\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
+		tabs[1].items:append(list_item('\\cs'..menulinecolor..'-'..text:format(...)..'\\cr'))
 	end
 end
 
@@ -288,9 +288,9 @@ append_header = function(tabindex, text, ...)
 	local args = {...}
 	local menulinecolor = (args[1] and args[1] >= (args[2] or 0)) and '(0,255,0)' or '(255,255,255)'
 	text = '==== '..text..' ===='
-	tabs[tabindex].items:append(util.list_item('\\cs'..menulinecolor..text:format(...)..'\\cr'))
+	tabs[tabindex].items:append(list_item('\\cs'..menulinecolor..text:format(...)..'\\cr'))
 	if args[2] == 0 then
-		tabs[tabindex].items:append(util.list_item('\\cs(235,0,0)You must zone to update.\\cr'))
+		tabs[tabindex].items:append(list_item('\\cs(235,0,0)You must zone to update.\\cr'))
 	end
 end
 
@@ -354,7 +354,7 @@ draw = function()
 	local items = visible_items()
 	local count = items:length()
 	if count == 0 then
-		items = {util.list_item('\\cs(128,128,128)Change zones to update Quests / Campaigns / Warps / Monstrosity \\cr \n \\cs(128,128,128)Check the README or "//xic help" to register NPC-related data \\cr')}
+		items = {list_item('\\cs(128,128,128)Change zones to update Quests / Campaigns / Warps / Monstrosity \\cr \n \\cs(128,128,128)Check the README or "//xic help" to register NPC-related data \\cr')}
 		count = 1
 	end
 	clamp_scroll(count)

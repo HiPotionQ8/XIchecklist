@@ -2,7 +2,7 @@
 -- Create with IncomingPacket.new({handle = function(self, data) ... end}), the 'incoming chunk' event calls packet:receive(data)
 -- Packets the game only sends on zone-in are kept with self:remember(key, data) and sent again on load with IncomingPacket.replay()
 
-local util = require('libs/util')
+require('libs/util')
 
 local IncomingPacket = {}
 IncomingPacket.__index = IncomingPacket
@@ -68,7 +68,7 @@ local receive_safely = function(packets_by_id, name, read_data)
 		packet:receive(data)
 	end)
 	if not ok and addon_settings.debug then
-		util.addon_log(name .. ' skipped: ' .. tostring(err))
+		addon_log(name .. ' skipped: ' .. tostring(err))
 	end
 end
 
