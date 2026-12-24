@@ -1,6 +1,6 @@
 _addon.name     = 'xichecklist'
 _addon.author   = 'HiPotion'
-_addon.version  = '0.26.1'
+_addon.version  = '0.26.2'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -450,6 +450,7 @@ defaulttab_logs = {
 	Trust = {name = 'Trust Magic', completed = 0, total = 0},
 	CorsairRoll = {name = 'Corsair Rolls', completed = 0, total = 31},
 	pupattachments = {name = 'PUP Attachments', completed = 0, total = 127},
+	MedalOfAltana = {name = 'Medal Of Altana', completed = 0, total = 1},
 	Permanent_Key_Items = {name = 'Permanent Key Items', completed = 0, total = 0},
 	Magical_Maps = {name = 'Magical Maps', completed = 0, total = 0},
 	Mounts = {name = 'Mounts', completed = 0, total = 0},
@@ -556,7 +557,7 @@ addonhelptext = {
 }
 
 require('libs/ui')
-util = require('libs/util')
+require('libs/util')
 local TabLog = require('libs/tab_log')
 local HelpLine = require('libs/help_line')
 local IncomingPacket = require('libs/incoming_packet')
@@ -649,10 +650,10 @@ update_maintab = function()
 	
 	append_maintab('Mastery Rank: %d', player_checklist.mastery_rank)
 	append_maintab('Playtime: %d Days', player_checklist.playtime)
-	append_maintab('Checklist Progress %d/%d', util.totalpoints())
+	append_maintab('Checklist Progress %d/%d', totalpoints())
 	append_header(1, 'General')
 	append_maintab('Mentor Rank: %d/%d', player_checklist.mentor_rank_completed, player_checklist.mentor_rank_total)
-	append_maintab('RoE %d/%d', player_checklist.roe_completed, player_checklist.roe_total)
+	append_maintab('roe')
 	append_maintab('zones')
 	append_maintab('Titles %d/%d', player_checklist.titles_completed, player_checklist.titles_total)
 	append_maintab('Missions %d/%d', (player_checklist.sandoriamissions_completed+player_checklist.bastokmissions_completed+player_checklist.windurstmissions_completed+player_checklist.zilartmissions_completed+player_checklist.copmissions_completed+player_checklist.ahturhganmissions_completed+player_checklist.assaults_completed+player_checklist.wotgmissions_completed+player_checklist.acpmissions_completed+player_checklist.mkdmissions_completed+player_checklist.asamissions_completed+player_checklist.soamissions_completed+player_checklist.rovmissions_completed+player_checklist.tvrmissions_completed+player_checklist.campaign_completed), (player_checklist.sandoriamissions_total+player_checklist.bastokmissions_total+player_checklist.windurstmissions_total+player_checklist.zilartmissions_total+player_checklist.copmissions_total+player_checklist.ahturhganmissions_total+player_checklist.assaults_total+player_checklist.wotgmissions_total+player_checklist.acpmissions_total+player_checklist.mkdmissions_total+player_checklist.asamissions_total+player_checklist.soamissions_total+player_checklist.rovmissions_total+player_checklist.tvrmissions_total+player_checklist.campaign_total))
@@ -689,7 +690,7 @@ update_maintab = function()
 	append_maintab('coalition')
 	
 	append_header(1, 'Key Items')
-	append_maintab('Medal Of Altana %d/%d', player_checklist.MedalOfAltana_completed, player_checklist.MedalOfAltana_total)
+	append_maintab('MedalOfAltana')
 	append_maintab('Permanent_Key_Items')
 	append_maintab('Magical_Maps')
 	append_maintab('Mounts')
@@ -858,7 +859,7 @@ incoming_packets[0x062] = IncomingPacket.new({
 		if is_naked() and (windower.ffxi.get_player().main_job ~= 'MON') then
 			for _, skill in pairs(res_combatskills) do
 				local packet_name = skill.en .. ' Level'
-				local xml_name = util.cleanspaces(skill.en) .. '_completed'
+				local xml_name = cleanspaces(skill.en) .. '_completed'
 				if p[packet_name] > player_checklist.combat_skills[xml_name] then
 					timeline.changed(defaulttab_logs.combatskills.name, skill[addon_lang], player_checklist.combat_skills[xml_name], p[packet_name])
 					player_checklist.combat_skills[xml_name] = p[packet_name]
@@ -888,9 +889,8 @@ incoming_packets[0x063] = IncomingPacket.new({
 		if (parseddata.Order == 3) then
 			self:remember('p063_3', data)
 			self.state.levels1 = parseddata['Monster Level Char field']
-			local monsterinstincts = util.twobits_to_table(parseddata['Instinct Bitfield 1'])
 			log_monsterlevels(self.state.levels1, self.state.levels2)
-			log_monsterinstincts(monsterinstincts)
+			log_monsterinstincts(parseddata['Instinct Bitfield 1'])
 		end
 		if (parseddata.Order == 4) then
 			self:remember('p063_4', data)
@@ -1009,7 +1009,7 @@ throttled_update = function()
 		end
 	end)
 	if not ok and addon_settings.debug then
-		util.addon_log('Update error: '..tostring(err))
+		addon_log('Update error: '..tostring(err))
 	end
 	THROTTLED = false
 end
@@ -1080,7 +1080,7 @@ xichecklist_updatetabs = function()
 end
 
 log_keyitems = function(category, playerkeyitems)
-	local log = tab_logs[util.cleanspaces(category)]
+	local log = tab_logs[cleanspaces(category)]
 	log:start()
 	for id in pairs(res_keyitems) do
 		if res.key_items[id].category == category then
@@ -1172,8 +1172,8 @@ log_combat_skills = function()
 	local detailtotal, detailcomplete = 0, 0
 	log:start()
 	for _, skill in pairs(res_combatskills) do
-		local skill_completed = player_checklist.combat_skills[util.cleanspaces(skill.en) .. '_completed']
-		local skill_total = player_checklist.combat_skills[util.cleanspaces(skill.en) .. '_total']
+		local skill_completed = player_checklist.combat_skills[cleanspaces(skill.en) .. '_completed']
+		local skill_total = player_checklist.combat_skills[cleanspaces(skill.en) .. '_total']
 		detailcomplete = detailcomplete + skill_completed
 		detailtotal = detailtotal + skill_total
 		log:add('[%d/%d] ':format(skill_completed, skill_total) .. skill[addon_lang], skill_completed == skill_total)
@@ -1215,16 +1215,12 @@ draw()
 local SKIP_FIND = S{'titles_by_content', 'titles_by_content_detailed', 'checkins', 'timeline'} -- duplicates of other tabs
 local FIND_MAX_RESULTS = 30
 
-local strip_colors = function(text)
-	return (text:gsub('\\cs%(%d+,%d+,%d+%)', ''):gsub('\\cr', ''))
-end
-
 local find_items = function(query)
 	local results = {}
 	for key, log in pairs(tab_logs) do
 		if not SKIP_FIND:contains(key) and type(log.items) == 'table' then
 			for _, item in ipairs(log.items) do
-				local text = item.text and strip_colors(item.text)
+				local text = item.text and strip_cs(item.text)
 				if text and not item.header and text:lower():find(query, 1, true) then
 					results[#results + 1] = {
 						category = log.name,
@@ -1261,7 +1257,7 @@ local log_category = function(key)
 		local total = player_checklist[key..'_total'] or tab_logs[key].total
 		windower.add_to_chat(160, '=== %s (%d/%d) ===':format(tab_logs[key].name, completed, total))
 	end
-	util.log_tablog(tab_logs[key].items)
+	log_tablog(tab_logs[key].items)
 end
 
 windower.register_event('addon command', function(...)
@@ -1305,21 +1301,21 @@ windower.register_event('addon command', function(...)
 		ui.menu:hide()
 	elseif cmds.showcompleted:contains(arg[1]) then
 		addon_settings.showcompleted = not addon_settings.showcompleted
-		util.addon_log('showcompleted: '..tostring(addon_settings.showcompleted))
+		addon_log('showcompleted: '..tostring(addon_settings.showcompleted))
 		addon_settings:save()
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.showexcluded:contains(arg[1]) then
 		addon_settings.showexcluded = not addon_settings.showexcluded
 		addon_setup()
-		util.addon_log('showexcluded: '..tostring(addon_settings.showexcluded))
+		addon_log('showexcluded: '..tostring(addon_settings.showexcluded))
 		addon_settings:save()
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.checkindays:contains(arg[1]) then
 		addon_settings.checkins_days = math.max(0, tonumber(arg[2]) or 0)
 		addon_settings:save()
-		util.addon_log('checkins_days: '..addon_settings.checkins_days)
+		addon_log('checkins_days: '..addon_settings.checkins_days)
 		xichecklist_updatemenulogs()
 		draw()
 	elseif cmds.save:contains(arg[1]) then
@@ -1327,18 +1323,18 @@ windower.register_event('addon command', function(...)
 			player_checklist:save()
 		end
 		addon_settings:save()
-		util.addon_log('Saved')
+		addon_log('Saved')
 	elseif cmds.debug:contains(arg[1]) then
 		addon_settings.debug = not addon_settings.debug
-		util.addon_log('debug: '..tostring(addon_settings.debug))
+		addon_log('debug: '..tostring(addon_settings.debug))
 		addon_settings:save()
 	elseif cmds.timeline:contains(arg[1]) then
 		if arg[2] == 'clear' then
 			timeline.clear()
-			util.addon_log('Timeline cleared')
+			addon_log('Timeline cleared')
 		else
 			addon_settings.enable_timeline = not addon_settings.enable_timeline
-			util.addon_log('enable_timeline: '..tostring(addon_settings.enable_timeline))
+			addon_log('enable_timeline: '..tostring(addon_settings.enable_timeline))
 			addon_settings:save()
 		end
 		xichecklist_updatemenulogs()
@@ -1346,7 +1342,7 @@ windower.register_event('addon command', function(...)
 		build_tab_items()
 		draw()
 	elseif cmds.copy:contains(arg[1]) then
-		windower.copy_to_clipboard(util.table_to_clipboard(tabs[active_tab].items, addon_settings.showcompleted))
+		windower.copy_to_clipboard(items_to_text(tabs[active_tab].items, addon_settings.showcompleted))
 		windower.add_to_chat(100, 'Copy to clipboard')
 	elseif cmds.scale:contains(arg[1]) then
 		UI_SCALE 	= tonumber(arg[2]) or 1
@@ -1357,14 +1353,12 @@ windower.register_event('addon command', function(...)
 		ui.showcompleted:pad(PADDING())
 		addon_settings.ui_scale = UI_SCALE
 		addon_settings:save()
-		util.addon_log('UI Scale: '..addon_settings.ui_scale)
+		addon_log('UI Scale: '..addon_settings.ui_scale)
 	elseif cmds.log:contains(arg[1]) then
 		local category = arg[2] and arg[2]:lower()
 		if category == 'main' or category == 'summary' then
 			for _, item in ipairs(tabs[1].items) do
-				local text = item.text:gsub('\\cs%(%d+,%d+,%d+%)', '')
-				text = text:gsub('\\cr', '')
-				windower.add_to_chat(160, text)
+				windower.add_to_chat(160, strip_cs(item.text))
 			end
 		elseif log_groups[category] then
 			for _, key in ipairs(log_groups[category]) do
@@ -1451,7 +1445,7 @@ migrate_player_checklist = function()
 	end
 	if changed then
 		player_checklist:save()
-		util.addon_log('Saved data updated to the new format.')
+		addon_log('Saved data updated to the new format.')
 	end
 end
 

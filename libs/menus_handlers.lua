@@ -1,4 +1,5 @@
 local menus_util = {}
+local bit = require('bit')
 local menumaps = require('../maps/maps_menus')
 local titlescontent = require('../maps/titles_bycontent')
 local titlesexclusions = require('../maps/titles_exclusions')
@@ -59,7 +60,7 @@ end
 menus_util.handle_op_warps = function(parseddata)
 	local subdata = parseddata['Menu Parameters']:sub(0x1C+1, 0x1E+1)
 	for key in pairs(menumaps.outposts) do
-		if (not util.has_bit(subdata, key + 5)) then -- +5 because mapping starts from 6th byte
+		if (not has_bit(subdata, key + 5)) then -- +5 because mapping starts from 6th byte
 			unlocks.outposts:add(key)
 		else
 			unlocks.outposts:remove(key)
@@ -92,7 +93,7 @@ end
 menus_util.handle_protowaypoint = function(parseddata)
 	local menu = parseddata['Menu Parameters']
 	for key in pairs(menumaps.protowaypoints) do
-		if (util.has_bit(menu, key)) then
+		if (has_bit(menu, key)) then
 			unlocks.protowaypoints:add(key)
 		else
 			unlocks.protowaypoints:remove(key)
@@ -131,7 +132,7 @@ end
 menus_util.handle_sauromugueburrowsmenu = function(map_name, menu_parameters)
 	local burrowmap = menumaps.meeble_burrows[map_name]
 	for id in pairs(burrowmap) do
-		if util.has_bit(menu_parameters, id) then
+		if has_bit(menu_parameters, id) then
 			unlocks.meeble[map_name]:add(id)
 		else
 			unlocks.meeble[map_name]:remove(id)
@@ -141,7 +142,7 @@ end
 
 menus_util.handle_batalliaburrowsmenu = function(map_name, menu_parameters)
 	local burrowmap = menumaps.meeble_burrows[map_name]
-	local batallia_unlocks = util.twobits_to_table(menu_parameters)
+	local batallia_unlocks = twobits_to_table(menu_parameters)
 	for id in pairs(burrowmap) do
 		if batallia_unlocks[id] == 3 then
 			unlocks.meeble[map_name]:add(id)
@@ -167,7 +168,7 @@ menus_util.handle_katsunaga = function(parseddata)
 	if menu_current._unknown1 == 0 then
 		for flag, id in ipairs(menumaps.fishes_menu) do
 			if (id ~= false) then
-				if util.has_bit(parseddata['Menu Parameters'], flag) then
+				if has_bit(parseddata['Menu Parameters'], flag) then
 					unlocks.fishes:add(id)
 				else
 					unlocks.fishes:remove(id)
@@ -192,7 +193,7 @@ menus_util.log_fishes = function()
 end
 
 menus_util.handle_atmacitenpc = function(parseddata)
-	local atmacite_levels = util.fourbits_to_table(parseddata['Menu Parameters'])
+	local atmacite_levels = fourbits_to_table(parseddata['Menu Parameters'])
 	local playerkeyitems = windower.ffxi.get_key_items()
 	if (menu_current._unknown1 == 0 and menu_current['Option Index'] == 2) then
 		for key, keyitem_id in pairs(menumaps.atmacite) do
@@ -250,7 +251,7 @@ menus_util.handle_titles_npc = function(parseddata, data)
 			end
 		end
 	end
-	menus_util.mark_talked(util.cleanspaces(npc))
+	menus_util.mark_talked(cleanspaces(npc))
 	player_checklist:save()
 end
 
@@ -381,7 +382,7 @@ menus_util.log_sheolabc = function(sheol)
 end
 
 menus_util.handle_vorseals_npc = function(parseddata)
-	local nibble_table = util.fourbits_to_table(parseddata['Menu Parameters'])
+	local nibble_table = fourbits_to_table(parseddata['Menu Parameters'])
 	if (parseddata['Menu ID'] == 9701) then -- initial interaction with NPC, no Option Index
 		for nibble, vorseal in pairs(menumaps.vorseals) do
 			if (player_checklist.vorseals[tostring(nibble)] == nil) then
@@ -408,10 +409,9 @@ menus_util.log_vorseals = function()
 end
 
 menus_util.handle_rienne = function(parseddata)
-	local nibble_table = util.fourbits_to_table(parseddata['Menu Parameters'])
 	local subdata = parseddata['Menu Parameters']:sub(17, 20)
 	for idx in pairs(menumaps.ergonlocus) do
-		if util.has_bit(subdata, idx) then
+		if has_bit(subdata, idx) then
 			unlocks.ergonlocus:add(idx)
 		else
 			unlocks.ergonlocus:remove(idx)
@@ -433,7 +433,7 @@ end
 menus_util.handle_emporox = function(parseddata)
 	if parseddata._id ~= 52 then return end
 	for key in pairs(menumaps.emporox) do
-		if (util.has_bit(parseddata['Menu Parameters'], key)) then
+		if (has_bit(parseddata['Menu Parameters'], key)) then
 			unlocks.emporox:add(key)
 		else
 			unlocks.emporox:remove(key)
@@ -456,7 +456,7 @@ menus_util.handle_abyssea_conflux = function(parseddata)
 	if parseddata._id ~= 52 then return end
 	local zoneid = windower.ffxi.get_info().zone
 	for bit_index, conflux in pairs(menumaps.abysseaconflux_unlocks[zoneid]) do
-		if util.has_bit(parseddata['Menu Parameters'], bit_index) and not player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] then
+		if has_bit(parseddata['Menu Parameters'], bit_index) and not player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] then
 			player_checklist.abysseaconflux_unlocks[tostring(zoneid)][tostring(bit_index)] = true
 			timeline.new_item(defaulttab_logs.abysseaconflux.name, res.zones[zoneid][addon_lang] .. ' ' .. conflux, 'added')
 		end
