@@ -19,7 +19,7 @@ TabLog.__index = TabLog
 ---@param self TabLog
 ---@return string
 TabLog.__tostring = function(self)
-	return self.name .. ' (%d/%d)':format(self.completed, self.total)
+	return self.name .. (' (%d/%d)'):format(self.completed, self.total)
 end
 
 ---make the TabLog of one category
@@ -76,7 +76,7 @@ TabLog.add_row = function(self, text, completed, note, note_first)
 		if completed then
 			header.completed = header.completed + 1
 		end
-		header.item.text = '==== %s (%d/%d) ====':format(header.text, header.completed, header.total)
+		header.item.text = ('==== %s (%d/%d) ===='):format(header.text, header.completed, header.total)
 		header.item.completed = header.completed == header.total
 	end
 end

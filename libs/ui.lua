@@ -1,28 +1,28 @@
 local texts = require('libs/texts')
 -- UI CONSTANTS
-UI_SCALE				= tonumber(addon_settings.ui_scale) or 1
-FONT_SIZE				= function() return 12 * UI_SCALE end
-local SUBTAB_FONT_SIZE	= function() return 0.8 * FONT_SIZE() end
-local LINE_HEIGHT		= function() return 16 * UI_SCALE end
-PADDING					= function() return 8 * UI_SCALE end
-local SUBTAB_PADDING	= function() return 0.8 * PADDING() end
-local CHAR_WIDTH		= function() return FONT_SIZE() / 2 end
-local VISIBLE_ROWS		= 15
+UI_SCALE = tonumber(addon_settings.ui_scale) or 1
+FONT_SIZE = function() return 12 * UI_SCALE end
+local SUBTAB_FONT_SIZE = function() return 0.8 * FONT_SIZE() end
+local LINE_HEIGHT = function() return 16 * UI_SCALE end
+PADDING = function() return 8 * UI_SCALE end
+local SUBTAB_PADDING = function() return 0.8 * PADDING() end
+local CHAR_WIDTH = function() return FONT_SIZE() / 2 end
+local VISIBLE_ROWS = 15
 -- UI COLORS
-local UI_BG					= {red = 12, green = 12,  blue = 32,  alpha = 210}
-local UI_TABBG				= {red = 30, green = 60,  blue = 120,  alpha = 240}
-local UI_TABBG_SELECTED		= {red = 70, green = 130, blue = 200, alpha = 220}
-local UI_SUBTABBG			= {red = 75, green = 75,  blue = 100,  alpha = 200}
-local UI_SUBTABBG_SELECTED	= {red = 70, green = 130, blue = 200, alpha = 220}
-local UI_SUBTABBG_COMPLETED	= {red = 35, green = 110,  blue = 35,  alpha = 220}
+local UI_BG = {red = 12, green = 12, blue = 32, alpha = 210}
+local UI_TABBG = {red = 30, green = 60, blue = 120, alpha = 240}
+local UI_TABBG_SELECTED = {red = 70, green = 130, blue = 200, alpha = 220}
+local UI_SUBTABBG = {red = 75, green = 75, blue = 100, alpha = 200}
+local UI_SUBTABBG_SELECTED = {red = 70, green = 130, blue = 200, alpha = 220}
+local UI_SUBTABBG_COMPLETED = {red = 35, green = 110, blue = 35, alpha = 220}
 -- UI WINDOW STATE
-active_tab				= 1
-local active_subtab		= 0
-local scroll			= 0
-local selected			= 1
-local maintabs_height	= 0
-local subtabs_height	= 0
-subtabs_drawn 			= false
+active_tab = 1
+local active_subtab = 0
+local scroll = 0
+local selected = 1
+local maintabs_height = 0
+local subtabs_height = 0
+subtabs_drawn = false
 -- UI TYPES
 ---@alias TextPrimitive table text box, made with texts.new in libs/texts.lua
 
@@ -105,7 +105,7 @@ tabs = {
 		name = 'Battle Content',
 		items = L{},
 		button = {},
-		tabs = {'mmm_mazecount', 'mmmvouchers','mmmrunes','meebleburrows','sheola','sheolb','sheolc','sheolgaol','vorseals', 'emporox'},
+		tabs = {'mmm_mazecount', 'mmmvouchers', 'mmmrunes', 'meebleburrows', 'sheola', 'sheolb', 'sheolc', 'sheolgaol', 'vorseals', 'emporox'},
 	},
 	{
 		name = 'Check-ins',
@@ -217,7 +217,7 @@ local draw_tabs = function()
 	local total_xextent = 0
 	local xextent, yextent = 0, 0
 	for i, tab in ipairs(tabs) do
-		tab.button:pos(ui.menu:pos_x()+total_xextent, ui.menu:pos_y())
+		tab.button:pos(ui.menu:pos_x() + total_xextent, ui.menu:pos_y())
 		tab.button:visible(ui.menu:visible())
 		tab.button:size(FONT_SIZE())
 		tab.button:pad(PADDING())
@@ -252,7 +252,7 @@ local draw_subtabs = function()
 	if tabs[active_tab].subtabs then
 		lines = 1
 		for i, subtab in pairs(tabs[active_tab].subtabs) do
-			subtab.button:pos(ui.menu:pos_x()+total_xextent, ui.menu:pos_y()+total_yextent)
+			subtab.button:pos(ui.menu:pos_x() + total_xextent, ui.menu:pos_y() + total_yextent)
 			local log = tab_logs[subtab.tab]
 			subtab.button:text(tostring(log))
 			subtab.button:visible(ui.menu:visible())
@@ -271,7 +271,7 @@ local draw_subtabs = function()
 				total_xextent = xextent + 7
 				lines = lines + 1
 				total_yextent = total_yextent + yextent + 3
-				subtab.button:pos(ui.menu:pos_x(), ui.menu:pos_y()+total_yextent)
+				subtab.button:pos(ui.menu:pos_x(), ui.menu:pos_y() + total_yextent)
 			end
 		end
 	end
@@ -295,7 +295,7 @@ local format_item = function(item)
 		end
 	end
 	text = '\\cs'..menucolor..text..'\\cr'
-	
+
 	return text
 end
 
@@ -316,7 +316,7 @@ append_maintab = function(text, ...)
 	if type(tab_logs[text]) == 'table' then
 		local completed, total = player_checklist[text..'_completed'], player_checklist[text..'_total']
 		local menulinecolor = (completed >= total) and '(0,255,0)' or '(255,255,0)'
-		tabs[1].items:append(list_item('\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. ' %d/%d':format(completed, total)..'\\cr'))
+		tabs[1].items:append(list_item('\\cs'..menulinecolor..'-'..defaulttab_logs[text].name .. (' %d/%d'):format(completed, total)..'\\cr'))
 		for _, help in ipairs(addonhelptext[text] or {}) do
 			append_addonhelp(1, help.text, help:is_done())
 		end
@@ -398,7 +398,7 @@ end
 draw = function()
 	local text = ''
 	if ui.width then
-		text = text .. '\n'.. '─':rep((PADDING()/CHAR_WIDTH())+(ui.width/(2*CHAR_WIDTH()))) .. '\n'
+		text = text .. '\n' .. ('─'):rep((PADDING() / CHAR_WIDTH()) + (ui.width / (2 * CHAR_WIDTH()))) .. '\n'
 	else
 		text = text .. '\n────────────────────────────────────────────────────────────────\n'
 	end

@@ -69,9 +69,9 @@ end
 totalpoints = function()
 	local completed, total = 0, 0
 	for key, value in pairs(player_checklist) do
-		if (key:sub(-10) == "_completed" and type(value) == "number") then
+		if key:sub(-10) == "_completed" and type(value) == "number" then
 			completed = completed + value
-		elseif (key:sub(-6) == "_total" and type(value) == "number") then
+		elseif key:sub(-6) == "_total" and type(value) == "number" then
 			total = total + value
 		end
 	end
