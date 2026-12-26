@@ -1,15 +1,22 @@
--- One group of saved unlocks, like outposts, fishes or titles: player_checklist[key][tostring(id)] = true
--- Create with Unlocks.new(), then use unlocks:add(id) when a menu shows it, unlocks:remove(id) when a menu shows it's gone,
--- and unlocks:has(id) when listing
-
 local timeline = require('libs/timeline')
 
+---One group of saved unlocks, like outposts, fishes or titles: player_checklist[key][tostring(id)] = true
+---Create with Unlocks.new(), then use unlocks:add(id) when a menu shows it, unlocks:remove(id) when a menu shows it is gone,
+---and unlocks:has(id) when listing
+---@class Unlocks
+---@field tab string
+---@field name_of fun(id: integer): string
+---@field key string
+---@field subkey string?
 local Unlocks = {}
 Unlocks.__index = Unlocks
 
--- tab: tab_logs key, its name starts the chat message
--- name_of: function(id) returning the unlock's name for chat
--- key, subkey: where it's saved, player_checklist[key] or player_checklist[key][subkey]
+---make the Unlocks of one group
+---@param tab string tab_logs key, its name starts the chat line
+---@param name_of fun(id: integer): string returns the name of an unlock for the chat line
+---@param key string where the group is saved, player_checklist[key]
+---@param subkey string? for a group saved one level deeper, player_checklist[key][subkey]
+---@return Unlocks
 Unlocks.new = function(tab, name_of, key, subkey)
 	local self = setmetatable({}, Unlocks)
 	self.tab = tab
@@ -19,7 +26,9 @@ Unlocks.new = function(tab, name_of, key, subkey)
 	return self
 end
 
--- the saved table, looked up every time because player_checklist is a new table after login or //lua r
+---the saved table, looked up every time because player_checklist is a new table after login or //lua r
+---@param self Unlocks
+---@return table<string, boolean> saved tostring(id) = true for every unlock
 Unlocks.saved = function(self)
 	local saved = player_checklist[self.key]
 	if self.subkey then
@@ -28,11 +37,18 @@ Unlocks.saved = function(self)
 	return saved
 end
 
+---true when the unlock is saved
+---@param self Unlocks
+---@param id integer
+---@return boolean
 Unlocks.has = function(self, id)
 	return self:saved()[tostring(id)] == true
 end
 
--- save the unlock and log it in chat, returns true when it was new
+---save the unlock and announce it: chat line and timeline entry, each with its own setting
+---@param self Unlocks
+---@param id integer
+---@return boolean is_new false when it was saved already, nothing is announced then
 Unlocks.add = function(self, id)
 	if self:has(id) then
 		return false
@@ -42,7 +58,9 @@ Unlocks.add = function(self, id)
 	return true
 end
 
--- un-save the unlock and log it in chat, returns true when it was saved
+---un-save the unlock and announce it the same way, returns true when it was saved
+---@param self Unlocks
+---@param id integer
 Unlocks.remove = function(self, id)
 	if not self:has(id) then
 		return false

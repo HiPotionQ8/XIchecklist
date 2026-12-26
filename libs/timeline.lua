@@ -1,18 +1,20 @@
--- New items: the one place that announces them in chat and keeps the timeline
--- the timeline is saved in data/<character>_timeline.txt, one line per entry, oldest first:
---   a<os.time()> Tab name: item             something added, completed or raised
---   r<os.time()> Tab name: item removed     something removed or lowered, listed in red
-
-require('libs/util')
-
+---New items: the one place that announces them in chat and keeps the timeline
+---the timeline is saved in data/<character>_timeline.txt, one line per entry, oldest first:
+---  a<os.time()> Tab name: item             something added, completed or raised
+---  r<os.time()> Tab name: item removed     something removed or lowered, listed in red
 local timeline = {}
 
 local path -- the character's timeline file, nil when not logged in
-local entries = {} -- {time = os.time(), line = 'Tab name: item', removed = true or false}, oldest first
-local unsaved = {} -- file lines that are not written yet
+---every entry of the timeline, oldest first: {time = os.time(), line = 'Tab name: item', removed = true or false}
+---@type table[]
+local entries = {}
+---file lines that are not written yet
+---@type string[]
+local unsaved = {}
 local rows_changed = true -- true when the Timeline tab has to be rebuilt
 
--- read the character's timeline file, on (re)load and login
+---read the timeline file of a character, on (re)load and login
+---@param character_name string the file is data/<character_name>_timeline.txt
 timeline.load = function(character_name)
 	path = windower.addon_path .. 'data/' .. character_name .. '_timeline.txt'
 	entries, unsaved, rows_changed = {}, {}, true
@@ -29,7 +31,7 @@ timeline.load = function(character_name)
 	file:close()
 end
 
--- write the entries that are not in the file yet
+---write the entries that are not in the file yet, at its end
 timeline.save = function()
 	if not path or #unsaved == 0 then
 		return
@@ -44,14 +46,14 @@ timeline.save = function()
 	end
 end
 
--- write what is left and forget the character, on logout and unload
+---write what is left and forget the character, on logout and unload
 timeline.close = function()
 	timeline.save()
 	path = nil
 	entries, unsaved, rows_changed = {}, {}, true
 end
 
--- forget every entry and empty the file
+---forget every entry and empty the file
 timeline.clear = function()
 	entries, unsaved, rows_changed = {}, {}, true
 	if path then
@@ -62,7 +64,10 @@ timeline.clear = function()
 	end
 end
 
--- keep a line with the current time, timeline.save() writes it to the file
+---keep a line with the current time, timeline.save() writes it to the file
+---nothing is kept when no character is loaded
+---@param line string the entry text, 'Tab name: item'
+---@param removed boolean? true for a line about something lost, it is listed in red
 timeline.add = function(line, removed)
 	if not path then
 		return
@@ -73,16 +78,19 @@ timeline.add = function(line, removed)
 	rows_changed = true
 end
 
--- save a line when the timeline is on, for a chat line that new_item does not build
--- removed: true for a line about something lost, it is listed in red
+---keep a line only when the timeline is on (enable_timeline)
+---@param line string the entry text, 'Tab name: item'
+---@param removed boolean? true for a line about something lost, it is listed in red
 timeline.note = function(line, removed)
 	if addon_settings.enable_timeline then
 		timeline.add(line, removed)
 	end
 end
 
--- a row became completed, an unlock was added, or one of them was removed: chat line and timeline entry, each with its own setting
--- verb: 'completed', 'added' or 'removed'
+---a row became completed, an unlock was added, or one of them was removed: chat line and timeline entry, each with its own setting
+---@param tab_name string name of the category, the line starts with it
+---@param text string the row or the unlock
+---@param verb 'completed'|'added'|'removed' what happened, the chat line ends with it
 timeline.new_item = function(tab_name, text, verb)
 	local line = tab_name .. ': ' .. text
 	if addon_settings.announce_new_items then
@@ -95,9 +103,12 @@ timeline.new_item = function(tab_name, text, verb)
 	end
 end
 
--- a level or count changed: chat line and timeline entry, each with its own setting
--- text: what changed, nil when the tab name says it all; old: nil for something seen for the first time
--- save: false keeps the line out of the timeline
+---a level or count changed: chat line and timeline entry, each with its own setting
+---@param tab_name string name of the category, the line starts with it
+---@param text string? what changed, nil when the tab name says it all
+---@param old (string|number)? the value before, nil for something seen for the first time
+---@param new string|number the value now
+---@param save boolean? false keeps the line out of the timeline
 timeline.changed = function(tab_name, text, old, new, save)
 	local line = tab_name .. ': ' .. (text and (text .. ' ') or '')
 	if old == nil then
@@ -114,7 +125,12 @@ timeline.changed = function(tab_name, text, old, new, save)
 	end
 end
 
--- true when a value went past a multiple of step or reached max, step 0 = only at max
+---true when a value went past a multiple of step or reached max, step 0 = only at max
+---@param old number the value before
+---@param new number the value now
+---@param step number true at every multiple of it, 0 = only at max
+---@param max number the highest value
+---@return boolean
 timeline.passed_step = function(old, new, step, max)
 	if new >= max and old < max then
 		return true
@@ -122,7 +138,7 @@ timeline.passed_step = function(old, new, step, max)
 	return step > 0 and math.floor(new / step) > math.floor(old / step)
 end
 
--- rebuild the Timeline tab when an entry was added or removed, newest first
+---rebuild the Timeline tab when an entry was added or removed, newest first
 timeline.log = function()
 	if not rows_changed then
 		return

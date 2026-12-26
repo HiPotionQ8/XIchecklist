@@ -5,47 +5,47 @@ local maps_warps = require('../maps/warps')
 ---first and last byte of each warp list inside packet 0x063 (order 6)
 ---@type table<string, integer[]>
 local warps_bytes = {
-	homepoints = {0x08+1, 0x17+1},
-	survivalguides = {0x18+1, 0x27+1},
-	waypoints = {0x28+1 , 0x37+1},
-	telepoints = {0x38+1, 0x3B+1},
-	cavernousmaws = {0x3C+1, 0x3F+1},
-	lycopodium = {0x3C+1, 0x3F+1},
-	eschanportals = {0x40+1, 0x44+1},
-	unknownwarps = {0x3C+1, 0x3F+1},
+	homepoints = {0x08 + 1, 0x17 + 1},
+	survivalguides = {0x18 + 1, 0x27 + 1},
+	waypoints = {0x28 + 1, 0x37 + 1},
+	telepoints = {0x38 + 1, 0x3B + 1},
+	cavernousmaws = {0x3C + 1, 0x3F + 1},
+	lycopodium = {0x3C + 1, 0x3F + 1},
+	eschanportals = {0x40 + 1, 0x44 + 1},
+	unknownwarps = {0x3C + 1, 0x3F + 1},
 }
 
 ---the list a 0x056 packet carries, by its Type field
 ---@type table<integer, {type: string, area: string}>
 quest_logs = {
-    --[0x0070] = {type='current', area='other'},
-    [0x00B0] = {type='completed', area='other'},
-    --[0x00E0] = {type='current', area='abysseaquests'},
-    [0x00E8] = {type='completed', area='abysseaquests'},
-    --[0x00F0] = {type='current', area='adoulin'},
-    [0x00F8] = {type='completed', area='adoulin'},
-    --[0x0100] = {type='current', area='coalition'},
-    [0x0108] = {type='completed', area='coalition'},
-	[0x0090] = {type='completed', area='sandoria'},
-	--[0x0050] = {type='current', area='sandoria'},
-	[0x0098] = {type='completed', area='bastok'},
-	--[0x0058] = {type='current', area='bastok'},
-	[0x00A0] = {type='completed', area='windurst'},
-	--[0x0060] = {type='current', area='windurst'},
-	[0x00A8] = {type='completed', area='jeuno'},
-	--[0x0068] = {type='current', area='jeuno'},
-	[0x00C0] = {type='completed', area='ahturhgan'},
-	--[0x0080] = {type='current', area='ahturhgan'},
-	[0x00C8] = {type='completed', area='crystalwar'},
-	--[0x0088] = {type='current', area='crystalwar'},
-	[0x00B8] = {type='completed', area='outlands'},
-	--[0x0078] = {type='current', area='outlands'},
-	[0x0030] = {type='completed', area='campaign1'},
-	[0x0038] = {type='completed', area='campaign2'},
-	[0x00D0] = {type='completed', area='nationzilartmissions'},
-	[0x00D8] = {type='completed', area='toauwotgmissions'},
-	[0xFFFE] = {type='current', area='currenttvrmissions'},
-	[0xFFFF] = {type='current', area='currentothermissions'},
+    -- [0x0070] = {type = 'current', area = 'other'},
+    [0x00B0] = {type = 'completed', area = 'other'},
+    -- [0x00E0] = {type = 'current', area = 'abysseaquests'},
+    [0x00E8] = {type = 'completed', area = 'abysseaquests'},
+    -- [0x00F0] = {type = 'current', area = 'adoulin'},
+    [0x00F8] = {type = 'completed', area = 'adoulin'},
+    -- [0x0100] = {type = 'current', area = 'coalition'},
+    [0x0108] = {type = 'completed', area = 'coalition'},
+	[0x0090] = {type = 'completed', area = 'sandoria'},
+	-- [0x0050] = {type = 'current', area = 'sandoria'},
+	[0x0098] = {type = 'completed', area = 'bastok'},
+	-- [0x0058] = {type = 'current', area = 'bastok'},
+	[0x00A0] = {type = 'completed', area = 'windurst'},
+	-- [0x0060] = {type = 'current', area = 'windurst'},
+	[0x00A8] = {type = 'completed', area = 'jeuno'},
+	-- [0x0068] = {type = 'current', area = 'jeuno'},
+	[0x00C0] = {type = 'completed', area = 'ahturhgan'},
+	-- [0x0080] = {type = 'current', area = 'ahturhgan'},
+	[0x00C8] = {type = 'completed', area = 'crystalwar'},
+	-- [0x0088] = {type = 'current', area = 'crystalwar'},
+	[0x00B8] = {type = 'completed', area = 'outlands'},
+	-- [0x0078] = {type = 'current', area = 'outlands'},
+	[0x0030] = {type = 'completed', area = 'campaign1'},
+	[0x0038] = {type = 'completed', area = 'campaign2'},
+	[0x00D0] = {type = 'completed', area = 'nationzilartmissions'},
+	[0x00D8] = {type = 'completed', area = 'toauwotgmissions'},
+	[0xFFFE] = {type = 'current', area = 'currenttvrmissions'},
+	[0xFFFF] = {type = 'current', area = 'currentothermissions'},
 }
 
 ---build a quest list from the completed bits of packet 0x056, also used for the missions that are sent as bits
@@ -83,7 +83,7 @@ end
 ---@param mission_type string tab_logs key, also the key of the list in maps/story.lua
 ---@param current_mission_id integer over 999 when the expansion is not started
 log_missions = function(mission_type, current_mission_id)
-	if (not maps_story[mission_type]) then return false end
+	if not maps_story[mission_type] then return false end
 	if current_mission_id > 999 then
 		current_mission_id = 0
 	end

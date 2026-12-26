@@ -1,21 +1,22 @@
--- One incoming packet id: the function that handles it and what it keeps between packets
--- Create with IncomingPacket.new({handle = function(self, data) ... end}), the 'incoming chunk' event calls packet:receive(data)
--- Packets the game only sends on zone-in are kept with self:remember(key, data) and sent again on load with IncomingPacket.replay()
-
-require('libs/util')
-
+---One incoming packet id: the function that handles it and what it keeps between packets
+---Create with IncomingPacket.new({handle = function(self, data) ... end}), the 'incoming chunk' event calls packet:receive(data)
+---Packets the game only sends on zone-in are kept with self:remember(key, data) and sent again on load with IncomingPacket.replay()
+---@class IncomingPacket
+---@field handle fun(self: IncomingPacket, data: string) does the work for one packet
+---@field last_incoming boolean true when the last packet Windower kept may be read on addon load
+---@field state table data kept between packets, like the parts of a packet that comes in several pieces
 local IncomingPacket = {}
 IncomingPacket.__index = IncomingPacket
 
--- seconds from the first changed packet to the file write, so packets that arrive together are written once
+---seconds from the first changed packet to the file write, so packets that arrive together are written once
 local SAVE_DELAY = 10
 
--- true when a remembered packet is different from the saved one, the only reason to write the file
+---true when a remembered packet is different from the saved one, the only reason to write the file
 IncomingPacket.changed = false
 
--- def.handle: function(self, data) doing the work for one packet
--- def.last_incoming: true when the last packet Windower kept may be read on addon load
--- self.state: data kept between packets, like the parts of a packet that comes in several pieces
+---make the IncomingPacket of one packet id
+---@param def {handle: function, last_incoming: boolean} the handle function, and last_incoming = true for a packet that allows it
+---@return IncomingPacket
 IncomingPacket.new = function(def)
 	local self = setmetatable({}, IncomingPacket)
 	self.handle = def.handle
@@ -24,17 +25,23 @@ IncomingPacket.new = function(def)
 	return self
 end
 
+---give one packet to its handle function
+---@param self IncomingPacket
+---@param data string the whole packet
 IncomingPacket.receive = function(self, data)
 	self:handle(data)
 end
 
--- forget what earlier packets left, on logout and on (re)load
+---forget what earlier packets left, on logout and on (re)load
+---@param self IncomingPacket
 IncomingPacket.reset = function(self)
 	self.state = {}
 end
 
--- keep the whole packet as hex text in player_checklist.packets, to send it again on the next load
--- key: unique name for the packet and its type or order, lowercase like the XML tags
+---keep the whole packet as hex text in player_checklist.packets, to send it again on the next load
+---@param self IncomingPacket
+---@param key string unique name for the packet and its type or order, lowercase like the XML tags
+---@param data string the whole packet
 IncomingPacket.remember = function(self, key, data)
 	if not player then return end
 	-- bytes 3-4 count up on every packet, zero them so only a real change counts
@@ -48,7 +55,8 @@ IncomingPacket.remember = function(self, key, data)
 	end
 end
 
--- write the file, only when a remembered packet changed
+---save player_checklist to the character's xml, only when a remembered packet changed
+---runs SAVE_DELAY seconds after the first change, and on unload
 IncomingPacket.save_changed = function()
 	if IncomingPacket.changed and player then
 		IncomingPacket.changed = false
@@ -56,7 +64,11 @@ IncomingPacket.save_changed = function()
 	end
 end
 
--- a packet that fails is skipped, with a chat line only in debug
+---read one packet with read_data() and give it to the IncomingPacket of its id
+---a packet that fails is skipped, with a chat line only in debug
+---@param packets_by_id table<integer, IncomingPacket> the IncomingPacket of every packet id
+---@param name string what the chat line calls the packet
+---@param read_data fun(): string returns the whole packet
 local receive_safely = function(packets_by_id, name, read_data)
 	local ok, err = pcall(function()
 		local data = read_data()
@@ -72,7 +84,8 @@ local receive_safely = function(packets_by_id, name, read_data)
 	end
 end
 
--- send every saved packet through its handler again, so nothing waits for a zone change
+---send every saved packet through its handler again, in key order, so nothing waits for a zone change
+---@param packets_by_id table<integer, IncomingPacket> the IncomingPacket of every packet id
 IncomingPacket.replay = function(packets_by_id)
 	local keys = {}
 	for key in pairs(player_checklist.packets) do
@@ -86,8 +99,9 @@ IncomingPacket.replay = function(packets_by_id)
 	end
 end
 
--- read the last packet Windower kept, for the packets that allow it. Only right on addon load,
--- after a login it could still be the previous character's packet
+---read the last packet Windower kept, for the packets that allow it. Only right on addon load,
+---after a login it could still be the previous character's packet
+---@param packets_by_id table<integer, IncomingPacket> the IncomingPacket of every packet id
 IncomingPacket.load_last = function(packets_by_id)
 	for id, packet in pairs(packets_by_id) do
 		if packet.last_incoming then

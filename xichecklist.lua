@@ -1,6 +1,6 @@
-_addon.name     = 'xichecklist'
-_addon.author   = 'HiPotion'
-_addon.version  = '0.26.2'
+_addon.name = 'xichecklist'
+_addon.author = 'HiPotion'
+_addon.version = '0.26.2'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -23,13 +23,14 @@ addon_settings.debug = false -- true = log update errors in chat
 addon_settings.announce_new_items = true -- true = chat line when an item is newly completed, added or removed, or a level goes up
 addon_settings.enable_timeline = true -- true = save newly completed, added or removed items with their time, for the Timeline tab
 addon_settings.timeline_master_level_step = 5 -- a master level goes in the timeline every 5 levels and at 50, 0 = only at 50
---addon_settings.language = "en" -- "en" or "ja"
+-- addon_settings.language = "en" -- "en" or "ja"
 
 
 addon_settings = config.load(addon_settings)
---addon_lang = addon_settings.language == "ja" and "ja" or "en"
+-- addon_lang = addon_settings.language == "ja" and "ja" or "en"
 addon_lang = "en"
 
+---what is saved for a new character, addon_clear() copies it to player_checklist
 default_player_checklist = {
 	-- most initial values are zero, to be updated by addon
 	mastery_rank = 0,
@@ -148,76 +149,76 @@ default_player_checklist = {
 	combat_skills = {
 		["Hand-to-Hand_completed"] = 0,
 		["Hand-to-Hand_total"] = 424 + 16 + 50, -- [A+] MNK PUP
-		["Dagger_completed"] = 0,
-		["Dagger_total"] = 424 + 16 + 50, -- [A+] THF DNC
-		["Sword_completed"] = 0,
-		["Sword_total"] = 424 + 16 + 50, -- [A+] PLD BLU
-		["Great_Sword_completed"] = 0,
-		["Great_Sword_total"] = 424 + 16 + 50, -- [A+] RUN
-		["Axe_completed"] = 0,
-		["Axe_total"] = 424 + 16 + 50, -- [A+] BST
-		["Great_Axe_completed"] = 0,
-		["Great_Axe_total"] = 424 + 16 + 50, -- [A+] WAR
-		["Scythe_completed"] = 0,
-		["Scythe_total"] = 424 + 16 + 50, -- [A+] DRK
-		["Polearm_completed"] = 0,
-		["Polearm_total"] = 424 + 16 + 50, -- [A+] DRG
-		["Katana_completed"] = 0,
-		["Katana_total"] = 424 + 16 + 50, -- [A+] NIN
-		["Great_Katana_completed"] = 0,
-		["Great_Katana_total"] = 424 + 16 + 50, -- [A+] SAM
-		["Club_completed"] = 0,
-		["Club_total"] = 417 + 16 + 50, -- [A] PLD
-		["Staff_completed"] = 0,
-		["Staff_total"] = 417 + 16 + 50, -- [A] PLD
-		--["Automaton_Melee_completed"] = 0,
-		--["Automaton_Melee_total"] = 417 + 16 + 50, -- [A] PUP
-		--["Automaton_Archery_completed"] = 0,
-		--["Automaton_Archery_total"] = 417 + 16 + 50, -- [A] PUP
-		--["Automaton_Magic_completed"] = 0,
-		--["Automaton_Magic_total"] = 424 + 16 + 50, -- [A+] PUP
-		["Archery_completed"] = 0,
-		["Archery_total"] = 424 + 16 + 50, -- [A+] RNG
-		["Marksmanship_completed"] = 0,
-		["Marksmanship_total"] = 424 + 16 + 50, -- [A+] RNG
-		["Throwing_completed"] = 0,
-		["Throwing_total"] = 424 + 16 + 50, -- [A+] NIN
-		["Guard_completed"] = 0,
-		["Guard_total"] = 417 + 16 + (5+8+10+13) + 50, -- [A] MNK
-		["Evasion_completed"] = 0,
-		["Evasion_total"] = 424 + 16 + 50, -- [A+] THF
-		["Shield_completed"] = 0,
-		["Shield_total"] = 424 + 16 + 50, -- [A+] PLD
-		["Parrying_completed"] = 0,
-		["Parrying_total"] = 424 + 16 + 50, -- [A+] RUN
-		["Divine_Magic_completed"] = 0,
-		["Divine_Magic_total"] = 417 + 16 + (5+8+10+13) + 50, -- [A] WHM
-		["Healing_Magic_completed"] = 0,
-		["Healing_Magic_total"] = 424 + 16 + (5+8+10+13) + 50, -- [A+] WHM
-		["Enhancing_Magic_completed"] = 0,
-		["Enhancing_Magic_total"] = 404 + 16 + (5+8+10+13) + 50, -- [B+] RDM
-		["Enfeebling_Magic_completed"] = 0,
-		["Enfeebling_Magic_total"] = 424 + 16 + (5+8+10+13) + 50, -- [A+] RDM
-		["Elemental_Magic_completed"] = 0,
-		["Elemental_Magic_total"] = 424 + 16 + (5+8+10+13) + 50, -- [A+] BLM
-		["Dark_Magic_completed"] = 0,
-		["Dark_Magic_total"] = 417 + 16 + (5+8+10+13) + 50, -- [A] BLM DRK
-		["Summoning_Magic_completed"] = 0,
-		["Summoning_Magic_total"] = 417 + 16 + (5+8+10+13) + 50, -- [A] SMN
-		["Ninjutsu_completed"] = 0,
-		["Ninjutsu_total"] = 417 + 16 + (5+8+10+13) + 50, -- [A] NIN
-		["Singing_completed"] = 0,
-		["Singing_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] BRD
-		["Stringed_Instrument_completed"] = 0,
-		["Stringed_Instrument_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] BRD
-		["Wind_Instrument_completed"] = 0,
-		["Wind_Instrument_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] BRD
-		["Blue_Magic_completed"] = 0,
-		["Blue_Magic_total"] = 424 + 16 + (5+8+10+13) + 50, -- [A+] BLU
-		["Geomancy_completed"] = 0,
-		["Geomancy_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] GEO
-		["Handbell_completed"] = 0,
-		["Handbell_total"] = 373 + 16 + (5+8+10+13) + 50, -- [C] GEO
+		Dagger_completed = 0,
+		Dagger_total = 424 + 16 + 50, -- [A+] THF DNC
+		Sword_completed = 0,
+		Sword_total = 424 + 16 + 50, -- [A+] PLD BLU
+		Great_Sword_completed = 0,
+		Great_Sword_total = 424 + 16 + 50, -- [A+] RUN
+		Axe_completed = 0,
+		Axe_total = 424 + 16 + 50, -- [A+] BST
+		Great_Axe_completed = 0,
+		Great_Axe_total = 424 + 16 + 50, -- [A+] WAR
+		Scythe_completed = 0,
+		Scythe_total = 424 + 16 + 50, -- [A+] DRK
+		Polearm_completed = 0,
+		Polearm_total = 424 + 16 + 50, -- [A+] DRG
+		Katana_completed = 0,
+		Katana_total = 424 + 16 + 50, -- [A+] NIN
+		Great_Katana_completed = 0,
+		Great_Katana_total = 424 + 16 + 50, -- [A+] SAM
+		Club_completed = 0,
+		Club_total = 417 + 16 + 50, -- [A] PLD
+		Staff_completed = 0,
+		Staff_total = 417 + 16 + 50, -- [A] PLD
+		-- Automaton_Melee_completed = 0,
+		-- Automaton_Melee_total = 417 + 16 + 50, -- [A] PUP
+		-- Automaton_Archery_completed = 0,
+		-- Automaton_Archery_total = 417 + 16 + 50, -- [A] PUP
+		-- Automaton_Magic_completed = 0,
+		-- Automaton_Magic_total = 424 + 16 + 50, -- [A+] PUP
+		Archery_completed = 0,
+		Archery_total = 424 + 16 + 50, -- [A+] RNG
+		Marksmanship_completed = 0,
+		Marksmanship_total = 424 + 16 + 50, -- [A+] RNG
+		Throwing_completed = 0,
+		Throwing_total = 424 + 16 + 50, -- [A+] NIN
+		Guard_completed = 0,
+		Guard_total = 417 + 16 + (5 + 8 + 10 + 13) + 50, -- [A] MNK
+		Evasion_completed = 0,
+		Evasion_total = 424 + 16 + 50, -- [A+] THF
+		Shield_completed = 0,
+		Shield_total = 424 + 16 + 50, -- [A+] PLD
+		Parrying_completed = 0,
+		Parrying_total = 424 + 16 + 50, -- [A+] RUN
+		Divine_Magic_completed = 0,
+		Divine_Magic_total = 417 + 16 + (5 + 8 + 10 + 13) + 50, -- [A] WHM
+		Healing_Magic_completed = 0,
+		Healing_Magic_total = 424 + 16 + (5 + 8 + 10 + 13) + 50, -- [A+] WHM
+		Enhancing_Magic_completed = 0,
+		Enhancing_Magic_total = 404 + 16 + (5 + 8 + 10 + 13) + 50, -- [B+] RDM
+		Enfeebling_Magic_completed = 0,
+		Enfeebling_Magic_total = 424 + 16 + (5 + 8 + 10 + 13) + 50, -- [A+] RDM
+		Elemental_Magic_completed = 0,
+		Elemental_Magic_total = 424 + 16 + (5 + 8 + 10 + 13) + 50, -- [A+] BLM
+		Dark_Magic_completed = 0,
+		Dark_Magic_total = 417 + 16 + (5 + 8 + 10 + 13) + 50, -- [A] BLM DRK
+		Summoning_Magic_completed = 0,
+		Summoning_Magic_total = 417 + 16 + (5 + 8 + 10 + 13) + 50, -- [A] SMN
+		Ninjutsu_completed = 0,
+		Ninjutsu_total = 417 + 16 + (5 + 8 + 10 + 13) + 50, -- [A] NIN
+		Singing_completed = 0,
+		Singing_total = 373 + 16 + (5 + 8 + 10 + 13) + 50, -- [C] BRD
+		Stringed_Instrument_completed = 0,
+		Stringed_Instrument_total = 373 + 16 + (5 + 8 + 10 + 13) + 50, -- [C] BRD
+		Wind_Instrument_completed = 0,
+		Wind_Instrument_total = 373 + 16 + (5 + 8 + 10 + 13) + 50, -- [C] BRD
+		Blue_Magic_completed = 0,
+		Blue_Magic_total = 424 + 16 + (5 + 8 + 10 + 13) + 50, -- [A+] BLU
+		Geomancy_completed = 0,
+		Geomancy_total = 373 + 16 + (5 + 8 + 10 + 13) + 50, -- [C] GEO
+		Handbell_completed = 0,
+		Handbell_total = 373 + 16 + (5 + 8 + 10 + 13) + 50, -- [C] GEO
 	},
 	-- Alter Ego
 	alter_ego_points_completed = 0,
@@ -302,13 +303,13 @@ default_player_checklist = {
 		Batallia_Downs = {},
 	},
 	atmacite_levels = {},
-	sheolabc = { --['Option Index'] = {[menu byte index] = value,},
+	sheolabc = { -- ['Option Index'] = {[menu byte index] = value,},
 		['2'] = {},
 		['4'] = {},
 		['5'] = {},
 		['7'] = {},
 	},
-	sheolgaol = { --['Option Index'] = {[menu byte index] = true,},
+	sheolgaol = { -- ['Option Index'] = {[menu byte index] = true,},
 		['8'] = {},
 		['9'] = {},
 		['10'] = {},
@@ -347,16 +348,16 @@ default_player_checklist = {
 		['Aligi-Kufongi'] = false,
 		['Koyol-Futenol'] = false,
 		['Tamba-Namba'] = false,
-		['Bhio_Fehriata'] = false,
-		['Cattah_Pamjah'] = false,
+		Bhio_Fehriata = false,
+		Cattah_Pamjah = false,
 		['Moozo-Koozo'] = false,
-		['Styi_Palneh'] = false,
+		Styi_Palneh = false,
 		['Burute-Sorute'] = false,
-		['Tuh_Almobankha'] = false,
-		['Zuah_Lepahnyu'] = false,
-		['Shupah_Mujuuk'] = false,
+		Tuh_Almobankha = false,
+		Zuah_Lepahnyu = false,
+		Shupah_Mujuuk = false,
 		['Yulon-Polon'] = false,
-		['Willah_Maratahya'] = false,
+		Willah_Maratahya = false,
 		['Eron-Tomaron'] = false,
 		['Quntsu-Nointsu'] = false,
 		['Debadle-Levadle'] = false,
@@ -367,20 +368,22 @@ default_player_checklist = {
 		vorseals = false,
 		ergonlocus = false,
 		emporox = false,
-		['veridicalconflux_15'] = false,
-		['veridicalconflux_45'] = false,
-		['veridicalconflux_132'] = false,
-		['veridicalconflux_215'] = false,
-		['veridicalconflux_216'] = false,
-		['veridicalconflux_217'] = false,
-		['veridicalconflux_218'] = false,
-		['veridicalconflux_253'] = false,
-		['veridicalconflux_254'] = false,
+		veridicalconflux_15 = false,
+		veridicalconflux_45 = false,
+		veridicalconflux_132 = false,
+		veridicalconflux_215 = false,
+		veridicalconflux_216 = false,
+		veridicalconflux_217 = false,
+		veridicalconflux_218 = false,
+		veridicalconflux_253 = false,
+		veridicalconflux_254 = false,
 		pupattachments = false,
 		corsairrolls = false,
 	},
 }
 
+---every category (subtab) by its key: the name shown and the total shown before the first update
+---@type table<string, {name: string, completed: integer, total: integer}>
 defaulttab_logs = {
 	sandoriamissions = {name = 'San d\'Oria Missions', completed = 0, total = 0},
 	bastokmissions = {name = 'Bastok Missions', completed = 0, total = 0},
@@ -470,6 +473,8 @@ defaulttab_logs = {
 	timeline = {name = 'Timeline', completed = 0, total = 0},
 }
 
+---the help lines of each category: {text, talk_to_npc key, condition function}, HelpLine.convert_all() turns them into HelpLine objects
+---@type table<string, table[]>
 addonhelptext = {
 	titles = {
 		{'You must talk to \\cs(255,255,255)Aligi-Kufongi\\cr @ \\cs(50,150,255)Tavnazian Safehold (H-9)\\cr', 'Aligi-Kufongi'},
@@ -566,8 +571,9 @@ help_lines = HelpLine.convert_all(addonhelptext) -- every help line, for the Che
 require('libs/packets_handlers')
 menus_util = require('libs/menus_handlers')
 
+---the words each //xic command answers to
 local cmds = {
-	help = S{'help','h'},
+	help = S{'help', 'h'},
 	hide = S{'hide'},
 	show = S{'show'},
 	copy = S{'copy'},
@@ -582,13 +588,14 @@ local cmds = {
 	timeline = S{'timeline'},
 }
 
+---build the id lists the categories are listed from (titles, key items, spells, ...), on load and when //xic showexcluded changes
 addon_setup = function()
 	-- setup value instead of recalling/filtering them everytime
 	local keyitem_exclusions = require('maps/keyitems_exclusions')
 	local spells_exclusions = require('maps/spells_exclusions')
 	local titlesexclusions = require('maps/titles_exclusions')
 	local roe_exclusions = require('maps/roe_exclusions')
-	
+
 	titleids = L(res.titles:filter(function(title)
 		local exclusions = titlesexclusions
 		if addon_settings.showexcluded then
@@ -607,7 +614,7 @@ addon_setup = function()
 		return (not spell.unlearnable) and (not spells_exclusions[spell.id])
 	end):keyset()):sort()
 	res_combatskills = res.skills:filter(function(skill)
-		return (skill.category == 'Combat') or (skill.category == 'Magic') --or (skill.category == 'Puppet')
+		return (skill.category == 'Combat') or (skill.category == 'Magic') -- or (skill.category == 'Puppet')
 	end)
 	mmmvouchersids = L(res.items:filter(function(item)
 		return item.type == 24
@@ -644,10 +651,11 @@ addon_setup = function()
 end
 addon_setup()
 
+---rebuild the rows of the Main tab from the saved counts
 update_maintab = function()
-	
+
 	tabs[1].items = L{}
-	
+
 	append_maintab('Mastery Rank: %d', player_checklist.mastery_rank)
 	append_maintab('Playtime: %d Days', player_checklist.playtime)
 	append_maintab('Checklist Progress %d/%d', totalpoints())
@@ -656,11 +664,11 @@ update_maintab = function()
 	append_maintab('roe')
 	append_maintab('zones')
 	append_maintab('Titles %d/%d', player_checklist.titles_completed, player_checklist.titles_total)
-	append_maintab('Missions %d/%d', (player_checklist.sandoriamissions_completed+player_checklist.bastokmissions_completed+player_checklist.windurstmissions_completed+player_checklist.zilartmissions_completed+player_checklist.copmissions_completed+player_checklist.ahturhganmissions_completed+player_checklist.assaults_completed+player_checklist.wotgmissions_completed+player_checklist.acpmissions_completed+player_checklist.mkdmissions_completed+player_checklist.asamissions_completed+player_checklist.soamissions_completed+player_checklist.rovmissions_completed+player_checklist.tvrmissions_completed+player_checklist.campaign_completed), (player_checklist.sandoriamissions_total+player_checklist.bastokmissions_total+player_checklist.windurstmissions_total+player_checklist.zilartmissions_total+player_checklist.copmissions_total+player_checklist.ahturhganmissions_total+player_checklist.assaults_total+player_checklist.wotgmissions_total+player_checklist.acpmissions_total+player_checklist.mkdmissions_total+player_checklist.asamissions_total+player_checklist.soamissions_total+player_checklist.rovmissions_total+player_checklist.tvrmissions_total+player_checklist.campaign_total))
-	append_maintab('Quests %d/%d', (player_checklist.bastok_completed+player_checklist.sandoria_completed+player_checklist.windurst_completed+player_checklist.jeuno_completed+player_checklist.ahturhgan_completed+player_checklist.crystalwar_completed+player_checklist.outlands_completed+player_checklist.other_completed+player_checklist.abysseaquests_completed+player_checklist.adoulin_completed+player_checklist.coalition_completed), (player_checklist.bastok_total+player_checklist.sandoria_total+player_checklist.windurst_total+player_checklist.jeuno_total+player_checklist.ahturhgan_total+player_checklist.crystalwar_total+player_checklist.outlands_total+player_checklist.other_total+player_checklist.abysseaquests_total+player_checklist.adoulin_total+player_checklist.coalition_total))
-	append_maintab('Magic %d/%d', (player_checklist.WhiteMagic_completed+player_checklist.BlackMagic_completed+player_checklist.SummonerPact_completed+player_checklist.Ninjutsu_completed+player_checklist.BardSong_completed+player_checklist.BlueMagic_completed+player_checklist.Geomancy_completed+player_checklist.Trust_completed), (player_checklist.WhiteMagic_total+player_checklist.BlackMagic_total+player_checklist.SummonerPact_total+player_checklist.Ninjutsu_total+player_checklist.BardSong_total+player_checklist.BlueMagic_total+player_checklist.Geomancy_total+player_checklist.Trust_total))
-	append_maintab('Warps %d/%d', (player_checklist.homepoints_completed+player_checklist.survivalguides_completed+player_checklist.waypoints_completed+player_checklist.telepoints_completed+player_checklist.cavernousmaws_completed+player_checklist.lycopodium_completed+player_checklist.eschanportals_completed+player_checklist.outposts_completed+player_checklist.protowaypoints_completed+player_checklist.abysseaconflux_completed), (player_checklist.homepoints_total+player_checklist.survivalguides_total+player_checklist.waypoints_total+player_checklist.telepoints_total+player_checklist.cavernousmaws_total+player_checklist.lycopodium_total+player_checklist.eschanportals_total+player_checklist.outposts_total+player_checklist.protowaypoints_total+player_checklist.abysseaconflux_total))
-	
+	append_maintab('Missions %d/%d', (player_checklist.sandoriamissions_completed + player_checklist.bastokmissions_completed + player_checklist.windurstmissions_completed + player_checklist.zilartmissions_completed + player_checklist.copmissions_completed + player_checklist.ahturhganmissions_completed + player_checklist.assaults_completed + player_checklist.wotgmissions_completed + player_checklist.acpmissions_completed + player_checklist.mkdmissions_completed + player_checklist.asamissions_completed + player_checklist.soamissions_completed + player_checklist.rovmissions_completed + player_checklist.tvrmissions_completed + player_checklist.campaign_completed), (player_checklist.sandoriamissions_total + player_checklist.bastokmissions_total + player_checklist.windurstmissions_total + player_checklist.zilartmissions_total + player_checklist.copmissions_total + player_checklist.ahturhganmissions_total + player_checklist.assaults_total + player_checklist.wotgmissions_total + player_checklist.acpmissions_total + player_checklist.mkdmissions_total + player_checklist.asamissions_total + player_checklist.soamissions_total + player_checklist.rovmissions_total + player_checklist.tvrmissions_total + player_checklist.campaign_total))
+	append_maintab('Quests %d/%d', (player_checklist.bastok_completed + player_checklist.sandoria_completed + player_checklist.windurst_completed + player_checklist.jeuno_completed + player_checklist.ahturhgan_completed + player_checklist.crystalwar_completed + player_checklist.outlands_completed + player_checklist.other_completed + player_checklist.abysseaquests_completed + player_checklist.adoulin_completed + player_checklist.coalition_completed), (player_checklist.bastok_total + player_checklist.sandoria_total + player_checklist.windurst_total + player_checklist.jeuno_total + player_checklist.ahturhgan_total + player_checklist.crystalwar_total + player_checklist.outlands_total + player_checklist.other_total + player_checklist.abysseaquests_total + player_checklist.adoulin_total + player_checklist.coalition_total))
+	append_maintab('Magic %d/%d', (player_checklist.WhiteMagic_completed + player_checklist.BlackMagic_completed + player_checklist.SummonerPact_completed + player_checklist.Ninjutsu_completed + player_checklist.BardSong_completed + player_checklist.BlueMagic_completed + player_checklist.Geomancy_completed + player_checklist.Trust_completed), (player_checklist.WhiteMagic_total + player_checklist.BlackMagic_total + player_checklist.SummonerPact_total + player_checklist.Ninjutsu_total + player_checklist.BardSong_total + player_checklist.BlueMagic_total + player_checklist.Geomancy_total + player_checklist.Trust_total))
+	append_maintab('Warps %d/%d', (player_checklist.homepoints_completed + player_checklist.survivalguides_completed + player_checklist.waypoints_completed + player_checklist.telepoints_completed + player_checklist.cavernousmaws_completed + player_checklist.lycopodium_completed + player_checklist.eschanportals_completed + player_checklist.outposts_completed + player_checklist.protowaypoints_completed + player_checklist.abysseaconflux_completed), (player_checklist.homepoints_total + player_checklist.survivalguides_total + player_checklist.waypoints_total + player_checklist.telepoints_total + player_checklist.cavernousmaws_total + player_checklist.lycopodium_total + player_checklist.eschanportals_total + player_checklist.outposts_total + player_checklist.protowaypoints_total + player_checklist.abysseaconflux_total))
+
 	append_header(1, 'Story')
 	append_maintab('sandoriamissions')
 	append_maintab('bastokmissions')
@@ -688,7 +696,7 @@ update_maintab = function()
 	append_maintab('abysseaquests')
 	append_maintab('adoulin')
 	append_maintab('coalition')
-	
+
 	append_header(1, 'Key Items')
 	append_maintab('MedalOfAltana')
 	append_maintab('Permanent_Key_Items')
@@ -700,7 +708,7 @@ update_maintab = function()
 	append_maintab('Mog_Garden')
 	append_maintab('Active_Effects')
 	append_maintab('atmacite')
-	
+
 	append_header(1, 'Magic')
 	append_maintab('WhiteMagic')
 	append_maintab('BlackMagic')
@@ -723,7 +731,7 @@ update_maintab = function()
 	append_maintab('celestite')
 	append_maintab('combatskills')
 	append_maintab('Combat Skills (detailed) %d/%d', player_checklist.combatskills_detailcompleted, player_checklist.combatskills_detailstotal)
-	
+
 	append_header(1, 'Warps')
 	append_maintab('homepoints')
 	append_maintab('survivalguides')
@@ -735,17 +743,17 @@ update_maintab = function()
 	append_maintab('outposts')
 	append_maintab('protowaypoints')
 	append_maintab('abysseaconflux')
-	
+
 	append_header(1, 'Other Content')
 	append_maintab('fishes')
 	append_maintab('ergonlocus')
-	
+
 	append_header(1, 'Monstrosity')
 	append_maintab('monsterlevels')
 	append_maintab('racejobinstincts')
 	append_maintab('monstervariants')
 	append_maintab('monsterinstincts')
-	
+
 	append_header(1, 'Battle Content')
 	append_maintab('mmmvouchers')
 	append_maintab('mmmrunes')
@@ -757,12 +765,14 @@ update_maintab = function()
 	append_maintab('sheolgaol')
 	append_maintab('vorseals')
 	append_maintab('emporox')
-	
+
 	append_header(1, 'Titles')
 	append_maintab('titles')
 	tabs[1].items:extend(tab_logs.titles_by_content.items)
 end
 
+---the IncomingPacket of every packet id the addon reads
+---@type table<integer, IncomingPacket>
 local incoming_packets = {}
 
 -- visited zones
@@ -778,7 +788,7 @@ incoming_packets[0x008] = IncomingPacket.new({
 incoming_packets[0x00A] = IncomingPacket.new({
 	handle = function(self, data)
 		local parseddata = packets.parse('incoming', data)
-		player_checklist.playtime = math.floor(parseddata['Abyssea Timestamp']/86400)
+		player_checklist.playtime = math.floor(parseddata['Abyssea Timestamp'] / 86400)
 	end,
 })
 
@@ -816,27 +826,27 @@ incoming_packets[0x056] = IncomingPacket.new({
 		local log = quest_logs[p.Type]
 		if not log then return end
 		self:remember(('p056_%04x'):format(p.Type), data)
-		if (p.Type == 0x00C0) then -- if Aht Urhgan Completed Quests / Assaults
+		if p.Type == 0x00C0 then -- if Aht Urhgan Completed Quests / Assaults
 			log_quests(log.area, p['Completed TOAU Quests'])
 			log_quests('assaults', p['Completed Assaults'])
-		elseif (p.Type == 0x00D0) then -- if Nation, Zilart Completed Missions
+		elseif p.Type == 0x00D0 then -- if Nation, Zilart Completed Missions
 			log_quests('sandoriamissions', p['Completed San d\'Oria Missions'])
 			log_quests('bastokmissions', p['Completed Bastok Missions'])
 			log_quests('windurstmissions', p['Completed Windurst Missions'])
 			log_quests('zilartmissions', p['Completed Zilart Missions'])
-		elseif (p.Type == 0x00D8) then -- if TOAU, WOTG Completed Missions
+		elseif p.Type == 0x00D8 then -- if TOAU, WOTG Completed Missions
 			log_quests('ahturhganmissions', p['Completed TOAU Missions'])
 			log_quests('wotgmissions', p['Completed WOTG Missions'])
-		elseif (p.Type == 0xFFFE) then -- if TVR Current Missions
+		elseif p.Type == 0xFFFE then -- if TVR Current Missions
 			log_missions('tvrmissions', p['Current TVR Mission'])
-		elseif (p.Type == 0xFFFF) then -- if Other Current Missions
+		elseif p.Type == 0xFFFF then -- if Other Current Missions
 			log_missions('copmissions', p['Current COP Mission'])
 			log_missions('acpmissions', p['Current ACP Mission'])
 			log_missions('mkdmissions', p['Current MKD Mission'])
 			log_missions('asamissions', p['Current ASA Mission'])
 			log_missions('soamissions', p['Current SOA Mission'])
 			log_missions('rovmissions', p['Current ROV Mission'])
-		elseif (log.area == 'campaign1' or log.area == 'campaign2') then
+		elseif log.area == 'campaign1' or log.area == 'campaign2' then
 			-- Campaign Ops come in two packets, gather both first
 			self.state[log.area] = p['Quest Flags']
 			if self.state.campaign1 and self.state.campaign2 then
@@ -853,8 +863,8 @@ incoming_packets[0x062] = IncomingPacket.new({
 	handle = function(self, data)
 		-- crafting skills
 		local p = packets.parse('incoming', data)
-		player_checklist.craftingskills_completed = p['Fishing Level']+p['Woodworking Level']+p['Smithing Level']+p['Goldsmithing Level']+p['Clothcraft Level']
-		+p['Leathercraft Level']+p['Bonecraft Level']+p['Alchemy Level']+p['Cooking Level']+p['Synergy Level']
+		player_checklist.craftingskills_completed = p['Fishing Level'] + p['Woodworking Level'] + p['Smithing Level'] + p['Goldsmithing Level'] + p['Clothcraft Level']
+		+ p['Leathercraft Level'] + p['Bonecraft Level'] + p['Alchemy Level'] + p['Cooking Level'] + p['Synergy Level']
 		-- combat skills
 		if is_naked() and (windower.ffxi.get_player().main_job ~= 'MON') then
 			for _, skill in pairs(res_combatskills) do
@@ -874,7 +884,7 @@ incoming_packets[0x063] = IncomingPacket.new({
 	handle = function(self, data)
 		local parseddata = packets.parse('incoming', data)
 		-- do warps
-		if (parseddata.Order == 6) then
+		if parseddata.Order == 6 then
 			self:remember('p063_6', data)
 			log_warps('homepoints', data)
 			log_warps('survivalguides', data)
@@ -886,15 +896,15 @@ incoming_packets[0x063] = IncomingPacket.new({
 			log_warps('eschanportals', data)
 		end
 		-- do monstrosity, the levels come in two packets
-		if (parseddata.Order == 3) then
+		if parseddata.Order == 3 then
 			self:remember('p063_3', data)
 			self.state.levels1 = parseddata['Monster Level Char field']
 			log_monsterlevels(self.state.levels1, self.state.levels2)
 			log_monsterinstincts(parseddata['Instinct Bitfield 1'])
 		end
-		if (parseddata.Order == 4) then
+		if parseddata.Order == 4 then
 			self:remember('p063_4', data)
-			self.state.levels2 = data:sub(0x08+1, 0x87+1)
+			self.state.levels2 = data:sub(0x08 + 1, 0x87 + 1)
 			log_monsterlevels(self.state.levels1, self.state.levels2)
 			log_variants(parseddata['Variants Bitfield'])
 			log_racejobinstincts(parseddata['Instinct Bitfield 3'])
@@ -949,8 +959,8 @@ incoming_packets[0x0AD] = IncomingPacket.new({
 	last_incoming = true,
 	handle = function(self, data)
 		self:remember('p0ad', data)
-		log_mmmvouchers(data:sub(0x04+1, 0x0B+1))
-		log_mmmrunes(data:sub(0x0C+1, 0x4B+1))
+		log_mmmvouchers(data:sub(0x04 + 1, 0x0B + 1))
+		log_mmmrunes(data:sub(0x0C + 1, 0x4B + 1))
 	end,
 })
 
@@ -966,9 +976,9 @@ incoming_packets[0x08E] = IncomingPacket.new({
 	last_incoming = true,
 	handle = function(self, data)
 		self:remember('p08e', data)
-		--local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
+		-- local parseddata = packets.parse('incoming', data) -- commented until Rubenator PR
 		for id in pairs(res.alter_ego_points) do
-			player_checklist.alter_ego_points[tostring(id)] = string.byte(data, id + 9) --parseddata[alter_ego_point.en]
+			player_checklist.alter_ego_points[tostring(id)] = string.byte(data, id + 9) -- parseddata[alter_ego_point.en]
 		end
 		log_alteregopoints()
 	end,
@@ -979,8 +989,8 @@ incoming_packets[0x08F] = IncomingPacket.new({
 	last_incoming = true,
 	handle = function(self, data)
 		self:remember('p08f', data)
-		--local parseddata = packets.parse('incoming', data)
-		--log_celestite(parseddata['Owned']) -- commented until Rubenator PR
+		-- local parseddata = packets.parse('incoming', data)
+		-- log_celestite(parseddata['Owned']) -- commented until Rubenator PR
 		local owned = data:sub(5, 8)
 		log_celestite(owned)
 	end,
@@ -995,6 +1005,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
 end)
 
 THROTTLED = false
+---rebuild the lists and redraw the menu after 0.1 second, calls that arrive while one is running are dropped
 throttled_update = function()
 	if THROTTLED then return end
 	THROTTLED = true
@@ -1021,6 +1032,7 @@ windower.register_event('outgoing chunk', function(id, data, modified, injected,
 	end
 end)
 
+---build every list that comes from NPC menus and saved unlocks, then the rows of the open tab
 xichecklist_updatemenulogs = function()
 	menus_util.log_outposts()
 	menus_util.log_protowaypoints()
@@ -1042,13 +1054,14 @@ xichecklist_updatemenulogs = function()
 	build_tab_items()
 end
 
+---build every list that is read from the game client: spells, key items, corsair rolls, PUP attachments, job points, master levels, combat skills, and the Timeline tab
 xichecklist_updatetabs = function()
 	if not player then return false end
-	--setup
+	-- setup
 	local playerspells = windower.ffxi.get_spells()
 	local playerkeyitems = S(windower.ffxi.get_key_items())
 	local playerjobabilities = S(windower.ffxi.get_abilities().job_abilities)
-	
+
 	log_spells('WhiteMagic', playerspells)
 	log_spells('BlackMagic', playerspells)
 	log_spells('SummonerPact', playerspells)
@@ -1057,7 +1070,7 @@ xichecklist_updatetabs = function()
 	log_spells('BlueMagic', playerspells)
 	log_spells('Geomancy', playerspells)
 	log_spells('Trust', playerspells)
-	
+
 	log_keyitems('Permanent Key Items', playerkeyitems)
 	log_keyitems('Magical Maps', playerkeyitems)
 	log_keyitems('Mounts', playerkeyitems)
@@ -1066,19 +1079,22 @@ xichecklist_updatetabs = function()
 	log_keyitems('Abyssea', playerkeyitems)
 	log_keyitems('Mog Garden', playerkeyitems)
 	log_keyitems('Claim Slips', playerkeyitems)
-	
+
 	log_corsairrolls(playerjobabilities)
 	log_pupattachments()
 	log_exp()
 	log_combat_skills()
 	timeline.log()
 	timeline.save()
-	
+
 	tab_logs.mmm_mazecount.completed = player_checklist.mmm_mazecount_completed
 	tab_logs.wingskill.completed = player_checklist.wingskill_completed
 	player_checklist.MedalOfAltana_completed = playerkeyitems:contains(943) and 1 or 0 -- Medal of Altana
 end
 
+---build the list of one key item category
+---@param category string category name as in res.key_items, the tab_logs key is the same with _ for spaces
+---@param playerkeyitems table an S{} set of the key item ids the player has
 log_keyitems = function(category, playerkeyitems)
 	local log = tab_logs[cleanspaces(category)]
 	log:start()
@@ -1090,6 +1106,9 @@ log_keyitems = function(category, playerkeyitems)
 	log:save_counts()
 end
 
+---build the list of one spell type
+---@param spelltype string spell type as in res.spells, also the tab_logs key
+---@param playerspells table from windower.ffxi.get_spells(), spell id = true when learned
 log_spells = function(spelltype, playerspells)
 	local log = tab_logs[spelltype]
 	log:start()
@@ -1101,6 +1120,7 @@ log_spells = function(spelltype, playerspells)
 	log:save_counts()
 end
 
+---build the Job Points and Master Levels lists and save the merit points count, a master level that went up is announced
 log_exp = function()
 	local jobpoints = tab_logs.jobpoints
 	local masterlevels = tab_logs.masterlevels
@@ -1108,7 +1128,7 @@ log_exp = function()
 	local highest_master_level = 0
 	local playerinfo = windower.ffxi.get_player()
 	-- merits points
-	if (type(playerinfo.merits) == 'table') then
+	if type(playerinfo.merits) == 'table' then
 		for _, value in pairs(playerinfo.merits) do
 			total_merit_upgrades = total_merit_upgrades + value
 		end
@@ -1116,7 +1136,7 @@ log_exp = function()
 	player_checklist.meritpoints_completed = total_merit_upgrades
 	-- job points
 	jobpoints:start()
-	if (type(playerinfo.job_points) == 'table') then
+	if type(playerinfo.job_points) == 'table' then
 		for job, jp in pairs(playerinfo.job_points) do
 			jobpoints:add(job..' '..jp.jp_spent..'/2100', jp.jp_spent >= 2100)
 		end
@@ -1125,7 +1145,7 @@ log_exp = function()
 	jobpoints:save_counts()
 	-- master levels (completed = sum of all master levels)
 	masterlevels:start()
-	if (type(playerinfo.master_levels) == 'table') then
+	if type(playerinfo.master_levels) == 'table' then
 		local need_save = false
 		for job, level in pairs(playerinfo.master_levels) do
 			masterlevels:add_points(job..' '..level..'/50', level, 50)
@@ -1149,6 +1169,8 @@ log_exp = function()
 	player_checklist.masterlevels_highest = highest_master_level
 end
 
+---build the Corsair Rolls list, a roll is saved when seen because the game only lists rolls while on COR
+---@param playerjobabilities table an S{} set of the job ability ids the player has now
 log_corsairrolls = function(playerjobabilities)
 	local log = tab_logs.CorsairRoll
 	log:start()
@@ -1167,6 +1189,7 @@ log_corsairrolls = function(playerjobabilities)
 	end
 end
 
+---build the Combat Skills list from the saved skill levels
 log_combat_skills = function()
 	local log = tab_logs.combatskills
 	local detailtotal, detailcomplete = 0, 0
@@ -1176,28 +1199,31 @@ log_combat_skills = function()
 		local skill_total = player_checklist.combat_skills[cleanspaces(skill.en) .. '_total']
 		detailcomplete = detailcomplete + skill_completed
 		detailtotal = detailtotal + skill_total
-		log:add('[%d/%d] ':format(skill_completed, skill_total) .. skill[addon_lang], skill_completed == skill_total)
+		log:add(('[%d/%d] '):format(skill_completed, skill_total) .. skill[addon_lang], skill_completed == skill_total)
 	end
 	player_checklist.combatskills_detailcompleted = detailcomplete
 	player_checklist.combatskills_detailstotal = detailtotal
 	log:save_counts()
 end
 
+---build the Alter Ego Points list, counted in points
 log_alteregopoints = function()
 	local log = tab_logs.alter_ego_points
 	log:start()
 	-- counts are points, not rows
 	for id, alter_ego_point in pairs(res.alter_ego_points) do
 		local points = player_checklist.alter_ego_points[tostring(id)] or 0
-		log:add_points('[%d/%d] ':format(points, alter_ego_point.max_level) .. alter_ego_point[addon_lang], points, alter_ego_point.max_level)
+		log:add_points(('[%d/%d] '):format(points, alter_ego_point.max_level) .. alter_ego_point[addon_lang], points, alter_ego_point.max_level)
 	end
 	log:save_counts()
 	log:announce_changes()
 end
 
+---true when the player has nothing equipped
+---@return boolean
 is_naked = function()
 	local equipment = windower.ffxi.get_items().equipment
-	local slots = {'main','sub','range','ammo','head','neck','left_ear','right_ear','body','hands','left_ring','right_ring','back','waist','legs','feet'}
+	local slots = {'main', 'sub', 'range', 'ammo', 'head', 'neck', 'left_ear', 'right_ear', 'body', 'hands', 'left_ring', 'right_ring', 'back', 'waist', 'legs', 'feet'}
 	for _, slot in ipairs(slots) do
 		local bag_id = equipment[slot..'_bag'] -- get the bag id from main_bag etc
 		local bag_index = equipment[slot] -- get the item's index in the bag id
@@ -1215,6 +1241,9 @@ draw()
 local SKIP_FIND = S{'titles_by_content', 'titles_by_content_detailed', 'checkins', 'timeline'} -- duplicates of other tabs
 local FIND_MAX_RESULTS = 30
 
+---every row whose text contains query, for //xic find, sorted by category then text
+---@param query string lowercase text to look for
+---@return {category: string, text: string, completed: boolean, how: string}[] results
 local find_items = function(query)
 	local results = {}
 	for key, log in pairs(tab_logs) do
@@ -1239,6 +1268,8 @@ local find_items = function(query)
 	return results
 end
 
+---words for //xic log that print several categories at once
+---@type table<string, string[]>
 local log_groups = {
 	monstrosity = {'monsterlevels', 'monstervariants', 'racejobinstincts', 'monsterinstincts'},
 	mmm = {'mmmvouchers', 'mmmrunes'},
@@ -1251,43 +1282,45 @@ local log_groups = {
 }
 log_groups.odyssey = log_groups.sheol
 
+---print one category in chat: a header with its count, then its rows
+---@param key string tab_logs key
 local log_category = function(key)
 	if key ~= 'titles_by_content' then
 		local completed = player_checklist[key..'_completed'] or tab_logs[key].completed
 		local total = player_checklist[key..'_total'] or tab_logs[key].total
-		windower.add_to_chat(160, '=== %s (%d/%d) ===':format(tab_logs[key].name, completed, total))
+		windower.add_to_chat(160, ('=== %s (%d/%d) ==='):format(tab_logs[key].name, completed, total))
 	end
 	log_tablog(tab_logs[key].items)
 end
 
 windower.register_event('addon command', function(...)
 	if cmds.help:contains(arg[1]) then
-		windower.add_to_chat(161,'==== xichecklist / xic ====')
-		windower.add_to_chat(161,'//xic [show|hide] to show / hide UI')
-		windower.add_to_chat(161,'//xic copy to copy current tab to clipboard')
-		windower.add_to_chat(161,'//xic showcompleted to toggle show completed items on-off')
-		windower.add_to_chat(161,'//xic showexcluded to toggle show hidden Titles/KIs items on-off')
-		windower.add_to_chat(161,'//xic log <category> to log in chat')
-		windower.add_to_chat(161,'//xic find <text> to search all categories')
+		windower.add_to_chat(161, '==== xichecklist / xic ====')
+		windower.add_to_chat(161, '//xic [show|hide] to show / hide UI')
+		windower.add_to_chat(161, '//xic copy to copy current tab to clipboard')
+		windower.add_to_chat(161, '//xic showcompleted to toggle show completed items on-off')
+		windower.add_to_chat(161, '//xic showexcluded to toggle show hidden Titles/KIs items on-off')
+		windower.add_to_chat(161, '//xic log <category> to log in chat')
+		windower.add_to_chat(161, '//xic find <text> to search all categories')
 		windower.add_to_chat(161, '//xic checkindays <days> to remind rechecking NPCs after <days> days (0 = off)')
 		windower.add_to_chat(161, '//xic timeline to toggle saving new items to the Timeline tab on-off')
 		windower.add_to_chat(161, '//xic save to save your data now')
-		windower.add_to_chat(161,'==== ==== ==== ====')
-		windower.add_to_chat(161,'Require zoning to update Quests / Warps / Monstrosity / MMM')
-		windower.add_to_chat(161,'==== ==== ==== ====')
-		windower.add_to_chat(161,'Require talking to NPCs to register the following (Check README)')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Titles', 261)..'-> 16 Title Changer NPCs')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Fish caught', 261)..'-> Katsunaga in Mhaura (Menu: Types of fish caught)')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Meeble Burrows', 261)..'-> any Burrow Researcher or Burrow Investigator')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Outpost Warps', 261)..'-> any Nation Teleporter')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('MMM Maze Count', 261)..'-> Chatnachoq (LowerJeuno)')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Proto-Waypoint', 261)..'-> any Proto-Waypoints')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Atmacite Levels', 261)..'-> any Atmacite Refiner (Enrich Atmacite)')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Wing Skill', 261)..'-> Nation Chocobo Stable kids')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Sheol Gaol Vengeance', 261)..'-> ??? in Rabao (Status Report: Sheol Gaol)')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Escha Vorseals', 261)..'-> Shiftrix in Reisenjima')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Ergon Locus', 261)..'-> Rienne in Western Adoulin')
-		windower.add_to_chat(161,string.char(0x81, 0xA1)..string.color('Emporox Goodness', 261)..'-> Emporox in Reisenjima')
+		windower.add_to_chat(161, '==== ==== ==== ====')
+		windower.add_to_chat(161, 'Require zoning to update Quests / Warps / Monstrosity / MMM')
+		windower.add_to_chat(161, '==== ==== ==== ====')
+		windower.add_to_chat(161, 'Require talking to NPCs to register the following (Check README)')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Titles', 261)..'-> 16 Title Changer NPCs')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Fish caught', 261)..'-> Katsunaga in Mhaura (Menu: Types of fish caught)')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Meeble Burrows', 261)..'-> any Burrow Researcher or Burrow Investigator')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Outpost Warps', 261)..'-> any Nation Teleporter')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('MMM Maze Count', 261)..'-> Chatnachoq (LowerJeuno)')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Proto-Waypoint', 261)..'-> any Proto-Waypoints')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Atmacite Levels', 261)..'-> any Atmacite Refiner (Enrich Atmacite)')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Wing Skill', 261)..'-> Nation Chocobo Stable kids')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Sheol Gaol Vengeance', 261)..'-> ??? in Rabao (Status Report: Sheol Gaol)')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Escha Vorseals', 261)..'-> Shiftrix in Reisenjima')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Ergon Locus', 261)..'-> Rienne in Western Adoulin')
+		windower.add_to_chat(161, string.char(0x81, 0xA1)..string.color('Emporox Goodness', 261)..'-> Emporox in Reisenjima')
 	elseif cmds.show:contains(arg[1]) then
 		addon_settings.visibility = true
 		subtabs_drawn = false
@@ -1345,7 +1378,7 @@ windower.register_event('addon command', function(...)
 		windower.copy_to_clipboard(items_to_text(tabs[active_tab].items, addon_settings.showcompleted))
 		windower.add_to_chat(100, 'Copy to clipboard')
 	elseif cmds.scale:contains(arg[1]) then
-		UI_SCALE 	= tonumber(arg[2]) or 1
+		UI_SCALE = tonumber(arg[2]) or 1
 		subtabs_drawn = false
 		ui.menu:size(FONT_SIZE())
 		ui.menu:pad(PADDING())
@@ -1399,6 +1432,7 @@ windower.register_event('addon command', function(...)
 end)
 
 -- Init & Cleanup
+---forget the character: player_checklist back to the defaults, new empty tab_logs, menu hidden. On logout and before every (re)load and login
 addon_clear = function()
 	player_checklist = table.copy(default_player_checklist)
 	for _, packet in pairs(incoming_packets) do
@@ -1416,7 +1450,8 @@ addon_clear = function()
 	subtabs_drawn = false
 end
 
--- one-time rename of keys from versions before 0.25.0
+---one-time rename of keys from versions before 0.25.0
+---@type table<string, string>
 local renamed_keys = {
 	mmm_mazecount = 'mmm_mazecount_completed',
 	Titles_completed = 'titles_completed',
@@ -1431,6 +1466,7 @@ local renamed_keys = {
 	alteregopoint_total = 'alter_ego_points_total',
 }
 
+---move the saved values of renamed_keys to their new keys, and save the file when something moved
 migrate_player_checklist = function()
 	local changed = false
 	for old, new in pairs(renamed_keys) do
@@ -1449,7 +1485,8 @@ migrate_player_checklist = function()
 	end
 end
 
--- on_load: true on addon (re)load, false on login
+---load the character: saved data, timeline and saved packets, then build the lists and show the menu
+---@param on_load boolean true on addon (re)load, false on login
 addon_init = function(on_load)
 	addon_clear() -- clear on (re)load
 	player = windower.ffxi.get_player()
@@ -1463,7 +1500,7 @@ addon_init = function(on_load)
 		IncomingPacket.load_last(incoming_packets)
 	end
 	xichecklist_updatemenulogs()
-	if (addon_settings.visibility and player) then
+	if addon_settings.visibility and player then
 		ui.menu:show()
 		subtabs_drawn = false
 	end
