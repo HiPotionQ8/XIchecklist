@@ -1,6 +1,6 @@
 _addon.name = 'xichecklist'
 _addon.author = 'HiPotion'
-_addon.version = '0.26.2'
+_addon.version = '0.26.3'
 _addon.commands = {'xichecklist', 'xic', 'checklist'}
 
 require('sets')
@@ -1275,7 +1275,7 @@ local log_groups = {
 	mmm = {'mmmvouchers', 'mmmrunes'},
 	meeble = {'meebleburrows'},
 	fish = {'fishes'},
-	warps = {'homepoints', 'survivalguides', 'waypoints', 'outposts', 'protowaypoints', 'cavernousmaws', 'lycopodium', 'eschanportals'},
+	warps = {'homepoints', 'survivalguides', 'waypoints', 'telepoints', 'outposts', 'protowaypoints', 'cavernousmaws', 'lycopodium', 'eschanportals'},
 	missions = {'sandoriamissions', 'bastokmissions', 'windurstmissions', 'zilartmissions', 'copmissions', 'ahturhganmissions', 'assaults', 'wotgmissions', 'acpmissions', 'mkdmissions', 'asamissions', 'soamissions', 'rovmissions', 'tvrmissions'},
 	quests = {'sandoria', 'bastok', 'windurst', 'jeuno', 'ahturhgan', 'crystalwar', 'outlands', 'other', 'abysseaquests', 'adoulin', 'coalition', 'campaign'},
 	sheol = {'sheola', 'sheolb', 'sheolc', 'sheolgaol'},

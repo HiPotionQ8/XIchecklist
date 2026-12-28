@@ -1,6 +1,7 @@
 local quests_mutual_exclusive = require('../maps/quests_mutual_exclusive')
 local maps_story = require('../maps/story')
 local maps_warps = require('../maps/warps')
+local map_markers = res.map_markers
 
 ---first and last byte of each warp list inside packet 0x063 (order 6)
 ---@type table<string, integer[]>
@@ -14,6 +15,52 @@ local warps_bytes = {
 	eschanportals = {0x40 + 1, 0x44 + 1},
 	unknownwarps = {0x3C + 1, 0x3F + 1},
 }
+
+---the warp lists that are built from map_markers, the row text is the zone name of the marker
+---types: the marker types of the list
+---number: added to the zone name, with the number of the marker among the markers of its zone
+---first: the number of the first marker of a zone, 1 when left out
+---first_in: the same for single zones, by zone id
+---warps: made below when the addon loads, the row text of every warp by its bit in packet 0x063 (order 6)
+---@type table<string, {types: table, number: string, first: integer, first_in: table<integer, integer>, warps: table<integer, string>}>
+local warps_markers = {
+	homepoints = {types = S{0}, number = ' HP#%d'},
+	telepoints = {types = S{1}},
+	survivalguides = {types = S{2}},
+	-- the first waypoint of a zone is its Frontier Station, numbered 0 so the bivouacs keep their own numbers
+	-- Western and Eastern Adoulin have no Frontier Station
+	waypoints = {types = S{3}, number = ' #%d', first = 0, first_in = {[256] = 1, [257] = 1}},
+	cavernousmaws = {types = S{9}},
+	eschanportals = {types = S{10, 11}, number = ' #%d'},
+}
+
+-- build the rows of every list once, when the addon loads
+for _, list in pairs(warps_markers) do
+	local ids = L(map_markers:filter(function(marker)
+		return list.types:contains(marker.type)
+	end):keyset()):sort()
+	list.warps = {}
+	local zone_count = {}
+	for id in ids:it() do
+		local marker = map_markers[id]
+		-- a Cavernous Maw has two markers with the same order, the lower id is the present side and the other the [S] side
+		if not list.warps[marker.order] then
+			local text = res.zones[marker.zone][addon_lang]
+			if list.number then
+				local first = list.first_in and list.first_in[marker.zone] or list.first or 1
+				zone_count[marker.zone] = (zone_count[marker.zone] or first - 1) + 1
+				text = text .. list.number:format(zone_count[marker.zone])
+			end
+			list.warps[marker.order] = text
+		end
+	end
+end
+
+-- Lycopodium is not in map_markers, its rows are the zone names of the zone ids in maps/warps.lua
+warps_markers.lycopodium = {warps = {}}
+for index, zone_id in pairs(maps_warps.lycopodium) do
+	warps_markers.lycopodium.warps[index] = res.zones[zone_id][addon_lang]
+end
 
 ---the list a 0x056 packet carries, by its Type field
 ---@type table<integer, {type: string, area: string}>
@@ -102,15 +149,15 @@ log_missions = function(mission_type, current_mission_id)
 end
 
 ---build one warp list from packet 0x063 (order 6)
----@param warptype string tab_logs key, also the key in warps_bytes and maps/warps.lua
+---@param warptype string tab_logs key, also the key in warps_bytes and in warps_markers
 ---@param warps_data string the whole packet, the bytes of the list are cut out with warps_bytes
 log_warps = function(warptype, warps_data)
 	if not warps_data then return end
 	local subdata = warps_data:sub(unpack(warps_bytes[warptype]))
 	local log = tab_logs[warptype]
 	log:start()
-	for index, name in pairs(maps_warps[warptype]) do
-		log:add(name, has_bit(subdata, index))
+	for index, text in pairs(warps_markers[warptype].warps) do
+		log:add(text, has_bit(subdata, index))
 	end
 	log:save_counts()
 	log:announce_changes()
