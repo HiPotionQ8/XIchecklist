@@ -109,6 +109,7 @@ end
 ---Proto-Waypoint: save the proto-waypoints the menu shows as unlocked, un-save the others
 ---@param parseddata table the parsed menu packet
 menus_util.handle_protowaypoint = function(parseddata)
+	if parseddata._id ~= 0x034 then return end
 	local menu = parseddata['Menu Parameters']
 	for key in pairs(menumaps.protowaypoints) do
 		if has_bit(menu, key) then
